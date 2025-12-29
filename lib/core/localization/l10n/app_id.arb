@@ -1,0 +1,12 @@
+{
+  "appTitle": "GoldKu",
+  "investmentValue": "Nilai Investasi Saat Ini",
+  "totalGold": "Total Emas",
+  "profit": "Untung/Rugi",
+  "avgBuyPrice": "Harga Beli Rata-rata",
+  "portfolioPerformance": "Perkembangan Nilai Portofolio",
+  "recentActivity": "Aktivitas Terakhir",
+  "viewAll": "Lihat Semua",
+  "buyGold": "Beli Emas",
+  "sellGold": "Jual Emas"
+}

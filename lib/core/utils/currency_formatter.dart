@@ -1,0 +1,15 @@
+import 'package:intl/intl.dart';
+
+class CurrencyFormatter {
+  static String toIDR(num amount) {
+    return NumberFormat.currency(
+      locale: 'id_ID',
+      symbol: 'Rp ',
+      decimalDigits: 0,
+    ).format(amount);
+  }
+
+  static String toGram(double amount) {
+    return '${amount.toStringAsFixed(2).replaceAll('.', ',')} gr';
+  }
+}

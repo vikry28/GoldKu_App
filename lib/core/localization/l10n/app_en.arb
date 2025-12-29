@@ -1,0 +1,12 @@
+{
+  "appTitle": "GoldKu",
+  "investmentValue": "Current Investment Value",
+  "totalGold": "Total Gold",
+  "profit": "Profit/Loss",
+  "avgBuyPrice": "Avg Buy Price",
+  "portfolioPerformance": "Portfolio Value Performance",
+  "recentActivity": "Recent Activity",
+  "viewAll": "View All",
+  "buyGold": "Buy Gold",
+  "sellGold": "Sell Gold"
+}
