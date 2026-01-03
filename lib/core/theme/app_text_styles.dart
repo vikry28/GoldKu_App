@@ -1,36 +1,37 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import '../constants/app_colors.dart';
 
 class AppTextStyles {
-  static const TextStyle heading1 = TextStyle(
+  static TextStyle heading1 = GoogleFonts.poppins(
     fontSize: 24,
     fontWeight: FontWeight.bold,
     letterSpacing: -0.5,
   );
 
-  static const TextStyle heading2 = TextStyle(
+  static TextStyle heading2 = GoogleFonts.poppins(
     fontSize: 20,
     fontWeight: FontWeight.bold,
   );
 
-  static const TextStyle heading3 = TextStyle(
+  static TextStyle heading3 = GoogleFonts.poppins(
     fontSize: 18,
     fontWeight: FontWeight.w600,
   );
 
-  static const TextStyle bodyLarge = TextStyle(fontSize: 16);
+  static TextStyle bodyLarge = GoogleFonts.poppins(fontSize: 16);
 
-  static const TextStyle bodyMedium = TextStyle(fontSize: 14);
+  static TextStyle bodyMedium = GoogleFonts.poppins(fontSize: 14);
 
-  static const TextStyle bodySmall = TextStyle(fontSize: 12);
+  static TextStyle bodySmall = GoogleFonts.poppins(fontSize: 12);
 
-  static const TextStyle labelGold = TextStyle(
+  static TextStyle labelGold = GoogleFonts.poppins(
     fontSize: 16,
     fontWeight: FontWeight.bold,
     color: AppColors.textGold,
   );
 
-  static const TextStyle amountLarge = TextStyle(
+  static TextStyle amountLarge = GoogleFonts.poppins(
     fontSize: 28,
     fontWeight: FontWeight.bold,
     color: Colors.white,

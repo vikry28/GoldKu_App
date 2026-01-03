@@ -27,6 +27,13 @@ class AppColors {
   static const Color warning = Color(0xFFF9A825);
 
   // Gradients
+  // Dashboard Specific
+  static const Color dashboardBackground = Color(0xFFF8F9FA);
+  static const Color cardLight = Color(0xFFFFFCF5);
+  static const Color iconGoldBg = Color(0xFFFFF8E1);
+  static const Color borderGold = Color(0xFFE8B923);
+  static const Color textDark = Color(0xFF1E1E1E);
+
   static const LinearGradient goldGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import '../storage/storage_provider.dart';
+import '../storage/local_storage.dart';
 import '../constants/app_constants.dart';
 
 part 'app_settings_provider.g.dart';
@@ -9,10 +9,9 @@ part 'app_settings_provider.g.dart';
 class AppSettings extends _$AppSettings {
   @override
   AppSettingsState build() {
-    final storage = ref.read(localStorageProvider.notifier);
-
-    final langCode = storage.read(AppConstants.storageKeyLanguage) ?? 'id';
-    final isDark = storage.read(AppConstants.storageKeyTheme) ?? false;
+    final langCode =
+        LocalStorage.getString(AppConstants.storageKeyLanguage) ?? 'id';
+    final isDark = LocalStorage.getBool(AppConstants.storageKeyTheme) ?? false;
 
     return AppSettingsState(
       locale: Locale(langCode),
@@ -22,9 +21,10 @@ class AppSettings extends _$AppSettings {
 
   Future<void> setLocale(Locale locale) async {
     state = state.copyWith(locale: locale);
-    await ref
-        .read(localStorageProvider.notifier)
-        .save(AppConstants.storageKeyLanguage, locale.languageCode);
+    await LocalStorage.saveString(
+      AppConstants.storageKeyLanguage,
+      locale.languageCode,
+    );
   }
 
   Future<void> toggleTheme() async {
@@ -32,9 +32,10 @@ class AppSettings extends _$AppSettings {
         ? ThemeMode.dark
         : ThemeMode.light;
     state = state.copyWith(themeMode: nextTheme);
-    await ref
-        .read(localStorageProvider.notifier)
-        .save(AppConstants.storageKeyTheme, nextTheme == ThemeMode.dark);
+    await LocalStorage.saveBool(
+      AppConstants.storageKeyTheme,
+      nextTheme == ThemeMode.dark,
+    );
   }
 }
 

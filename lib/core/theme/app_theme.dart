@@ -15,7 +15,7 @@ class AppTheme {
         surface: AppColors.surface,
       ),
       textTheme:
-          const TextTheme(
+          TextTheme(
             headlineLarge: AppTextStyles.heading1,
             headlineMedium: AppTextStyles.heading2,
             headlineSmall: AppTextStyles.heading3,
@@ -26,7 +26,7 @@ class AppTheme {
             bodyColor: AppColors.textPrimary,
             displayColor: AppColors.textPrimary,
           ),
-      appBarTheme: const AppBarTheme(
+      appBarTheme: AppBarTheme(
         backgroundColor: AppColors.background,
         elevation: 0,
         centerTitle: true,
@@ -84,7 +84,7 @@ class AppTheme {
         surface: AppColors.surfaceDark,
       ),
       textTheme:
-          const TextTheme(
+          TextTheme(
             headlineLarge: AppTextStyles.heading1,
             headlineMedium: AppTextStyles.heading2,
             headlineSmall: AppTextStyles.heading3,

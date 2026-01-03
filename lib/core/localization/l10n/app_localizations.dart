@@ -157,6 +157,156 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sell Gold'**
   String get sellGold;
+
+  /// No description provided for @navHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get navHome;
+
+  /// No description provided for @navPortfolio.
+  ///
+  /// In en, this message translates to:
+  /// **'Portfolio'**
+  String get navPortfolio;
+
+  /// No description provided for @navBuyGold.
+  ///
+  /// In en, this message translates to:
+  /// **'Buy Gold'**
+  String get navBuyGold;
+
+  /// No description provided for @navEducation.
+  ///
+  /// In en, this message translates to:
+  /// **'Education'**
+  String get navEducation;
+
+  /// No description provided for @navAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get navAccount;
+
+  /// No description provided for @greeting.
+  ///
+  /// In en, this message translates to:
+  /// **'Good Morning,'**
+  String get greeting;
+
+  /// No description provided for @welcomeUser.
+  ///
+  /// In en, this message translates to:
+  /// **'GoldKu Investor'**
+  String get welcomeUser;
+
+  /// No description provided for @totalAssets.
+  ///
+  /// In en, this message translates to:
+  /// **'Total Assets'**
+  String get totalAssets;
+
+  /// No description provided for @totalGoldWeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Total Gold Weight'**
+  String get totalGoldWeight;
+
+  /// No description provided for @todayProfit.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s Profit'**
+  String get todayProfit;
+
+  /// No description provided for @filter1M.
+  ///
+  /// In en, this message translates to:
+  /// **'1M'**
+  String get filter1M;
+
+  /// No description provided for @filter6M.
+  ///
+  /// In en, this message translates to:
+  /// **'6M'**
+  String get filter6M;
+
+  /// No description provided for @filter1Y.
+  ///
+  /// In en, this message translates to:
+  /// **'1Y'**
+  String get filter1Y;
+
+  /// No description provided for @filterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get filterAll;
+
+  /// No description provided for @chartTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Portfolio Value Performance'**
+  String get chartTitle;
+
+  /// No description provided for @splashTagline.
+  ///
+  /// In en, this message translates to:
+  /// **'Gold Investment for the Future'**
+  String get splashTagline;
+
+  /// No description provided for @onboarding1Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Easily Invest in Gold'**
+  String get onboarding1Title;
+
+  /// No description provided for @onboarding1Desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Start investing in gold easily and securely right from your hand.'**
+  String get onboarding1Desc;
+
+  /// No description provided for @onboarding2Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Guaranteed Security'**
+  String get onboarding2Title;
+
+  /// No description provided for @onboarding2Desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Secure and trusted transactions with high-level security systems.'**
+  String get onboarding2Desc;
+
+  /// No description provided for @onboarding3Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Monitor Real-time Charts'**
+  String get onboarding3Title;
+
+  /// No description provided for @onboarding3Desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Monitor gold price movements in real-time and achieve maximum profit.'**
+  String get onboarding3Desc;
+
+  /// No description provided for @skip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get skip;
+
+  /// No description provided for @next.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get next;
+
+  /// No description provided for @getStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'Get Started'**
+  String get getStarted;
 }
 
 class _AppLocalizationsDelegate
