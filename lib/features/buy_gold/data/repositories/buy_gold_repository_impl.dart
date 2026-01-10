@@ -1,0 +1,126 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import '../../../../core/utils/currency_formatter.dart';
+import '../../domain/entities/gold_purchase.dart';
+import '../../domain/entities/gold_sale.dart';
+import '../../domain/repositories/buy_gold_repository.dart';
+import '../models/gold_purchase_model.dart';
+import '../models/gold_sale_model.dart';
+
+class BuyGoldRepositoryImpl implements BuyGoldRepository {
+  final FirebaseFirestore _firestore;
+
+  BuyGoldRepositoryImpl(this._firestore);
+
+  @override
+  Future<void> executePurchase(GoldPurchase purchase) async {
+    final model = GoldPurchaseModel.fromEntity(purchase);
+    final portfolioDoc = _firestore
+        .collection('portfolios')
+        .doc(purchase.userId);
+    final walletDoc = _firestore.collection('wallets').doc(purchase.userId);
+    final transactionDoc = _firestore.collection('transactions').doc();
+
+    await _firestore.runTransaction((transaction) async {
+      final walletSnap = purchase.paymentMethodId == 'wallet'
+          ? await transaction.get(walletDoc)
+          : null;
+      final portfolioSnap = await transaction.get(portfolioDoc);
+
+      if (purchase.paymentMethodId == 'wallet') {
+        final currentBal =
+            (walletSnap?.data()?['balance'] as num?)?.toDouble() ?? 0.0;
+        if (currentBal < purchase.totalPrice) {
+          throw Exception('Insufficient wallet balance');
+        }
+        transaction.update(walletDoc, {
+          'balance': currentBal - purchase.totalPrice,
+          'lastUpdate': FieldValue.serverTimestamp(),
+        });
+      }
+
+      final txData = model.toJson()..remove('timestamp');
+      txData['timestamp'] = FieldValue.serverTimestamp();
+      transaction.set(transactionDoc, txData);
+
+      if (!portfolioSnap.exists) {
+        transaction.set(portfolioDoc, {
+          'userId': purchase.userId,
+          'totalGold': purchase.amountGrams,
+          'avgPurchasePrice': purchase.totalPrice / purchase.amountGrams,
+          'currency': purchase.currency,
+          'lastProfit': 0,
+          'lastUpdate': FieldValue.serverTimestamp(),
+        });
+      } else {
+        final data = portfolioSnap.data()!;
+        final currentGram = (data['totalGold'] as num?)?.toDouble() ?? 0.0;
+        double currentAvg =
+            (data['avgPurchasePrice'] as num?)?.toDouble() ?? 0.0;
+        final currentCurrency = data['currency'] as String? ?? 'IDR';
+
+        // Convert current average to the new purchase currency if they differ
+        if (currentCurrency != purchase.currency) {
+          currentAvg = CurrencyFormatter.convert(
+            currentAvg,
+            currentCurrency,
+            purchase.currency,
+          );
+        }
+
+        final newGram = currentGram + purchase.amountGrams;
+        final newAvg =
+            ((currentGram * currentAvg) + purchase.totalPrice) / newGram;
+
+        transaction.update(portfolioDoc, {
+          'totalGold': newGram,
+          'avgPurchasePrice': newAvg,
+          'currency': purchase.currency,
+          'lastUpdate': FieldValue.serverTimestamp(),
+        });
+      }
+    });
+  }
+
+  @override
+  Future<void> executeSale(GoldSale sale) async {
+    final model = GoldSaleModel.fromEntity(sale);
+    final portfolioDoc = _firestore.collection('portfolios').doc(sale.userId);
+    final walletDoc = _firestore.collection('wallets').doc(sale.userId);
+    final transactionDoc = _firestore.collection('transactions').doc();
+
+    await _firestore.runTransaction((transaction) async {
+      final portfolioSnap = await transaction.get(portfolioDoc);
+      final walletSnap = await transaction.get(walletDoc);
+
+      if (!portfolioSnap.exists) throw Exception('Portfolio not found');
+
+      final data = portfolioSnap.data()!;
+      final currentGram = (data['totalGold'] as num?)?.toDouble() ?? 0.0;
+      if (currentGram < sale.amountGrams) {
+        throw Exception('Insufficient gold balance');
+      }
+
+      transaction.update(portfolioDoc, {
+        'totalGold': currentGram - sale.amountGrams,
+        'lastUpdate': FieldValue.serverTimestamp(),
+      });
+
+      final txData = model.toJson()..remove('timestamp');
+      txData['timestamp'] = FieldValue.serverTimestamp();
+      transaction.set(transactionDoc, txData);
+
+      if (walletSnap.exists) {
+        transaction.update(walletDoc, {
+          'balance': FieldValue.increment(sale.totalPrice),
+          'lastUpdate': FieldValue.serverTimestamp(),
+        });
+      } else {
+        transaction.set(walletDoc, {
+          'userId': sale.userId,
+          'balance': sale.totalPrice,
+          'lastUpdate': FieldValue.serverTimestamp(),
+        });
+      }
+    });
+  }
+}

@@ -11,6 +11,8 @@ class AppColors {
   static const Color backgroundDark = Color(0xFF121212);
   static const Color surface = Colors.white;
   static const Color surfaceDark = Color(0xFF1E1E1E);
+  static const Color cardDark = Color(0xFF1E1E1E);
+  static const Color cardLight = Colors.white;
 
   // Text Colors
   static const Color textPrimary = Color(0xFF1A1A1A);
@@ -29,7 +31,6 @@ class AppColors {
   // Gradients
   // Dashboard Specific
   static const Color dashboardBackground = Color(0xFFF8F9FA);
-  static const Color cardLight = Color(0xFFFFFCF5);
   static const Color iconGoldBg = Color(0xFFFFF8E1);
   static const Color borderGold = Color(0xFFE8B923);
   static const Color textDark = Color(0xFF1E1E1E);

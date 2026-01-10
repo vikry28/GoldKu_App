@@ -1,0 +1,48 @@
+import 'package:flutter/material.dart';
+import '../../data/models/user_model.dart';
+
+class AccountState {
+  final UserModel? user;
+  final bool isLoading;
+  final String? error;
+
+  final Locale locale;
+  final ThemeMode themeMode;
+  final String currency;
+
+  final bool isBiometricEnabled;
+  final int cardThemeIndex;
+
+  AccountState({
+    this.user,
+    this.isLoading = false,
+    this.error,
+    required this.locale,
+    required this.themeMode,
+    this.currency = 'IDR',
+    this.isBiometricEnabled = false,
+    this.cardThemeIndex = 0,
+  });
+
+  AccountState copyWith({
+    UserModel? user,
+    bool? isLoading,
+    String? error,
+    Locale? locale,
+    ThemeMode? themeMode,
+    String? currency,
+    bool? isBiometricEnabled,
+    int? cardThemeIndex,
+  }) {
+    return AccountState(
+      user: user ?? this.user,
+      isLoading: isLoading ?? this.isLoading,
+      error: error,
+      locale: locale ?? this.locale,
+      themeMode: themeMode ?? this.themeMode,
+      currency: currency ?? this.currency,
+      isBiometricEnabled: isBiometricEnabled ?? this.isBiometricEnabled,
+      cardThemeIndex: cardThemeIndex ?? this.cardThemeIndex,
+    );
+  }
+}

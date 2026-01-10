@@ -18,6 +18,8 @@ class OnboardingPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 24.w),
       child: Column(
@@ -40,7 +42,9 @@ class OnboardingPage extends StatelessWidget {
               title,
               textAlign: TextAlign.center,
               style: AppTextStyles.heading2.copyWith(
-                color: AppColors.textPrimary,
+                color: isDark
+                    ? AppColors.textPrimaryDark
+                    : AppColors.textPrimary,
                 fontWeight: FontWeight.bold,
                 fontSize: 26.sp,
                 height: 1.2,
@@ -56,7 +60,9 @@ class OnboardingPage extends StatelessWidget {
               description,
               textAlign: TextAlign.center,
               style: AppTextStyles.bodyLarge.copyWith(
-                color: AppColors.textSecondary,
+                color: isDark
+                    ? AppColors.textSecondaryDark
+                    : AppColors.textSecondary,
                 height: 1.5,
                 fontSize: 15.sp,
               ),

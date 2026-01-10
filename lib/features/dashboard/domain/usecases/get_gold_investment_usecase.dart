@@ -6,7 +6,11 @@ class GetGoldInvestmentUseCase {
 
   GetGoldInvestmentUseCase(this.repository);
 
-  Future<GoldInvestment> execute() {
-    return repository.getGoldInvestmentData();
+  Stream<GoldInvestment> execute(
+    String locale,
+    String userId,
+    String currency,
+  ) {
+    return repository.watchGoldInvestmentData(locale, userId, currency);
   }
 }

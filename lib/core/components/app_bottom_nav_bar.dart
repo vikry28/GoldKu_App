@@ -76,7 +76,7 @@ class AppBottomNavBar extends StatelessWidget {
   ) {
     final color = isSelected
         ? AppColors.primary
-        : (isDark ? const Color(0xFF9E9E9E) : const Color(0xFF757575));
+        : (isDark ? Colors.white : const Color(0xFF757575));
 
     return Expanded(
       child: Material(

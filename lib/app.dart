@@ -3,7 +3,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'core/localization/l10n/app_localizations.dart';
-import 'core/providers/app_settings_provider.dart';
+import 'features/account/presentation/viewmodels/account_view_model.dart';
 import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
 
@@ -12,7 +12,8 @@ class MyApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final settings = ref.watch(appSettingsProvider);
+    final accountState = ref.watch(accountViewModelProvider);
+    final router = ref.watch(appRouterProvider);
 
     return ScreenUtilInit(
       designSize: const Size(375, 812),
@@ -24,9 +25,9 @@ class MyApp extends ConsumerWidget {
           debugShowCheckedModeBanner: false,
           theme: AppTheme.light,
           darkTheme: AppTheme.dark,
-          themeMode: settings.themeMode,
-          locale: settings.locale,
-          routerConfig: AppRouter.config,
+          themeMode: accountState.themeMode,
+          locale: accountState.locale,
+          routerConfig: router,
           localizationsDelegates: const [
             AppLocalizations.delegate,
             GlobalMaterialLocalizations.delegate,

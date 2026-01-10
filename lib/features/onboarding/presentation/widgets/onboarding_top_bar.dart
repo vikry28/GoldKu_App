@@ -14,6 +14,8 @@ class OnboardingTopBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 16.h),
       child: Row(
@@ -23,7 +25,7 @@ class OnboardingTopBar extends StatelessWidget {
             duration: const Duration(milliseconds: 800),
             child: Row(
               children: [
-                Image.asset(AppAssets.appLogo, width: 32.w, height: 32.w),
+                Image.asset(AppAssets.logoTransfran, width: 32.w, height: 32.w),
                 SizedBox(width: 8.w),
                 Text(
                   l10n.appTitle,
@@ -41,12 +43,16 @@ class OnboardingTopBar extends StatelessWidget {
             child: TextButton(
               onPressed: onSkip,
               style: TextButton.styleFrom(
-                foregroundColor: AppColors.textSecondary,
+                foregroundColor: isDark
+                    ? AppColors.textPrimaryDark
+                    : AppColors.textSecondary,
                 padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(20.r),
                 ),
-                backgroundColor: Colors.white.withValues(alpha: 0.5),
+                backgroundColor: isDark
+                    ? Colors.white.withValues(alpha: 0.1)
+                    : Colors.white.withValues(alpha: 0.5),
               ),
               child: Text(
                 l10n.skip,

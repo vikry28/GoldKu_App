@@ -1,0 +1,247 @@
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:google_sign_in/google_sign_in.dart';
+import 'package:flutter/foundation.dart';
+import '../../domain/entities/user_entity.dart';
+import '../../domain/repositories/auth_repository.dart';
+import '../models/user_model.dart';
+import '../../../../core/config/env.dart';
+import '../../../../core/utils/logger.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
+
+part 'firebase_auth_repository.g.dart';
+
+@riverpod
+AuthRepository authRepository(Ref ref) {
+  return FirebaseAuthRepository();
+}
+
+class FirebaseAuthRepository implements AuthRepository {
+  final FirebaseAuth _auth;
+  final GoogleSignIn _googleSignIn;
+
+  FirebaseAuthRepository({FirebaseAuth? auth, GoogleSignIn? googleSignIn})
+    : _auth = auth ?? FirebaseAuth.instance,
+      _googleSignIn = googleSignIn ?? GoogleSignIn.instance;
+
+  UserEntity _mapFirebaseUser(User? user) {
+    if (user == null) {
+      throw Exception('User is null');
+    }
+    return UserModel.fromFirebaseUser(user).toEntity();
+  }
+
+  @override
+  Stream<UserEntity?> get authStateChanges => _auth.authStateChanges().map(
+    (user) => user != null ? _mapFirebaseUser(user) : null,
+  );
+
+  @override
+  UserEntity? get currentUser =>
+      _auth.currentUser != null ? _mapFirebaseUser(_auth.currentUser) : null;
+
+  @override
+  Future<UserEntity> signInWithGoogle() async {
+    try {
+      if (kIsWeb) {
+        GoogleAuthProvider googleProvider = GoogleAuthProvider();
+        final result = await _auth.signInWithPopup(googleProvider);
+        return _mapFirebaseUser(result.user);
+      } else {
+        await _googleSignIn.initialize(
+          clientId: defaultTargetPlatform == TargetPlatform.android
+              ? Env.androidClientId
+              : Env.iosClientId,
+          serverClientId: Env.webClientId,
+        );
+
+        final GoogleSignInAccount googleUser = await _googleSignIn
+            .authenticate();
+
+        final GoogleSignInAuthentication googleAuth = googleUser.authentication;
+
+        if (googleAuth.idToken == null) {
+          AppLogger.error(
+            "Google Sign In Error: idToken is null. Check configuration.",
+          );
+          throw Exception('idToken is null');
+        }
+
+        final AuthCredential credential = GoogleAuthProvider.credential(
+          idToken: googleAuth.idToken,
+        );
+        final result = await _auth.signInWithCredential(credential);
+
+        if (result.user != null) {
+          AppLogger.info("Google Sign In Successful: ${result.user?.email}");
+        }
+        return _mapFirebaseUser(result.user);
+      }
+    } catch (e, stack) {
+      AppLogger.error("Error in Google Sign In", e, stack);
+      rethrow;
+    }
+  }
+
+  @override
+  Future<UserEntity> signInWithEmail({
+    required String email,
+    required String password,
+  }) async {
+    final result = await _auth.signInWithEmailAndPassword(
+      email: email,
+      password: password,
+    );
+    return _mapFirebaseUser(result.user);
+  }
+
+  @override
+  Future<UserEntity> signUpWithEmail({
+    required String email,
+    required String password,
+    required String name,
+  }) async {
+    final result = await _auth.createUserWithEmailAndPassword(
+      email: email,
+      password: password,
+    );
+    final user = _mapFirebaseUser(result.user);
+    await saveUserData(user, name: name);
+    return user;
+  }
+
+  @override
+  Future<void> signInWithPhone({
+    required String phoneNumber,
+    required Function(String verificationId, int? resendToken) codeSent,
+    required Function(String error) verificationFailed,
+    required Function(String verificationId) codeAutoRetrievalTimeout,
+  }) async {
+    await _auth.verifyPhoneNumber(
+      phoneNumber: phoneNumber,
+      verificationCompleted: (PhoneAuthCredential credential) async {
+        await _auth.signInWithCredential(credential);
+      },
+      verificationFailed: (FirebaseAuthException e) {
+        verificationFailed(e.message ?? 'Verification failed');
+      },
+      codeSent: codeSent,
+      codeAutoRetrievalTimeout: codeAutoRetrievalTimeout,
+    );
+  }
+
+  @override
+  Future<UserEntity> verifyOtp({
+    required String verificationId,
+    required String smsCode,
+  }) async {
+    final AuthCredential credential = PhoneAuthProvider.credential(
+      verificationId: verificationId,
+      smsCode: smsCode,
+    );
+    final userCredential = await _auth.signInWithCredential(credential);
+    return _mapFirebaseUser(userCredential.user);
+  }
+
+  @override
+  Future<void> sendPasswordResetEmail(String email) async {
+    await _auth.sendPasswordResetEmail(email: email);
+  }
+
+  @override
+  Future<void> signOut() async {
+    try {
+      await _googleSignIn.signOut();
+    } catch (_) {}
+    await _auth.signOut();
+  }
+
+  @override
+  Future<bool> verifyFace(String imagePath) async {
+    await Future.delayed(const Duration(seconds: 2));
+    return true;
+  }
+
+  @override
+  Future<void> saveUserData(UserEntity user, {String? name}) async {
+    final firestore = FirebaseFirestore.instance;
+    final userRef = firestore.collection('users').doc(user.id);
+    final walletRef = firestore.collection('wallets').doc(user.id);
+    final portfolioRef = firestore.collection('portfolios').doc(user.id);
+
+    final docSnapshot = await userRef.get();
+
+    if (docSnapshot.exists) {
+      // Update existing user
+      final data = <String, dynamic>{'lastLogin': FieldValue.serverTimestamp()};
+      if (name != null && name.isNotEmpty) {
+        data['name'] = name;
+      }
+      await userRef.update(data);
+    } else {
+      // Create new user, wallet, and portfolio in a batch
+      final batch = firestore.batch();
+
+      batch.set(userRef, {
+        'id': user.id,
+        'email': user.email,
+        'phoneNumber': user.phoneNumber,
+        'name': name ?? '',
+        'createdAt': FieldValue.serverTimestamp(),
+        'lastLogin': FieldValue.serverTimestamp(),
+        'role': 'user',
+      }, SetOptions(merge: true));
+
+      batch.set(walletRef, {
+        'userId': user.id,
+        'balance': 0.0,
+        'currency': 'IDR',
+        'lastUpdate': FieldValue.serverTimestamp(),
+      }, SetOptions(merge: true));
+
+      batch.set(portfolioRef, {
+        'userId': user.id,
+        'totalGold': 0.0,
+        'avgPurchasePrice': 0.0,
+        'lastProfit': 0.0,
+        'lastUpdate': FieldValue.serverTimestamp(),
+      }, SetOptions(merge: true));
+
+      await batch.commit();
+    }
+  }
+
+  @override
+  Future<bool> checkUserExists(String uid) async {
+    final doc = await FirebaseFirestore.instance
+        .collection('users')
+        .doc(uid)
+        .get();
+    return doc.exists;
+  }
+
+  @override
+  Future<UserEntity?> getUserProfile(String uid) async {
+    try {
+      final doc = await FirebaseFirestore.instance
+          .collection('users')
+          .doc(uid)
+          .get();
+
+      if (doc.exists && doc.data() != null) {
+        final data = doc.data()!;
+        return UserEntity(
+          id: data['id'] ?? uid,
+          email: data['email'],
+          phoneNumber: data['phoneNumber'],
+          name: data['name'],
+          photoUrl: data['photoUrl'],
+        );
+      }
+      return null;
+    } catch (e) {
+      AppLogger.error('Error getting user profile: $e');
+      return null;
+    }
+  }
+}

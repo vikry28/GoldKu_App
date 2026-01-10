@@ -7,6 +7,8 @@ import '../../../../core/localization/l10n/app_localizations.dart';
 import '../widgets/onboarding_top_bar.dart';
 import '../widgets/onboarding_bottom_area.dart';
 import '../widgets/onboarding_page.dart';
+import '../../../auth/presentation/viewmodels/auth_viewmodel.dart';
+import '../../../../core/constants/app_colors.dart';
 
 class OnboardingContent {
   final String title;
@@ -40,7 +42,14 @@ class _OnboardingViewState extends ConsumerState<OnboardingView> {
   Future<void> _completeOnboarding() async {
     await ref.read(onboardingViewModelProvider.notifier).completeOnboarding();
     if (mounted) {
-      context.go('/');
+      final authState = ref.read(authViewModelProvider);
+      final user = authState.value;
+
+      if (user == null) {
+        context.go('/login');
+      } else {
+        context.go('/');
+      }
     }
   }
 
@@ -83,15 +92,18 @@ class _OnboardingViewState extends ConsumerState<OnboardingView> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final contents = _getOnboardingContents(l10n);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF8F9FA),
+      backgroundColor: isDark
+          ? AppColors.backgroundDark
+          : const Color(0xFFF8F9FA),
       body: Stack(
         children: [
           // Background Image
           Positioned.fill(
             child: Opacity(
-              opacity: 0.4,
+              opacity: isDark ? 0.2 : 0.4,
               child: Image.asset(AppAssets.cardBackground, fit: BoxFit.cover),
             ),
           ),

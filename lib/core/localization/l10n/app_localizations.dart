@@ -104,6 +104,24 @@ abstract class AppLocalizations {
   /// **'GoldKu'**
   String get appTitle;
 
+  /// No description provided for @hello.
+  ///
+  /// In en, this message translates to:
+  /// **'Hello,'**
+  String get hello;
+
+  /// No description provided for @currentGoldPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Current Gold Price'**
+  String get currentGoldPrice;
+
+  /// No description provided for @priceTrend.
+  ///
+  /// In en, this message translates to:
+  /// **'Price Trend'**
+  String get priceTrend;
+
   /// No description provided for @investmentValue.
   ///
   /// In en, this message translates to:
@@ -131,7 +149,7 @@ abstract class AppLocalizations {
   /// No description provided for @portfolioPerformance.
   ///
   /// In en, this message translates to:
-  /// **'Portfolio Value Performance'**
+  /// **'Portfolio Performance'**
   String get portfolioPerformance;
 
   /// No description provided for @recentActivity.
@@ -203,7 +221,7 @@ abstract class AppLocalizations {
   /// No description provided for @totalAssets.
   ///
   /// In en, this message translates to:
-  /// **'Total Assets'**
+  /// **'Your Total Assets'**
   String get totalAssets;
 
   /// No description provided for @totalGoldWeight.
@@ -218,22 +236,28 @@ abstract class AppLocalizations {
   /// **'Today\'s Profit'**
   String get todayProfit;
 
+  /// No description provided for @filter7D.
+  ///
+  /// In en, this message translates to:
+  /// **'7 Days'**
+  String get filter7D;
+
   /// No description provided for @filter1M.
   ///
   /// In en, this message translates to:
-  /// **'1M'**
+  /// **'1 Month'**
   String get filter1M;
 
-  /// No description provided for @filter6M.
+  /// No description provided for @filter3M.
   ///
   /// In en, this message translates to:
-  /// **'6M'**
-  String get filter6M;
+  /// **'3 Months'**
+  String get filter3M;
 
   /// No description provided for @filter1Y.
   ///
   /// In en, this message translates to:
-  /// **'1Y'**
+  /// **'1 Year'**
   String get filter1Y;
 
   /// No description provided for @filterAll.
@@ -245,25 +269,25 @@ abstract class AppLocalizations {
   /// No description provided for @chartTitle.
   ///
   /// In en, this message translates to:
-  /// **'Portfolio Value Performance'**
+  /// **'Portfolio Performance'**
   String get chartTitle;
 
   /// No description provided for @splashTagline.
   ///
   /// In en, this message translates to:
-  /// **'Gold Investment for the Future'**
+  /// **'Future Gold Investment'**
   String get splashTagline;
 
   /// No description provided for @onboarding1Title.
   ///
   /// In en, this message translates to:
-  /// **'Easily Invest in Gold'**
+  /// **'Easy Gold Investment'**
   String get onboarding1Title;
 
   /// No description provided for @onboarding1Desc.
   ///
   /// In en, this message translates to:
-  /// **'Start investing in gold easily and securely right from your hand.'**
+  /// **'Start investing in gold easily and safely directly from your hand.'**
   String get onboarding1Desc;
 
   /// No description provided for @onboarding2Title.
@@ -275,13 +299,13 @@ abstract class AppLocalizations {
   /// No description provided for @onboarding2Desc.
   ///
   /// In en, this message translates to:
-  /// **'Secure and trusted transactions with high-level security systems.'**
+  /// **'Safe and trusted transactions with a high-level security system.'**
   String get onboarding2Desc;
 
   /// No description provided for @onboarding3Title.
   ///
   /// In en, this message translates to:
-  /// **'Monitor Real-time Charts'**
+  /// **'Real-time Chart Monitoring'**
   String get onboarding3Title;
 
   /// No description provided for @onboarding3Desc.
@@ -307,6 +331,1278 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Get Started'**
   String get getStarted;
+
+  /// No description provided for @welcomeBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome Back'**
+  String get welcomeBack;
+
+  /// No description provided for @loginTagline.
+  ///
+  /// In en, this message translates to:
+  /// **'Investing in gold is easier, safer, and more trusted with GoldKu.'**
+  String get loginTagline;
+
+  /// No description provided for @phonePlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone Number'**
+  String get phonePlaceholder;
+
+  /// No description provided for @login.
+  ///
+  /// In en, this message translates to:
+  /// **'Login'**
+  String get login;
+
+  /// No description provided for @orLoginWith.
+  ///
+  /// In en, this message translates to:
+  /// **'Or login with'**
+  String get orLoginWith;
+
+  /// No description provided for @dontHaveAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t have an account?'**
+  String get dontHaveAccount;
+
+  /// No description provided for @registerNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Register Now'**
+  String get registerNow;
+
+  /// No description provided for @createAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Create New Account'**
+  String get createAccount;
+
+  /// No description provided for @registerTagline.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete your personal data to start gold investment.'**
+  String get registerTagline;
+
+  /// No description provided for @fullNamePlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Full Name (as per ID)'**
+  String get fullNamePlaceholder;
+
+  /// No description provided for @continueVerification.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue Verification'**
+  String get continueVerification;
+
+  /// No description provided for @alreadyHaveAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Already have an account?'**
+  String get alreadyHaveAccount;
+
+  /// No description provided for @loginNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Login Now'**
+  String get loginNow;
+
+  /// No description provided for @faceVerification.
+  ///
+  /// In en, this message translates to:
+  /// **'Face Verification'**
+  String get faceVerification;
+
+  /// No description provided for @faceVerificationDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Position your face inside the circle area and ensure sufficient lighting.'**
+  String get faceVerificationDesc;
+
+  /// No description provided for @verifying.
+  ///
+  /// In en, this message translates to:
+  /// **'Processing...'**
+  String get verifying;
+
+  /// No description provided for @analyzingFace.
+  ///
+  /// In en, this message translates to:
+  /// **'Analyzing Face...'**
+  String get analyzingFace;
+
+  /// No description provided for @otpVerification.
+  ///
+  /// In en, this message translates to:
+  /// **'OTP Verification'**
+  String get otpVerification;
+
+  /// No description provided for @otpDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the 6-digit code we have sent to'**
+  String get otpDesc;
+
+  /// No description provided for @resendCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Resend Code'**
+  String get resendCode;
+
+  /// No description provided for @resendCodeIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Resend Code in'**
+  String get resendCodeIn;
+
+  /// No description provided for @dontReceiveCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Didn\'t receive code?'**
+  String get dontReceiveCode;
+
+  /// No description provided for @verify.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify'**
+  String get verify;
+
+  /// No description provided for @editProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Profile'**
+  String get editProfile;
+
+  /// No description provided for @security.
+  ///
+  /// In en, this message translates to:
+  /// **'Security'**
+  String get security;
+
+  /// No description provided for @notifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get notifications;
+
+  /// No description provided for @language.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get language;
+
+  /// No description provided for @helpCenter.
+  ///
+  /// In en, this message translates to:
+  /// **'Help Center'**
+  String get helpCenter;
+
+  /// No description provided for @aboutUs.
+  ///
+  /// In en, this message translates to:
+  /// **'About Us'**
+  String get aboutUs;
+
+  /// No description provided for @logout.
+  ///
+  /// In en, this message translates to:
+  /// **'Logout'**
+  String get logout;
+
+  /// No description provided for @darkMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark Mode'**
+  String get darkMode;
+
+  /// No description provided for @changePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Change Password'**
+  String get changePassword;
+
+  /// No description provided for @biometric.
+  ///
+  /// In en, this message translates to:
+  /// **'Biometric Authentication'**
+  String get biometric;
+
+  /// No description provided for @settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get settings;
+
+  /// No description provided for @personalInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Personal Information'**
+  String get personalInfo;
+
+  /// No description provided for @accountSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Account Settings'**
+  String get accountSettings;
+
+  /// No description provided for @myPortfolio.
+  ///
+  /// In en, this message translates to:
+  /// **'My Portfolio'**
+  String get myPortfolio;
+
+  /// No description provided for @totalAssetValue.
+  ///
+  /// In en, this message translates to:
+  /// **'TOTAL ASSET VALUE'**
+  String get totalAssetValue;
+
+  /// No description provided for @physicalGold.
+  ///
+  /// In en, this message translates to:
+  /// **'Physical Gold'**
+  String get physicalGold;
+
+  /// No description provided for @cashBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash Balance'**
+  String get cashBalance;
+
+  /// No description provided for @ownershipDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Ownership Detail'**
+  String get ownershipDetail;
+
+  /// No description provided for @totalGrammage.
+  ///
+  /// In en, this message translates to:
+  /// **'Total Grams'**
+  String get totalGrammage;
+
+  /// No description provided for @avgBuyRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Avg Buy Rate'**
+  String get avgBuyRate;
+
+  /// No description provided for @potentialProfit.
+  ///
+  /// In en, this message translates to:
+  /// **'Potential Profit'**
+  String get potentialProfit;
+
+  /// No description provided for @transactionHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Transaction History'**
+  String get transactionHistory;
+
+  /// No description provided for @viewAllTransactions.
+  ///
+  /// In en, this message translates to:
+  /// **'View All Transactions'**
+  String get viewAllTransactions;
+
+  /// No description provided for @aiRecommendation.
+  ///
+  /// In en, this message translates to:
+  /// **'AI Recommendation'**
+  String get aiRecommendation;
+
+  /// No description provided for @aiAnalysis.
+  ///
+  /// In en, this message translates to:
+  /// **'AI Analysis'**
+  String get aiAnalysis;
+
+  /// No description provided for @errorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'An Error Occurred'**
+  String get errorTitle;
+
+  /// No description provided for @errorLoadingData.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load data'**
+  String get errorLoadingData;
+
+  /// No description provided for @noTransactions.
+  ///
+  /// In en, this message translates to:
+  /// **'No transactions here yet.'**
+  String get noTransactions;
+
+  /// No description provided for @live.
+  ///
+  /// In en, this message translates to:
+  /// **'LIVE'**
+  String get live;
+
+  /// No description provided for @enterAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter Amount'**
+  String get enterAmount;
+
+  /// No description provided for @confirmPurchase.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm Purchase'**
+  String get confirmPurchase;
+
+  /// No description provided for @totalPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Total Price'**
+  String get totalPrice;
+
+  /// No description provided for @serviceFee.
+  ///
+  /// In en, this message translates to:
+  /// **'Service Fee'**
+  String get serviceFee;
+
+  /// No description provided for @grandTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Grand Total'**
+  String get grandTotal;
+
+  /// No description provided for @phoneNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone Number'**
+  String get phoneNumber;
+
+  /// No description provided for @emailAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Email Address'**
+  String get emailAddress;
+
+  /// No description provided for @enterYourEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your email'**
+  String get enterYourEmail;
+
+  /// No description provided for @enterYourPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your password'**
+  String get enterYourPassword;
+
+  /// No description provided for @email.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get email;
+
+  /// No description provided for @password.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get password;
+
+  /// No description provided for @support.
+  ///
+  /// In en, this message translates to:
+  /// **'Support'**
+  String get support;
+
+  /// No description provided for @logoutConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to log out?'**
+  String get logoutConfirm;
+
+  /// No description provided for @cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
+
+  /// No description provided for @selectLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Select Language'**
+  String get selectLanguage;
+
+  /// No description provided for @english.
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get english;
+
+  /// No description provided for @indonesian.
+  ///
+  /// In en, this message translates to:
+  /// **'Indonesian'**
+  String get indonesian;
+
+  /// No description provided for @buyGoldCurrentPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'CURRENT BUY PRICE'**
+  String get buyGoldCurrentPrice;
+
+  /// No description provided for @buyGoldPriceUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Update: {time} WIB'**
+  String buyGoldPriceUpdate(Object time);
+
+  /// No description provided for @inRupiah.
+  ///
+  /// In en, this message translates to:
+  /// **'In Rupiah'**
+  String get inRupiah;
+
+  /// No description provided for @inGram.
+  ///
+  /// In en, this message translates to:
+  /// **'In Gram'**
+  String get inGram;
+
+  /// No description provided for @howMuchToBuy.
+  ///
+  /// In en, this message translates to:
+  /// **'HOW MUCH TO BUY?'**
+  String get howMuchToBuy;
+
+  /// No description provided for @equivalentTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Equivalent to {amount} grams'**
+  String equivalentTo(Object amount);
+
+  /// No description provided for @equivalentInRupiah.
+  ///
+  /// In en, this message translates to:
+  /// **'Equivalent to {amount}'**
+  String equivalentInRupiah(Object amount);
+
+  /// No description provided for @payUsing.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay Using'**
+  String get payUsing;
+
+  /// No description provided for @goldPurchase.
+  ///
+  /// In en, this message translates to:
+  /// **'Gold Purchase ({amount} gr)'**
+  String goldPurchase(Object amount);
+
+  /// No description provided for @adminFee.
+  ///
+  /// In en, this message translates to:
+  /// **'Admin Fee'**
+  String get adminFee;
+
+  /// No description provided for @free.
+  ///
+  /// In en, this message translates to:
+  /// **'Free'**
+  String get free;
+
+  /// No description provided for @totalBill.
+  ///
+  /// In en, this message translates to:
+  /// **'Total Bill'**
+  String get totalBill;
+
+  /// No description provided for @buyGoldNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Buy Gold Now'**
+  String get buyGoldNow;
+
+  /// No description provided for @buyGoldTerms.
+  ///
+  /// In en, this message translates to:
+  /// **'By buying, you agree to GoldKu Terms & Conditions. Prices may change at any time.'**
+  String get buyGoldTerms;
+
+  /// No description provided for @buyChart.
+  ///
+  /// In en, this message translates to:
+  /// **'Buy Price Chart'**
+  String get buyChart;
+
+  /// No description provided for @sellChart.
+  ///
+  /// In en, this message translates to:
+  /// **'Sell Price Chart'**
+  String get sellChart;
+
+  /// No description provided for @scanTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan QR Code'**
+  String get scanTitle;
+
+  /// No description provided for @scanInstruction.
+  ///
+  /// In en, this message translates to:
+  /// **'Align QR Code within frame'**
+  String get scanInstruction;
+
+  /// No description provided for @simulateScan.
+  ///
+  /// In en, this message translates to:
+  /// **'Simulate Scan'**
+  String get simulateScan;
+
+  /// No description provided for @sellGoldNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Sell Gold Now'**
+  String get sellGoldNow;
+
+  /// No description provided for @disbursementTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Disbursement To'**
+  String get disbursementTo;
+
+  /// No description provided for @balanceInstant.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash Balance (Instant)'**
+  String get balanceInstant;
+
+  /// No description provided for @bankAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank Account'**
+  String get bankAccount;
+
+  /// No description provided for @chooseDisbursement.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose Disbursement'**
+  String get chooseDisbursement;
+
+  /// No description provided for @goldSale.
+  ///
+  /// In en, this message translates to:
+  /// **'Gold Sale ({amount} gr)'**
+  String goldSale(Object amount);
+
+  /// No description provided for @totalReceipt.
+  ///
+  /// In en, this message translates to:
+  /// **'Total Receipt'**
+  String get totalReceipt;
+
+  /// No description provided for @scanSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'QR Code Detected: {code}'**
+  String scanSuccess(Object code);
+
+  /// No description provided for @scanFeatureInit.
+  ///
+  /// In en, this message translates to:
+  /// **'Scanning Feature Initiated'**
+  String get scanFeatureInit;
+
+  /// No description provided for @inCurrency.
+  ///
+  /// In en, this message translates to:
+  /// **'In {currency}'**
+  String inCurrency(Object currency);
+
+  /// No description provided for @saveChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Save Changes'**
+  String get saveChanges;
+
+  /// No description provided for @fullName.
+  ///
+  /// In en, this message translates to:
+  /// **'Full Name'**
+  String get fullName;
+
+  /// No description provided for @bio.
+  ///
+  /// In en, this message translates to:
+  /// **'Bio'**
+  String get bio;
+
+  /// No description provided for @enterBio.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your bio'**
+  String get enterBio;
+
+  /// No description provided for @securityManagement.
+  ///
+  /// In en, this message translates to:
+  /// **'Security Management'**
+  String get securityManagement;
+
+  /// No description provided for @twoFactorAuth.
+  ///
+  /// In en, this message translates to:
+  /// **'Two-Factor Authentication'**
+  String get twoFactorAuth;
+
+  /// No description provided for @off.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get off;
+
+  /// No description provided for @devices.
+  ///
+  /// In en, this message translates to:
+  /// **'Devices'**
+  String get devices;
+
+  /// No description provided for @currentDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Current Device'**
+  String get currentDevice;
+
+  /// No description provided for @active.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get active;
+
+  /// No description provided for @notificationPreferences.
+  ///
+  /// In en, this message translates to:
+  /// **'Notification Preferences'**
+  String get notificationPreferences;
+
+  /// No description provided for @pushNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Push Notifications'**
+  String get pushNotifications;
+
+  /// No description provided for @emailNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Email Notifications'**
+  String get emailNotifications;
+
+  /// No description provided for @smsNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'SMS Notifications'**
+  String get smsNotifications;
+
+  /// No description provided for @activityAlerts.
+  ///
+  /// In en, this message translates to:
+  /// **'Activity Alerts'**
+  String get activityAlerts;
+
+  /// No description provided for @transactionStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Transaction Status'**
+  String get transactionStatus;
+
+  /// No description provided for @priceAlerts.
+  ///
+  /// In en, this message translates to:
+  /// **'Price Alerts'**
+  String get priceAlerts;
+
+  /// No description provided for @howCanWeHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'How can we help you?'**
+  String get howCanWeHelp;
+
+  /// No description provided for @helpCenterDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Search for topics or contact our support team directly.'**
+  String get helpCenterDesc;
+
+  /// No description provided for @popularTopics.
+  ///
+  /// In en, this message translates to:
+  /// **'Popular Topics'**
+  String get popularTopics;
+
+  /// No description provided for @howToBuyGold.
+  ///
+  /// In en, this message translates to:
+  /// **'How to buy gold?'**
+  String get howToBuyGold;
+
+  /// No description provided for @forgotPasswordSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Password reset link has been sent to your email.'**
+  String get forgotPasswordSuccess;
+
+  /// No description provided for @forgotPasswordError.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to send reset link. Please check your email or try again.'**
+  String get forgotPasswordError;
+
+  /// No description provided for @forgotPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot my password'**
+  String get forgotPassword;
+
+  /// No description provided for @paymentMethods.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment Methods'**
+  String get paymentMethods;
+
+  /// No description provided for @contactUs.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact Us'**
+  String get contactUs;
+
+  /// No description provided for @liveChat.
+  ///
+  /// In en, this message translates to:
+  /// **'Live Chat'**
+  String get liveChat;
+
+  /// No description provided for @emailSupport.
+  ///
+  /// In en, this message translates to:
+  /// **'Email Support'**
+  String get emailSupport;
+
+  /// No description provided for @version.
+  ///
+  /// In en, this message translates to:
+  /// **'Version'**
+  String get version;
+
+  /// No description provided for @aboutUsDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'GoldKu is a leading digital gold investment platform designed to make gold ownership accessible to everyone. Our mission is to provide a safe, transparent, and easy-to-use platform for building long-term wealth through gold.'**
+  String get aboutUsDesc;
+
+  /// No description provided for @regulatedByBappebti.
+  ///
+  /// In en, this message translates to:
+  /// **'Regulated by BAPPEBTI'**
+  String get regulatedByBappebti;
+
+  /// No description provided for @realtimeMonitoring.
+  ///
+  /// In en, this message translates to:
+  /// **'24/7 Real-time Monitoring'**
+  String get realtimeMonitoring;
+
+  /// No description provided for @safeFastTransactions.
+  ///
+  /// In en, this message translates to:
+  /// **'Safe & Fast Transactions'**
+  String get safeFastTransactions;
+
+  /// No description provided for @allRightsReserved.
+  ///
+  /// In en, this message translates to:
+  /// **'© 2026 GoldKu. All rights reserved.'**
+  String get allRightsReserved;
+
+  /// No description provided for @requiredField.
+  ///
+  /// In en, this message translates to:
+  /// **'Required'**
+  String get requiredField;
+
+  /// No description provided for @enterValidAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a valid amount'**
+  String get enterValidAmount;
+
+  /// No description provided for @invalidEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid email address'**
+  String get invalidEmail;
+
+  /// No description provided for @invalidPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid phone number'**
+  String get invalidPhone;
+
+  /// No description provided for @passwordTooShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Password must be at least 6 characters'**
+  String get passwordTooShort;
+
+  /// No description provided for @nameTooShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Name must be at least 3 characters'**
+  String get nameTooShort;
+
+  /// No description provided for @changePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Change Photo'**
+  String get changePhoto;
+
+  /// No description provided for @takePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Take Photo'**
+  String get takePhoto;
+
+  /// No description provided for @chooseFromGallery.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose from Gallery'**
+  String get chooseFromGallery;
+
+  /// No description provided for @chooseFromFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose from Files'**
+  String get chooseFromFile;
+
+  /// No description provided for @removePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove Photo'**
+  String get removePhoto;
+
+  /// No description provided for @searchHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Search transaction history...'**
+  String get searchHistory;
+
+  /// No description provided for @today.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get today;
+
+  /// No description provided for @yesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday'**
+  String get yesterday;
+
+  /// No description provided for @thisWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'This Week'**
+  String get thisWeek;
+
+  /// No description provided for @lastWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'1 Week Ago'**
+  String get lastWeek;
+
+  /// No description provided for @thisMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'This Month'**
+  String get thisMonth;
+
+  /// No description provided for @lastMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'1 Month Ago'**
+  String get lastMonth;
+
+  /// No description provided for @older.
+  ///
+  /// In en, this message translates to:
+  /// **'Older'**
+  String get older;
+
+  /// No description provided for @success.
+  ///
+  /// In en, this message translates to:
+  /// **'Success'**
+  String get success;
+
+  /// No description provided for @pending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get pending;
+
+  /// No description provided for @failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed'**
+  String get failed;
+
+  /// No description provided for @cancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get cancelled;
+
+  /// No description provided for @topUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Top Up'**
+  String get topUp;
+
+  /// No description provided for @withdrawal.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdrawal'**
+  String get withdrawal;
+
+  /// No description provided for @all.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get all;
+
+  /// No description provided for @buy.
+  ///
+  /// In en, this message translates to:
+  /// **'Buy'**
+  String get buy;
+
+  /// No description provided for @sell.
+  ///
+  /// In en, this message translates to:
+  /// **'Sell'**
+  String get sell;
+
+  /// No description provided for @selectDateRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Select Date Range'**
+  String get selectDateRange;
+
+  /// No description provided for @startDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Start Date'**
+  String get startDate;
+
+  /// No description provided for @endDate.
+  ///
+  /// In en, this message translates to:
+  /// **'End Date'**
+  String get endDate;
+
+  /// No description provided for @clear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get clear;
+
+  /// No description provided for @accountBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Account Balance'**
+  String get accountBalance;
+
+  /// No description provided for @eWallet.
+  ///
+  /// In en, this message translates to:
+  /// **'GoldKu Pay'**
+  String get eWallet;
+
+  /// No description provided for @selectCardTheme.
+  ///
+  /// In en, this message translates to:
+  /// **'Select Card Theme'**
+  String get selectCardTheme;
+
+  /// No description provided for @cardTheme.
+  ///
+  /// In en, this message translates to:
+  /// **'Card Theme'**
+  String get cardTheme;
+
+  /// No description provided for @themeDark.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark Premium'**
+  String get themeDark;
+
+  /// No description provided for @themeGold.
+  ///
+  /// In en, this message translates to:
+  /// **'Gold Glow'**
+  String get themeGold;
+
+  /// No description provided for @themeBlue.
+  ///
+  /// In en, this message translates to:
+  /// **'Deep Blue'**
+  String get themeBlue;
+
+  /// No description provided for @themeMidnight.
+  ///
+  /// In en, this message translates to:
+  /// **'Midnight'**
+  String get themeMidnight;
+
+  /// No description provided for @topUpBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Top Up Balance'**
+  String get topUpBalance;
+
+  /// No description provided for @withdrawBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdraw Balance'**
+  String get withdrawBalance;
+
+  /// No description provided for @transfer.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer'**
+  String get transfer;
+
+  /// No description provided for @payment.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment'**
+  String get payment;
+
+  /// No description provided for @walletHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Wallet History'**
+  String get walletHistory;
+
+  /// No description provided for @scanPay.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan & Pay'**
+  String get scanPay;
+
+  /// No description provided for @scanPayTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan & Pay'**
+  String get scanPayTitle;
+
+  /// No description provided for @selectPaymentMethod.
+  ///
+  /// In en, this message translates to:
+  /// **'Select Payment Method'**
+  String get selectPaymentMethod;
+
+  /// No description provided for @confirmSelection.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm Selection'**
+  String get confirmSelection;
+
+  /// No description provided for @quickSelect.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick Select'**
+  String get quickSelect;
+
+  /// No description provided for @destinationAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Destination Account Number'**
+  String get destinationAccount;
+
+  /// No description provided for @destinationUser.
+  ///
+  /// In en, this message translates to:
+  /// **'Destination Phone/User ID'**
+  String get destinationUser;
+
+  /// No description provided for @submit.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit'**
+  String get submit;
+
+  /// No description provided for @insufficientBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Insufficient Balance'**
+  String get insufficientBalance;
+
+  /// No description provided for @minAmountError.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum amount is {amount}'**
+  String minAmountError(Object amount);
+
+  /// No description provided for @bankTransferType.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank Transfer (Virtual Account)'**
+  String get bankTransferType;
+
+  /// No description provided for @eWalletType.
+  ///
+  /// In en, this message translates to:
+  /// **'E-Wallet'**
+  String get eWalletType;
+
+  /// No description provided for @retailType.
+  ///
+  /// In en, this message translates to:
+  /// **'Retail / Minimarket'**
+  String get retailType;
+
+  /// No description provided for @qrisType.
+  ///
+  /// In en, this message translates to:
+  /// **'QRIS'**
+  String get qrisType;
+
+  /// No description provided for @balanceAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Available Balance: {amount}'**
+  String balanceAvailable(Object amount);
+
+  /// No description provided for @transactionSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Transaction Successful!'**
+  String get transactionSuccess;
+
+  /// No description provided for @transactionSuccessDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Your transaction has been processed successfully.'**
+  String get transactionSuccessDesc;
+
+  /// No description provided for @confirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmation'**
+  String get confirmTitle;
+
+  /// No description provided for @confirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to proceed?'**
+  String get confirmBody;
+
+  /// No description provided for @yes.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes'**
+  String get yes;
+
+  /// No description provided for @no.
+  ///
+  /// In en, this message translates to:
+  /// **'No'**
+  String get no;
+
+  /// No description provided for @paymentMethodNotSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'Please select a payment method'**
+  String get paymentMethodNotSelected;
+
+  /// No description provided for @invalidAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid Amount'**
+  String get invalidAmount;
+
+  /// No description provided for @tapToSelect.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to select'**
+  String get tapToSelect;
+
+  /// No description provided for @educationSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search investment topics...'**
+  String get educationSearchHint;
+
+  /// No description provided for @trendingNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Trending Now'**
+  String get trendingNow;
+
+  /// No description provided for @trendingSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Hottest insights this week'**
+  String get trendingSubtitle;
+
+  /// No description provided for @startLearning.
+  ///
+  /// In en, this message translates to:
+  /// **'Start Learning'**
+  String get startLearning;
+
+  /// No description provided for @recommended.
+  ///
+  /// In en, this message translates to:
+  /// **'RECOMMENDED'**
+  String get recommended;
+
+  /// No description provided for @readingTime.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} mins read'**
+  String readingTime(Object minutes);
+
+  /// No description provided for @readersCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} readers'**
+  String readersCount(Object count);
+
+  /// No description provided for @shareArticle.
+  ///
+  /// In en, this message translates to:
+  /// **'Share Article'**
+  String get shareArticle;
+
+  /// No description provided for @latestArticles.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest Articles'**
+  String get latestArticles;
+
+  /// No description provided for @noArticlesFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No articles found'**
+  String get noArticlesFound;
+
+  /// No description provided for @education.
+  ///
+  /// In en, this message translates to:
+  /// **'Education'**
+  String get education;
 }
 
 class _AppLocalizationsDelegate

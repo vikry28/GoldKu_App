@@ -46,7 +46,11 @@ class _MainScaffoldState extends ConsumerState<MainScaffold> {
         context.go('/portfolio');
         break;
       case 2:
-        context.go('/buy-gold');
+        if (widget.currentPath == '/portfolio') {
+          context.push('/buy-gold');
+        } else {
+          context.push('/scan');
+        }
         break;
       case 3:
         context.go('/education');
@@ -60,42 +64,45 @@ class _MainScaffoldState extends ConsumerState<MainScaffold> {
   @override
   Widget build(BuildContext context) {
     final currentIndex = _getCurrentIndex();
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     final l10n = AppLocalizations.of(context)!;
     final navItems = [
       CustomNavBarItem(
-        icon: const HugeIcon(
+        icon: HugeIcon(
           icon: HugeIcons.strokeRoundedHome01,
-          color: Colors.black,
+          color: isDark ? Colors.white : Colors.black,
         ),
         label: l10n.navHome,
       ),
       CustomNavBarItem(
-        icon: const HugeIcon(
+        icon: HugeIcon(
           icon: HugeIcons.strokeRoundedPieChart,
-          color: Colors.black,
+          color: isDark ? Colors.white : Colors.black,
         ),
         label: l10n.navPortfolio,
       ),
       CustomNavBarItem(
-        icon: const HugeIcon(
-          icon: HugeIcons.strokeRoundedAdd01,
-          color: Colors.black,
+        icon: HugeIcon(
+          icon: currentIndex == 1
+              ? HugeIcons.strokeRoundedAdd01
+              : HugeIcons.strokeRoundedQrCode01,
+          color: isDark ? Colors.white : Colors.black,
         ),
-        label: l10n.navBuyGold,
+        label: currentIndex == 1 ? l10n.navBuyGold : 'Scan',
         isCenterButton: true,
       ),
       CustomNavBarItem(
-        icon: const HugeIcon(
+        icon: HugeIcon(
           icon: HugeIcons.strokeRoundedBookOpen01,
-          color: Colors.black,
+          color: isDark ? Colors.white : Colors.black,
         ),
         label: l10n.navEducation,
       ),
       CustomNavBarItem(
-        icon: const HugeIcon(
+        icon: HugeIcon(
           icon: HugeIcons.strokeRoundedUser,
-          color: Colors.black,
+          color: isDark ? Colors.white : Colors.black,
         ),
         label: l10n.navAccount,
       ),

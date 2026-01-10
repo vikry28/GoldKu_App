@@ -1,0 +1,126 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND
+
+part of 'portfolio_ai_viewmodel.dart';
+
+// **************************************************************************
+// RiverpodGenerator
+// **************************************************************************
+
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// ignore_for_file: type=lint, type=warning
+
+@ProviderFor(PortfolioAiViewModel)
+final portfolioAiViewModelProvider = PortfolioAiViewModelFamily._();
+
+final class PortfolioAiViewModelProvider
+    extends $AsyncNotifierProvider<PortfolioAiViewModel, AiInsight> {
+  PortfolioAiViewModelProvider._({
+    required PortfolioAiViewModelFamily super.from,
+    required ({double currentPrice, double avgBuyPrice, double totalGrams})
+    super.argument,
+  }) : super(
+         retry: null,
+         name: r'portfolioAiViewModelProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$portfolioAiViewModelHash();
+
+  @override
+  String toString() {
+    return r'portfolioAiViewModelProvider'
+        ''
+        '$argument';
+  }
+
+  @$internal
+  @override
+  PortfolioAiViewModel create() => PortfolioAiViewModel();
+
+  @override
+  bool operator ==(Object other) {
+    return other is PortfolioAiViewModelProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$portfolioAiViewModelHash() =>
+    r'e9495dbc9d5a288d469cee542e84437ec016ef70';
+
+final class PortfolioAiViewModelFamily extends $Family
+    with
+        $ClassFamilyOverride<
+          PortfolioAiViewModel,
+          AsyncValue<AiInsight>,
+          AiInsight,
+          FutureOr<AiInsight>,
+          ({double currentPrice, double avgBuyPrice, double totalGrams})
+        > {
+  PortfolioAiViewModelFamily._()
+    : super(
+        retry: null,
+        name: r'portfolioAiViewModelProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  PortfolioAiViewModelProvider call({
+    required double currentPrice,
+    required double avgBuyPrice,
+    required double totalGrams,
+  }) => PortfolioAiViewModelProvider._(
+    argument: (
+      currentPrice: currentPrice,
+      avgBuyPrice: avgBuyPrice,
+      totalGrams: totalGrams,
+    ),
+    from: this,
+  );
+
+  @override
+  String toString() => r'portfolioAiViewModelProvider';
+}
+
+abstract class _$PortfolioAiViewModel extends $AsyncNotifier<AiInsight> {
+  late final _$args =
+      ref.$arg
+          as ({double currentPrice, double avgBuyPrice, double totalGrams});
+  double get currentPrice => _$args.currentPrice;
+  double get avgBuyPrice => _$args.avgBuyPrice;
+  double get totalGrams => _$args.totalGrams;
+
+  FutureOr<AiInsight> build({
+    required double currentPrice,
+    required double avgBuyPrice,
+    required double totalGrams,
+  });
+  @$mustCallSuper
+  @override
+  void runBuild() {
+    final ref = this.ref as $Ref<AsyncValue<AiInsight>, AiInsight>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<AsyncValue<AiInsight>, AiInsight>,
+              AsyncValue<AiInsight>,
+              Object?,
+              Object?
+            >;
+    element.handleCreate(
+      ref,
+      () => build(
+        currentPrice: _$args.currentPrice,
+        avgBuyPrice: _$args.avgBuyPrice,
+        totalGrams: _$args.totalGrams,
+      ),
+    );
+  }
+}

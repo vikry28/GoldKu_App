@@ -34,7 +34,7 @@ final class OnboardingViewModelProvider
 }
 
 String _$onboardingViewModelHash() =>
-    r'6ee4877aea34c4545772b5cc37bd1d70a596e49c';
+    r'bc8a553a2b0ac119b6687639a3ef0963909ae4ee';
 
 abstract class _$OnboardingViewModel extends $AsyncNotifier<void> {
   FutureOr<void> build();

@@ -12,6 +12,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appTitle => 'GoldKu';
 
   @override
+  String get hello => 'Hello,';
+
+  @override
+  String get currentGoldPrice => 'Current Gold Price';
+
+  @override
+  String get priceTrend => 'Price Trend';
+
+  @override
   String get investmentValue => 'Current Investment Value';
 
   @override
@@ -24,7 +33,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get avgBuyPrice => 'Avg Buy Price';
 
   @override
-  String get portfolioPerformance => 'Portfolio Value Performance';
+  String get portfolioPerformance => 'Portfolio Performance';
 
   @override
   String get recentActivity => 'Recent Activity';
@@ -60,7 +69,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get welcomeUser => 'GoldKu Investor';
 
   @override
-  String get totalAssets => 'Total Assets';
+  String get totalAssets => 'Your Total Assets';
 
   @override
   String get totalGoldWeight => 'Total Gold Weight';
@@ -69,39 +78,42 @@ class AppLocalizationsEn extends AppLocalizations {
   String get todayProfit => 'Today\'s Profit';
 
   @override
-  String get filter1M => '1M';
+  String get filter7D => '7 Days';
 
   @override
-  String get filter6M => '6M';
+  String get filter1M => '1 Month';
 
   @override
-  String get filter1Y => '1Y';
+  String get filter3M => '3 Months';
+
+  @override
+  String get filter1Y => '1 Year';
 
   @override
   String get filterAll => 'All';
 
   @override
-  String get chartTitle => 'Portfolio Value Performance';
+  String get chartTitle => 'Portfolio Performance';
 
   @override
-  String get splashTagline => 'Gold Investment for the Future';
+  String get splashTagline => 'Future Gold Investment';
 
   @override
-  String get onboarding1Title => 'Easily Invest in Gold';
+  String get onboarding1Title => 'Easy Gold Investment';
 
   @override
   String get onboarding1Desc =>
-      'Start investing in gold easily and securely right from your hand.';
+      'Start investing in gold easily and safely directly from your hand.';
 
   @override
   String get onboarding2Title => 'Guaranteed Security';
 
   @override
   String get onboarding2Desc =>
-      'Secure and trusted transactions with high-level security systems.';
+      'Safe and trusted transactions with a high-level security system.';
 
   @override
-  String get onboarding3Title => 'Monitor Real-time Charts';
+  String get onboarding3Title => 'Real-time Chart Monitoring';
 
   @override
   String get onboarding3Desc =>
@@ -115,4 +127,671 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get getStarted => 'Get Started';
+
+  @override
+  String get welcomeBack => 'Welcome Back';
+
+  @override
+  String get loginTagline =>
+      'Investing in gold is easier, safer, and more trusted with GoldKu.';
+
+  @override
+  String get phonePlaceholder => 'Phone Number';
+
+  @override
+  String get login => 'Login';
+
+  @override
+  String get orLoginWith => 'Or login with';
+
+  @override
+  String get dontHaveAccount => 'Don\'t have an account?';
+
+  @override
+  String get registerNow => 'Register Now';
+
+  @override
+  String get createAccount => 'Create New Account';
+
+  @override
+  String get registerTagline =>
+      'Complete your personal data to start gold investment.';
+
+  @override
+  String get fullNamePlaceholder => 'Full Name (as per ID)';
+
+  @override
+  String get continueVerification => 'Continue Verification';
+
+  @override
+  String get alreadyHaveAccount => 'Already have an account?';
+
+  @override
+  String get loginNow => 'Login Now';
+
+  @override
+  String get faceVerification => 'Face Verification';
+
+  @override
+  String get faceVerificationDesc =>
+      'Position your face inside the circle area and ensure sufficient lighting.';
+
+  @override
+  String get verifying => 'Processing...';
+
+  @override
+  String get analyzingFace => 'Analyzing Face...';
+
+  @override
+  String get otpVerification => 'OTP Verification';
+
+  @override
+  String get otpDesc => 'Enter the 6-digit code we have sent to';
+
+  @override
+  String get resendCode => 'Resend Code';
+
+  @override
+  String get resendCodeIn => 'Resend Code in';
+
+  @override
+  String get dontReceiveCode => 'Didn\'t receive code?';
+
+  @override
+  String get verify => 'Verify';
+
+  @override
+  String get editProfile => 'Edit Profile';
+
+  @override
+  String get security => 'Security';
+
+  @override
+  String get notifications => 'Notifications';
+
+  @override
+  String get language => 'Language';
+
+  @override
+  String get helpCenter => 'Help Center';
+
+  @override
+  String get aboutUs => 'About Us';
+
+  @override
+  String get logout => 'Logout';
+
+  @override
+  String get darkMode => 'Dark Mode';
+
+  @override
+  String get changePassword => 'Change Password';
+
+  @override
+  String get biometric => 'Biometric Authentication';
+
+  @override
+  String get settings => 'Settings';
+
+  @override
+  String get personalInfo => 'Personal Information';
+
+  @override
+  String get accountSettings => 'Account Settings';
+
+  @override
+  String get myPortfolio => 'My Portfolio';
+
+  @override
+  String get totalAssetValue => 'TOTAL ASSET VALUE';
+
+  @override
+  String get physicalGold => 'Physical Gold';
+
+  @override
+  String get cashBalance => 'Cash Balance';
+
+  @override
+  String get ownershipDetail => 'Ownership Detail';
+
+  @override
+  String get totalGrammage => 'Total Grams';
+
+  @override
+  String get avgBuyRate => 'Avg Buy Rate';
+
+  @override
+  String get potentialProfit => 'Potential Profit';
+
+  @override
+  String get transactionHistory => 'Transaction History';
+
+  @override
+  String get viewAllTransactions => 'View All Transactions';
+
+  @override
+  String get aiRecommendation => 'AI Recommendation';
+
+  @override
+  String get aiAnalysis => 'AI Analysis';
+
+  @override
+  String get errorTitle => 'An Error Occurred';
+
+  @override
+  String get errorLoadingData => 'Failed to load data';
+
+  @override
+  String get noTransactions => 'No transactions here yet.';
+
+  @override
+  String get live => 'LIVE';
+
+  @override
+  String get enterAmount => 'Enter Amount';
+
+  @override
+  String get confirmPurchase => 'Confirm Purchase';
+
+  @override
+  String get totalPrice => 'Total Price';
+
+  @override
+  String get serviceFee => 'Service Fee';
+
+  @override
+  String get grandTotal => 'Grand Total';
+
+  @override
+  String get phoneNumber => 'Phone Number';
+
+  @override
+  String get emailAddress => 'Email Address';
+
+  @override
+  String get enterYourEmail => 'Enter your email';
+
+  @override
+  String get enterYourPassword => 'Enter your password';
+
+  @override
+  String get email => 'Email';
+
+  @override
+  String get password => 'Password';
+
+  @override
+  String get support => 'Support';
+
+  @override
+  String get logoutConfirm => 'Are you sure you want to log out?';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get selectLanguage => 'Select Language';
+
+  @override
+  String get english => 'English';
+
+  @override
+  String get indonesian => 'Indonesian';
+
+  @override
+  String get buyGoldCurrentPrice => 'CURRENT BUY PRICE';
+
+  @override
+  String buyGoldPriceUpdate(Object time) {
+    return 'Update: $time WIB';
+  }
+
+  @override
+  String get inRupiah => 'In Rupiah';
+
+  @override
+  String get inGram => 'In Gram';
+
+  @override
+  String get howMuchToBuy => 'HOW MUCH TO BUY?';
+
+  @override
+  String equivalentTo(Object amount) {
+    return 'Equivalent to $amount grams';
+  }
+
+  @override
+  String equivalentInRupiah(Object amount) {
+    return 'Equivalent to $amount';
+  }
+
+  @override
+  String get payUsing => 'Pay Using';
+
+  @override
+  String goldPurchase(Object amount) {
+    return 'Gold Purchase ($amount gr)';
+  }
+
+  @override
+  String get adminFee => 'Admin Fee';
+
+  @override
+  String get free => 'Free';
+
+  @override
+  String get totalBill => 'Total Bill';
+
+  @override
+  String get buyGoldNow => 'Buy Gold Now';
+
+  @override
+  String get buyGoldTerms =>
+      'By buying, you agree to GoldKu Terms & Conditions. Prices may change at any time.';
+
+  @override
+  String get buyChart => 'Buy Price Chart';
+
+  @override
+  String get sellChart => 'Sell Price Chart';
+
+  @override
+  String get scanTitle => 'Scan QR Code';
+
+  @override
+  String get scanInstruction => 'Align QR Code within frame';
+
+  @override
+  String get simulateScan => 'Simulate Scan';
+
+  @override
+  String get sellGoldNow => 'Sell Gold Now';
+
+  @override
+  String get disbursementTo => 'Disbursement To';
+
+  @override
+  String get balanceInstant => 'Cash Balance (Instant)';
+
+  @override
+  String get bankAccount => 'Bank Account';
+
+  @override
+  String get chooseDisbursement => 'Choose Disbursement';
+
+  @override
+  String goldSale(Object amount) {
+    return 'Gold Sale ($amount gr)';
+  }
+
+  @override
+  String get totalReceipt => 'Total Receipt';
+
+  @override
+  String scanSuccess(Object code) {
+    return 'QR Code Detected: $code';
+  }
+
+  @override
+  String get scanFeatureInit => 'Scanning Feature Initiated';
+
+  @override
+  String inCurrency(Object currency) {
+    return 'In $currency';
+  }
+
+  @override
+  String get saveChanges => 'Save Changes';
+
+  @override
+  String get fullName => 'Full Name';
+
+  @override
+  String get bio => 'Bio';
+
+  @override
+  String get enterBio => 'Enter your bio';
+
+  @override
+  String get securityManagement => 'Security Management';
+
+  @override
+  String get twoFactorAuth => 'Two-Factor Authentication';
+
+  @override
+  String get off => 'Off';
+
+  @override
+  String get devices => 'Devices';
+
+  @override
+  String get currentDevice => 'Current Device';
+
+  @override
+  String get active => 'Active';
+
+  @override
+  String get notificationPreferences => 'Notification Preferences';
+
+  @override
+  String get pushNotifications => 'Push Notifications';
+
+  @override
+  String get emailNotifications => 'Email Notifications';
+
+  @override
+  String get smsNotifications => 'SMS Notifications';
+
+  @override
+  String get activityAlerts => 'Activity Alerts';
+
+  @override
+  String get transactionStatus => 'Transaction Status';
+
+  @override
+  String get priceAlerts => 'Price Alerts';
+
+  @override
+  String get howCanWeHelp => 'How can we help you?';
+
+  @override
+  String get helpCenterDesc =>
+      'Search for topics or contact our support team directly.';
+
+  @override
+  String get popularTopics => 'Popular Topics';
+
+  @override
+  String get howToBuyGold => 'How to buy gold?';
+
+  @override
+  String get forgotPasswordSuccess =>
+      'Password reset link has been sent to your email.';
+
+  @override
+  String get forgotPasswordError =>
+      'Failed to send reset link. Please check your email or try again.';
+
+  @override
+  String get forgotPassword => 'Forgot my password';
+
+  @override
+  String get paymentMethods => 'Payment Methods';
+
+  @override
+  String get contactUs => 'Contact Us';
+
+  @override
+  String get liveChat => 'Live Chat';
+
+  @override
+  String get emailSupport => 'Email Support';
+
+  @override
+  String get version => 'Version';
+
+  @override
+  String get aboutUsDesc =>
+      'GoldKu is a leading digital gold investment platform designed to make gold ownership accessible to everyone. Our mission is to provide a safe, transparent, and easy-to-use platform for building long-term wealth through gold.';
+
+  @override
+  String get regulatedByBappebti => 'Regulated by BAPPEBTI';
+
+  @override
+  String get realtimeMonitoring => '24/7 Real-time Monitoring';
+
+  @override
+  String get safeFastTransactions => 'Safe & Fast Transactions';
+
+  @override
+  String get allRightsReserved => '© 2026 GoldKu. All rights reserved.';
+
+  @override
+  String get requiredField => 'Required';
+
+  @override
+  String get enterValidAmount => 'Please enter a valid amount';
+
+  @override
+  String get invalidEmail => 'Invalid email address';
+
+  @override
+  String get invalidPhone => 'Invalid phone number';
+
+  @override
+  String get passwordTooShort => 'Password must be at least 6 characters';
+
+  @override
+  String get nameTooShort => 'Name must be at least 3 characters';
+
+  @override
+  String get changePhoto => 'Change Photo';
+
+  @override
+  String get takePhoto => 'Take Photo';
+
+  @override
+  String get chooseFromGallery => 'Choose from Gallery';
+
+  @override
+  String get chooseFromFile => 'Choose from Files';
+
+  @override
+  String get removePhoto => 'Remove Photo';
+
+  @override
+  String get searchHistory => 'Search transaction history...';
+
+  @override
+  String get today => 'Today';
+
+  @override
+  String get yesterday => 'Yesterday';
+
+  @override
+  String get thisWeek => 'This Week';
+
+  @override
+  String get lastWeek => '1 Week Ago';
+
+  @override
+  String get thisMonth => 'This Month';
+
+  @override
+  String get lastMonth => '1 Month Ago';
+
+  @override
+  String get older => 'Older';
+
+  @override
+  String get success => 'Success';
+
+  @override
+  String get pending => 'Pending';
+
+  @override
+  String get failed => 'Failed';
+
+  @override
+  String get cancelled => 'Cancelled';
+
+  @override
+  String get topUp => 'Top Up';
+
+  @override
+  String get withdrawal => 'Withdrawal';
+
+  @override
+  String get all => 'All';
+
+  @override
+  String get buy => 'Buy';
+
+  @override
+  String get sell => 'Sell';
+
+  @override
+  String get selectDateRange => 'Select Date Range';
+
+  @override
+  String get startDate => 'Start Date';
+
+  @override
+  String get endDate => 'End Date';
+
+  @override
+  String get clear => 'Clear';
+
+  @override
+  String get accountBalance => 'Account Balance';
+
+  @override
+  String get eWallet => 'GoldKu Pay';
+
+  @override
+  String get selectCardTheme => 'Select Card Theme';
+
+  @override
+  String get cardTheme => 'Card Theme';
+
+  @override
+  String get themeDark => 'Dark Premium';
+
+  @override
+  String get themeGold => 'Gold Glow';
+
+  @override
+  String get themeBlue => 'Deep Blue';
+
+  @override
+  String get themeMidnight => 'Midnight';
+
+  @override
+  String get topUpBalance => 'Top Up Balance';
+
+  @override
+  String get withdrawBalance => 'Withdraw Balance';
+
+  @override
+  String get transfer => 'Transfer';
+
+  @override
+  String get payment => 'Payment';
+
+  @override
+  String get walletHistory => 'Wallet History';
+
+  @override
+  String get scanPay => 'Scan & Pay';
+
+  @override
+  String get scanPayTitle => 'Scan & Pay';
+
+  @override
+  String get selectPaymentMethod => 'Select Payment Method';
+
+  @override
+  String get confirmSelection => 'Confirm Selection';
+
+  @override
+  String get quickSelect => 'Quick Select';
+
+  @override
+  String get destinationAccount => 'Destination Account Number';
+
+  @override
+  String get destinationUser => 'Destination Phone/User ID';
+
+  @override
+  String get submit => 'Submit';
+
+  @override
+  String get insufficientBalance => 'Insufficient Balance';
+
+  @override
+  String minAmountError(Object amount) {
+    return 'Minimum amount is $amount';
+  }
+
+  @override
+  String get bankTransferType => 'Bank Transfer (Virtual Account)';
+
+  @override
+  String get eWalletType => 'E-Wallet';
+
+  @override
+  String get retailType => 'Retail / Minimarket';
+
+  @override
+  String get qrisType => 'QRIS';
+
+  @override
+  String balanceAvailable(Object amount) {
+    return 'Available Balance: $amount';
+  }
+
+  @override
+  String get transactionSuccess => 'Transaction Successful!';
+
+  @override
+  String get transactionSuccessDesc =>
+      'Your transaction has been processed successfully.';
+
+  @override
+  String get confirmTitle => 'Confirmation';
+
+  @override
+  String get confirmBody => 'Are you sure you want to proceed?';
+
+  @override
+  String get yes => 'Yes';
+
+  @override
+  String get no => 'No';
+
+  @override
+  String get paymentMethodNotSelected => 'Please select a payment method';
+
+  @override
+  String get invalidAmount => 'Invalid Amount';
+
+  @override
+  String get tapToSelect => 'Tap to select';
+
+  @override
+  String get educationSearchHint => 'Search investment topics...';
+
+  @override
+  String get trendingNow => 'Trending Now';
+
+  @override
+  String get trendingSubtitle => 'Hottest insights this week';
+
+  @override
+  String get startLearning => 'Start Learning';
+
+  @override
+  String get recommended => 'RECOMMENDED';
+
+  @override
+  String readingTime(Object minutes) {
+    return '$minutes mins read';
+  }
+
+  @override
+  String readersCount(Object count) {
+    return '$count readers';
+  }
+
+  @override
+  String get shareArticle => 'Share Article';
+
+  @override
+  String get latestArticles => 'Latest Articles';
+
+  @override
+  String get noArticlesFound => 'No articles found';
+
+  @override
+  String get education => 'Education';
 }

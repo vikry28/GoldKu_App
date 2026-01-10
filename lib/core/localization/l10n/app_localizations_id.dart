@@ -12,6 +12,15 @@ class AppLocalizationsId extends AppLocalizations {
   String get appTitle => 'GoldKu';
 
   @override
+  String get hello => 'Halo,';
+
+  @override
+  String get currentGoldPrice => 'Harga Beli Emas';
+
+  @override
+  String get priceTrend => 'Tren Harga';
+
+  @override
   String get investmentValue => 'Nilai Investasi Saat Ini';
 
   @override
@@ -69,13 +78,16 @@ class AppLocalizationsId extends AppLocalizations {
   String get todayProfit => 'Keuntungan Hari Ini';
 
   @override
-  String get filter1M => '1B';
+  String get filter7D => '7 Hari';
 
   @override
-  String get filter6M => '6B';
+  String get filter1M => '1 Bulan';
 
   @override
-  String get filter1Y => '1T';
+  String get filter3M => '3 Bulan';
+
+  @override
+  String get filter1Y => '1 Tahun';
 
   @override
   String get filterAll => 'Semua';
@@ -115,4 +127,672 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get getStarted => 'Mulai Sekarang';
+
+  @override
+  String get welcomeBack => 'Selamat Datang Kembali';
+
+  @override
+  String get loginTagline =>
+      'Investasi emas lebih mudah, aman, dan terpercaya bersama GoldKu.';
+
+  @override
+  String get phonePlaceholder => 'Nomor Handphone';
+
+  @override
+  String get login => 'Masuk';
+
+  @override
+  String get orLoginWith => 'Atau masuk dengan';
+
+  @override
+  String get dontHaveAccount => 'Belum punya akun?';
+
+  @override
+  String get registerNow => 'Daftar Sekarang';
+
+  @override
+  String get createAccount => 'Buat Akun Baru';
+
+  @override
+  String get registerTagline =>
+      'Lengkapi data diri Anda untuk memulai investasi emas.';
+
+  @override
+  String get fullNamePlaceholder => 'Nama Lengkap (sesuai KTP)';
+
+  @override
+  String get continueVerification => 'Lanjutkan Verifikasi';
+
+  @override
+  String get alreadyHaveAccount => 'Sudah punya akun?';
+
+  @override
+  String get loginNow => 'Masuk Sekarang';
+
+  @override
+  String get faceVerification => 'Verifikasi Wajah';
+
+  @override
+  String get faceVerificationDesc =>
+      'Posisikan wajah Anda di dalam area lingkaran dan pastikan pencahayaan cukup.';
+
+  @override
+  String get verifying => 'Sedang Memproses...';
+
+  @override
+  String get analyzingFace => 'Menganalisa Wajah...';
+
+  @override
+  String get otpVerification => 'Verifikasi OTP';
+
+  @override
+  String get otpDesc => 'Masukkan kode 6-digit yang telah kami dikirimkan ke';
+
+  @override
+  String get resendCode => 'Kirim Ulang Kode';
+
+  @override
+  String get resendCodeIn => 'Kirim Ulang Kode dalam';
+
+  @override
+  String get dontReceiveCode => 'Tidak menerima kode?';
+
+  @override
+  String get verify => 'Verifikasi';
+
+  @override
+  String get editProfile => 'Edit Profil';
+
+  @override
+  String get security => 'Keamanan';
+
+  @override
+  String get notifications => 'Notifikasi';
+
+  @override
+  String get language => 'Bahasa';
+
+  @override
+  String get helpCenter => 'Pusat Bantuan';
+
+  @override
+  String get aboutUs => 'Tentang Kami';
+
+  @override
+  String get logout => 'Keluar';
+
+  @override
+  String get darkMode => 'Mode Gelap';
+
+  @override
+  String get changePassword => 'Ubah Kata Sandi';
+
+  @override
+  String get biometric => 'Autentikasi Biometrik';
+
+  @override
+  String get settings => 'Pengaturan';
+
+  @override
+  String get personalInfo => 'Informasi Pribadi';
+
+  @override
+  String get accountSettings => 'Pengaturan Akun';
+
+  @override
+  String get myPortfolio => 'Portofolio Saya';
+
+  @override
+  String get totalAssetValue => 'TOTAL NILAI ASET';
+
+  @override
+  String get physicalGold => 'Emas Fisik';
+
+  @override
+  String get cashBalance => 'Saldo Tunai';
+
+  @override
+  String get ownershipDetail => 'Detail Kepemilikan';
+
+  @override
+  String get totalGrammage => 'Total Gramasi';
+
+  @override
+  String get avgBuyRate => 'Rata-rata Beli';
+
+  @override
+  String get potentialProfit => 'Potensi Keuntungan';
+
+  @override
+  String get transactionHistory => 'Riwayat Transaksi';
+
+  @override
+  String get viewAllTransactions => 'Lihat Semua Transaksi';
+
+  @override
+  String get aiRecommendation => 'Rekomendasi AI';
+
+  @override
+  String get aiAnalysis => 'Analisis AI';
+
+  @override
+  String get errorTitle => 'Terjadi Kesalahan';
+
+  @override
+  String get errorLoadingData => 'Gagal memuat data';
+
+  @override
+  String get noTransactions => 'Belum ada transaksi di sini.';
+
+  @override
+  String get live => 'LIVE';
+
+  @override
+  String get enterAmount => 'Masukkan Jumlah';
+
+  @override
+  String get confirmPurchase => 'Konfirmasi Pembelian';
+
+  @override
+  String get totalPrice => 'Total Harga';
+
+  @override
+  String get serviceFee => 'Biaya Layanan';
+
+  @override
+  String get grandTotal => 'Total Keseluruhan';
+
+  @override
+  String get phoneNumber => 'Nomor Telepon';
+
+  @override
+  String get emailAddress => 'Alamat Email';
+
+  @override
+  String get enterYourEmail => 'Masukkan email Anda';
+
+  @override
+  String get enterYourPassword => 'Masukkan kata sandi Anda';
+
+  @override
+  String get email => 'Email';
+
+  @override
+  String get password => 'Kata Sandi';
+
+  @override
+  String get support => 'Dukungan';
+
+  @override
+  String get logoutConfirm => 'Apakah Anda yakin ingin keluar?';
+
+  @override
+  String get cancel => 'Batal';
+
+  @override
+  String get selectLanguage => 'Pilih Bahasa';
+
+  @override
+  String get english => 'Inggris';
+
+  @override
+  String get indonesian => 'Bahasa Indonesia';
+
+  @override
+  String get buyGoldCurrentPrice => 'HARGA BELI SAAT INI';
+
+  @override
+  String buyGoldPriceUpdate(Object time) {
+    return 'Update: $time WIB';
+  }
+
+  @override
+  String get inRupiah => 'Dalam Rupiah';
+
+  @override
+  String get inGram => 'Dalam Gram';
+
+  @override
+  String get howMuchToBuy => 'MAU BELI BERAPA?';
+
+  @override
+  String equivalentTo(Object amount) {
+    return 'Setara dengan $amount gram';
+  }
+
+  @override
+  String equivalentInRupiah(Object amount) {
+    return 'Setara dengan $amount';
+  }
+
+  @override
+  String get payUsing => 'Bayar Menggunakan';
+
+  @override
+  String goldPurchase(Object amount) {
+    return 'Pembelian Emas ($amount gr)';
+  }
+
+  @override
+  String get adminFee => 'Biaya Admin';
+
+  @override
+  String get free => 'Gratis';
+
+  @override
+  String get totalBill => 'Total Tagihan';
+
+  @override
+  String get buyGoldNow => 'Beli Emas Sekarang';
+
+  @override
+  String get buyGoldTerms =>
+      'Dengan membeli, Anda menyetujui Syarat & Ketentuan GoldKu. Harga dapat berubah sewaktu-waktu.';
+
+  @override
+  String get buyChart => 'Grafik Harga Beli';
+
+  @override
+  String get sellChart => 'Grafik Harga Jual';
+
+  @override
+  String get scanTitle => 'Pindai Kode QR';
+
+  @override
+  String get scanInstruction => 'Arahkan kode QR ke dalam bingkai';
+
+  @override
+  String get simulateScan => 'Simulasi Pindai';
+
+  @override
+  String get sellGoldNow => 'Jual Emas Sekarang';
+
+  @override
+  String get disbursementTo => 'Pencairan Dana Ke';
+
+  @override
+  String get balanceInstant => 'Saldo Tunai (Instan)';
+
+  @override
+  String get bankAccount => 'Rekening Bank';
+
+  @override
+  String get chooseDisbursement => 'Pilih Tujuan Pencairan';
+
+  @override
+  String goldSale(Object amount) {
+    return 'Penjualan Emas ($amount gr)';
+  }
+
+  @override
+  String get totalReceipt => 'Total Penerimaan';
+
+  @override
+  String scanSuccess(Object code) {
+    return 'Kode QR Terdeteksi: $code';
+  }
+
+  @override
+  String get scanFeatureInit => 'Fitur Pemindaian Dimulai';
+
+  @override
+  String inCurrency(Object currency) {
+    return 'Dalam $currency';
+  }
+
+  @override
+  String get saveChanges => 'Simpan Perubahan';
+
+  @override
+  String get fullName => 'Nama Lengkap';
+
+  @override
+  String get bio => 'Bio';
+
+  @override
+  String get enterBio => 'Masukkan bio Anda';
+
+  @override
+  String get securityManagement => 'Manajemen Keamanan';
+
+  @override
+  String get twoFactorAuth => 'Autentikasi Dua Faktor';
+
+  @override
+  String get off => 'Mati';
+
+  @override
+  String get devices => 'Perangkat';
+
+  @override
+  String get currentDevice => 'Perangkat Saat Ini';
+
+  @override
+  String get active => 'Aktif';
+
+  @override
+  String get notificationPreferences => 'Preferensi Notifikasi';
+
+  @override
+  String get pushNotifications => 'Notifikasi Push';
+
+  @override
+  String get emailNotifications => 'Notifikasi Email';
+
+  @override
+  String get smsNotifications => 'Notifikasi SMS';
+
+  @override
+  String get activityAlerts => 'Peringatan Aktivitas';
+
+  @override
+  String get transactionStatus => 'Status Transaksi';
+
+  @override
+  String get priceAlerts => 'Peringatan Harga';
+
+  @override
+  String get howCanWeHelp => 'Bagaimana kami bisa membantu Anda?';
+
+  @override
+  String get helpCenterDesc =>
+      'Cari topik atau hubungi tim dukungan kami secara langsung.';
+
+  @override
+  String get popularTopics => 'Topik Populer';
+
+  @override
+  String get howToBuyGold => 'Bagaimana cara beli emas?';
+
+  @override
+  String get forgotPasswordSuccess =>
+      'Tautan atur ulang kata sandi telah dikirim ke email Anda.';
+
+  @override
+  String get forgotPasswordError =>
+      'Gagal mengirim tautan. Silakan periksa email Anda atau coba lagi.';
+
+  @override
+  String get forgotPassword => 'Lupa kata sandi saya';
+
+  @override
+  String get paymentMethods => 'Metode Pembayaran';
+
+  @override
+  String get contactUs => 'Hubungi Kami';
+
+  @override
+  String get liveChat => 'Chat Langsung';
+
+  @override
+  String get emailSupport => 'Dukungan Email';
+
+  @override
+  String get version => 'Versi';
+
+  @override
+  String get aboutUsDesc =>
+      'GoldKu adalah platform investasi emas digital terkemuka yang dirancang untuk membuat kepemilikan emas dapat diakses oleh semua orang. Misi kami adalah menyediakan platform yang aman, transparan, dan mudah digunakan untuk membangun kekayaan jangka panjang melalui emas.';
+
+  @override
+  String get regulatedByBappebti => 'Diawasi oleh BAPPEBTI';
+
+  @override
+  String get realtimeMonitoring => 'Pemantauan Real-time 24/7';
+
+  @override
+  String get safeFastTransactions => 'Transaksi Aman & Cepat';
+
+  @override
+  String get allRightsReserved =>
+      '© 2026 GoldKu. Hak cipta dilindungi undang-undang.';
+
+  @override
+  String get requiredField => 'Wajib diisi';
+
+  @override
+  String get enterValidAmount => 'Silakan masukkan jumlah yang valid';
+
+  @override
+  String get invalidEmail => 'Alamat email tidak valid';
+
+  @override
+  String get invalidPhone => 'Nomor telepon tidak valid';
+
+  @override
+  String get passwordTooShort => 'Kata sandi minimal 6 karakter';
+
+  @override
+  String get nameTooShort => 'Nama minimal 3 karakter';
+
+  @override
+  String get changePhoto => 'Ubah Foto Profil';
+
+  @override
+  String get takePhoto => 'Ambil Foto';
+
+  @override
+  String get chooseFromGallery => 'Pilih dari Galeri';
+
+  @override
+  String get chooseFromFile => 'Pilih dari Berkas';
+
+  @override
+  String get removePhoto => 'Hapus Foto';
+
+  @override
+  String get searchHistory => 'Cari riwayat transaksi...';
+
+  @override
+  String get today => 'Hari Ini';
+
+  @override
+  String get yesterday => 'Kemarin';
+
+  @override
+  String get thisWeek => 'Minggu Ini';
+
+  @override
+  String get lastWeek => '1 Minggu Lalu';
+
+  @override
+  String get thisMonth => 'Bulan Ini';
+
+  @override
+  String get lastMonth => '1 Bulan Lalu';
+
+  @override
+  String get older => 'Lebih Lama';
+
+  @override
+  String get success => 'Berhasil';
+
+  @override
+  String get pending => 'Menunggu';
+
+  @override
+  String get failed => 'Gagal';
+
+  @override
+  String get cancelled => 'Dibatalkan';
+
+  @override
+  String get topUp => 'Top Up';
+
+  @override
+  String get withdrawal => 'Tarik Tunai';
+
+  @override
+  String get all => 'Semua';
+
+  @override
+  String get buy => 'Beli';
+
+  @override
+  String get sell => 'Jual';
+
+  @override
+  String get selectDateRange => 'Pilih Rentang Tanggal';
+
+  @override
+  String get startDate => 'Tanggal Mulai';
+
+  @override
+  String get endDate => 'Tanggal Akhir';
+
+  @override
+  String get clear => 'Hapus';
+
+  @override
+  String get accountBalance => 'Saldo Akun';
+
+  @override
+  String get eWallet => 'E-Wallet';
+
+  @override
+  String get selectCardTheme => 'Pilih Tema Kartu';
+
+  @override
+  String get cardTheme => 'Tema Kartu';
+
+  @override
+  String get themeDark => 'Premium Gelap';
+
+  @override
+  String get themeGold => 'Kilau Emas';
+
+  @override
+  String get themeBlue => 'Biru Tua';
+
+  @override
+  String get themeMidnight => 'Midnight';
+
+  @override
+  String get topUpBalance => 'Top Up Saldo';
+
+  @override
+  String get withdrawBalance => 'Tarik Saldo';
+
+  @override
+  String get transfer => 'Transfer';
+
+  @override
+  String get payment => 'Pembayaran';
+
+  @override
+  String get walletHistory => 'Riwayat Dompet';
+
+  @override
+  String get scanPay => 'Scan & Bayar';
+
+  @override
+  String get scanPayTitle => 'Scan & Bayar';
+
+  @override
+  String get selectPaymentMethod => 'Pilih Metode Pembayaran';
+
+  @override
+  String get confirmSelection => 'Konfirmasi Pilihan';
+
+  @override
+  String get quickSelect => 'Pilihan Cepat';
+
+  @override
+  String get destinationAccount => 'Nomor Rekening Tujuan';
+
+  @override
+  String get destinationUser => 'Nomor HP/ID Tujuan';
+
+  @override
+  String get submit => 'Kirim';
+
+  @override
+  String get insufficientBalance => 'Saldo Tidak Cukup';
+
+  @override
+  String minAmountError(Object amount) {
+    return 'Jumlah minimum adalah $amount';
+  }
+
+  @override
+  String get bankTransferType => 'Transfer Bank (Virtual Account)';
+
+  @override
+  String get eWalletType => 'E-Wallet';
+
+  @override
+  String get retailType => 'Retail / Minimarket';
+
+  @override
+  String get qrisType => 'QRIS';
+
+  @override
+  String balanceAvailable(Object amount) {
+    return 'Saldo Tersedia: $amount';
+  }
+
+  @override
+  String get transactionSuccess => 'Transaksi Berhasil!';
+
+  @override
+  String get transactionSuccessDesc =>
+      'Transaksi Anda telah berhasil diproses.';
+
+  @override
+  String get confirmTitle => 'Konfirmasi';
+
+  @override
+  String get confirmBody => 'Apakah Anda yakin ingin melanjutkan?';
+
+  @override
+  String get yes => 'Ya';
+
+  @override
+  String get no => 'Tidak';
+
+  @override
+  String get paymentMethodNotSelected => 'Mohon pilih metode pembayaran';
+
+  @override
+  String get invalidAmount => 'Jumlah Tidak Valid';
+
+  @override
+  String get tapToSelect => 'Ketuk untuk memilih';
+
+  @override
+  String get educationSearchHint => 'Cari topik investasi...';
+
+  @override
+  String get trendingNow => 'Sedang Tren';
+
+  @override
+  String get trendingSubtitle => 'Wawasan terhangat minggu ini';
+
+  @override
+  String get startLearning => 'Mulai Belajar';
+
+  @override
+  String get recommended => 'RECOMMENDED';
+
+  @override
+  String readingTime(Object minutes) {
+    return '• $minutes mnt';
+  }
+
+  @override
+  String readersCount(Object count) {
+    return '$count Pembaca';
+  }
+
+  @override
+  String get shareArticle => 'Bagikan Artikel';
+
+  @override
+  String get latestArticles => 'Artikel Terbaru';
+
+  @override
+  String get noArticlesFound => 'Tidak ada artikel ditemukan';
+
+  @override
+  String get education => 'Edukasi';
 }

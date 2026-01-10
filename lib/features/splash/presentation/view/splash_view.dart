@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:animate_do/animate_do.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:goldku_app/core/services/permission_service.dart';
 import '../viewmodels/splash_viewmodel.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_assets.dart';
@@ -20,29 +21,47 @@ class _SplashViewState extends ConsumerState<SplashView> {
   @override
   void initState() {
     super.initState();
-    Future.delayed(const Duration(seconds: 3), () {
-      if (mounted) {
-        final isOnboardingCompleted = ref
-            .read(splashViewModelProvider.notifier)
-            .checkOnboardingStatus();
+    _initApp();
+  }
 
-        if (isOnboardingCompleted) {
-          context.go('/');
-        } else {
-          context.go('/onboarding');
-        }
+  Future<void> _initApp() async {
+    await PermissionService.requestAllPermissions();
+    await Future.delayed(const Duration(seconds: 2));
+    if (mounted) {
+      final isOnboardingCompleted = ref
+          .read(splashViewModelProvider.notifier)
+          .checkOnboardingStatus();
+
+      if (isOnboardingCompleted) {
+        context.go('/');
+      } else {
+        context.go('/onboarding');
       }
-    });
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Scaffold(
       body: Container(
         width: double.infinity,
         height: double.infinity,
-        decoration: const BoxDecoration(gradient: AppColors.goldGradient),
+        decoration: BoxDecoration(
+          gradient: isDark
+              ? LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    AppColors.backgroundDark,
+                    AppColors.primaryDark.withValues(alpha: 0.4),
+                    AppColors.backgroundDark,
+                  ],
+                )
+              : AppColors.goldGradient,
+        ),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
@@ -53,17 +72,22 @@ class _SplashViewState extends ConsumerState<SplashView> {
                 height: 120.w,
                 padding: EdgeInsets.all(20.w),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: isDark ? AppColors.surfaceDark : Colors.white,
                   shape: BoxShape.circle,
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.1),
+                      color: isDark
+                          ? AppColors.primary.withValues(alpha: 0.2)
+                          : Colors.black.withValues(alpha: 0.1),
                       blurRadius: 20,
                       spreadRadius: 5,
                     ),
                   ],
                 ),
-                child: Image.asset(AppAssets.appLogo, fit: BoxFit.contain),
+                child: Image.asset(
+                  AppAssets.logoTransfran,
+                  fit: BoxFit.contain,
+                ),
               ),
             ),
             SizedBox(height: 24.h),
@@ -72,7 +96,7 @@ class _SplashViewState extends ConsumerState<SplashView> {
               child: Text(
                 l10n.appTitle,
                 style: AppTextStyles.heading1.copyWith(
-                  color: Colors.white,
+                  color: isDark ? AppColors.textPrimaryDark : Colors.white,
                   fontSize: 32.sp,
                   fontWeight: FontWeight.bold,
                   letterSpacing: 1.2,
@@ -86,7 +110,9 @@ class _SplashViewState extends ConsumerState<SplashView> {
               child: Text(
                 l10n.splashTagline,
                 style: AppTextStyles.bodyMedium.copyWith(
-                  color: Colors.white.withValues(alpha: 0.9),
+                  color: isDark
+                      ? AppColors.textSecondaryDark
+                      : Colors.white.withValues(alpha: 0.9),
                   letterSpacing: 0.5,
                 ),
               ),

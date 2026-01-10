@@ -1,59 +1,64 @@
 import 'dart:async';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import '../../domain/entities/gold_investment.dart';
-import 'dashboard_providers.dart';
+import 'package:goldku_app/core/utils/logger.dart';
+import 'package:goldku_app/core/providers/currency_provider.dart';
+import 'package:goldku_app/core/providers/price_provider.dart';
+import 'package:goldku_app/features/dashboard/domain/entities/gold_investment.dart';
+import 'package:goldku_app/features/dashboard/presentation/state/dashboard_state.dart';
+import 'package:goldku_app/features/dashboard/presentation/viewmodels/dashboard_di.dart';
+import 'package:goldku_app/features/auth/presentation/viewmodels/auth_viewmodel.dart';
+import 'package:goldku_app/features/account/presentation/viewmodels/account_view_model.dart';
 
 part 'dashboard_viewmodel.g.dart';
 
-@riverpod
+@Riverpod(keepAlive: true)
 class DashboardViewModel extends _$DashboardViewModel {
-  Timer? _timer;
-
   @override
-  FutureOr<GoldInvestment> build() {
-    // Return initial empty data to avoid loading screen
-    final initialData = GoldInvestment(
-      currentInvestmentValue: 0,
-      totalGoldGram: 0,
-      totalProfitLoss: 0,
-      profitPercentage: 0,
-      averageBuyPrice: 0,
-      activities: [],
-    );
+  Stream<DashboardState> build() async* {
+    AppLogger.info('Building DashboardViewModel (Real-time Combined)...');
 
-    // Initial fetch
-    _refreshSilent();
+    final authState = ref.watch(authViewModelProvider);
+    final user = authState.asData?.value;
 
-    // Auto refresh every 5 seconds for "realtime" feel
-    _timer?.cancel();
-    _timer = Timer.periodic(
-      const Duration(seconds: 5),
-      (_) => _refreshSilent(),
-    );
+    if (user == null) {
+      yield DashboardState(investment: GoldInvestment.empty());
+      return;
+    }
 
-    ref.onDispose(() {
-      _timer?.cancel();
+    final accountState = ref.watch(accountViewModelProvider);
+    final locale = accountState.locale.languageCode;
+    final currency = accountState.currency;
+
+    // Watch real-time prices & rates
+    final xauUsdAsync = ref.watch(liveGoldPriceProvider);
+    final usdToTarget = ref.watch(currencyProvider);
+
+    final useCase = ref.watch(getGoldInvestmentUseCaseProvider);
+
+    // Combine Firestore stream with Live Price updates
+    yield* useCase.execute(locale, user.id, currency).map((investment) {
+      if (xauUsdAsync.hasValue) {
+        final liveXauUsd = xauUsdAsync.value!;
+        final goldPricePerGram = (liveXauUsd / 31.1035) * usdToTarget;
+
+        return DashboardState(
+          investment: investment.copyWith(
+            currentGoldPrice: goldPricePerGram,
+            buyPrice: goldPricePerGram * 1.015,
+            sellPrice: goldPricePerGram * 0.985,
+            currentInvestmentValue:
+                investment.totalGoldGram * (goldPricePerGram * 0.985),
+            totalProfitLoss:
+                ((goldPricePerGram * 0.985) - investment.averageBuyPrice) *
+                investment.totalGoldGram,
+          ),
+        );
+      }
+      return DashboardState(investment: investment);
     });
-
-    return initialData;
   }
 
   Future<void> refresh() async {
-    await _refreshSilent();
-  }
-
-  Future<void> _refreshSilent() async {
-    try {
-      final newData = await _fetchData();
-      state = AsyncValue.data(newData);
-    } catch (e, st) {
-      if (!state.hasValue) {
-        state = AsyncValue.error(e, st);
-      }
-    }
-  }
-
-  Future<GoldInvestment> _fetchData() {
-    return ref.read(getGoldInvestmentUseCaseProvider).execute();
+    ref.invalidateSelf();
   }
 }

@@ -36,4 +36,6 @@ class AppTextStyles {
     fontWeight: FontWeight.bold,
     color: Colors.white,
   );
+
+  static TextStyle bodyExtraSmall = GoogleFonts.poppins(fontSize: 10);
 }

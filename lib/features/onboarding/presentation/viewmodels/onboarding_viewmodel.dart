@@ -15,9 +15,13 @@ class OnboardingViewModel extends _$OnboardingViewModel {
     try {
       final useCase = ref.read(completeOnboardingUseCaseProvider);
       await useCase();
-      state = const AsyncValue.data(null);
+      if (ref.mounted) {
+        state = const AsyncValue.data(null);
+      }
     } catch (e, st) {
-      state = AsyncValue.error(e, st);
+      if (ref.mounted) {
+        state = AsyncValue.error(e, st);
+      }
     }
   }
 }
