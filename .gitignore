@@ -61,7 +61,21 @@ android/app/google-services.json
 ios/Runner/GoogleService-Info.plist
 ios/firebase_app_id_file.json
 lib/firebase_options.dart
-.firebase.json
+# Firebase Core Config
+firebase.json
+.firebaserc
+
+# Firebase Rules
+firestore.rules
+storage.rules
+database.rules.json
+
+# Firebase Indexes
+firestore.indexes.json
+
+# Firebase Cache & Local State
+.firebase/
+
 # Fastlane
 fastlane/report.xml
 fastlane/Preview.html
