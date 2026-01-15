@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:hugeicons/hugeicons.dart';
 import '../../domain/entities/education_article.dart';
+import '../../../../core/localization/l10n/app_localizations.dart';
 
 class EducationCategoryFilter extends StatelessWidget {
   final EducationCategory selectedCategory;
@@ -55,7 +56,7 @@ class EducationCategoryFilter extends StatelessWidget {
                       SizedBox(width: 8.w),
                     ],
                     Text(
-                      _getCategoryName(category),
+                      _getCategoryName(context, category),
                       style: GoogleFonts.outfit(
                         color: isSelected
                             ? (isDark ? Colors.black : Colors.white)
@@ -76,20 +77,21 @@ class EducationCategoryFilter extends StatelessWidget {
     );
   }
 
-  String _getCategoryName(EducationCategory category) {
+  String _getCategoryName(BuildContext context, EducationCategory category) {
+    final l10n = AppLocalizations.of(context)!;
     switch (category) {
       case EducationCategory.all:
-        return 'Semua';
+        return l10n.all;
       case EducationCategory.basics:
-        return 'Dasar Investasi';
+        return l10n.basics;
       case EducationCategory.analysis:
-        return 'Analisis Pasar';
+        return l10n.analysis;
       case EducationCategory.strategies:
-        return 'Strategi';
+        return l10n.strategies;
       case EducationCategory.news:
-        return 'Berita';
+        return l10n.news;
       case EducationCategory.tips:
-        return 'Tips Aman';
+        return l10n.tips;
     }
   }
 }

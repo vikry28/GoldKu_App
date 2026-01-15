@@ -788,10 +788,26 @@ class AppLocalizationsId extends AppLocalizations {
   String get shareArticle => 'Bagikan Artikel';
 
   @override
+  String get basics => 'Dasar Investasi';
+
+  @override
+  String get analysis => 'Analisis Pasar';
+
+  @override
+  String get strategies => 'Strategi';
+
+  @override
+  String get news => 'Berita';
+
+  @override
+  String get tips => 'Tips Aman';
+
+  @override
   String get latestArticles => 'Artikel Terbaru';
 
   @override
-  String get noArticlesFound => 'Tidak ada artikel ditemukan';
+  String get noArticlesFound =>
+      'Tidak ada artikel ditemukan dalam kategori ini';
 
   @override
   String get education => 'Edukasi';
@@ -996,4 +1012,12 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get helpSearchHint => 'Cari topik bantuan...';
+
+  @override
+  String shareArticleText(Object description, Object title) {
+    return 'Baca artikel menarik ini di GoldKu: $title\\n\\n$description\\n\\nUnduh aplikasi GoldKu sekarang!';
+  }
+
+  @override
+  String get downloadAppNow => 'Unduh aplikasi GoldKu sekarang!';
 }

@@ -765,7 +765,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trendingNow => 'Trending Now';
 
   @override
-  String get trendingSubtitle => 'Hottest insights this week';
+  String get trendingSubtitle => 'Latest investment insights';
 
   @override
   String get startLearning => 'Start Learning';
@@ -787,10 +787,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shareArticle => 'Share Article';
 
   @override
+  String get basics => 'Basics';
+
+  @override
+  String get analysis => 'Analysis';
+
+  @override
+  String get strategies => 'Strategies';
+
+  @override
+  String get news => 'News';
+
+  @override
+  String get tips => 'Tips';
+
+  @override
   String get latestArticles => 'Latest Articles';
 
   @override
-  String get noArticlesFound => 'No articles found';
+  String get noArticlesFound => 'No articles found in this category';
 
   @override
   String get education => 'Education';
@@ -993,4 +1008,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get helpSearchHint => 'Search for help topics...';
+
+  @override
+  String shareArticleText(Object description, Object title) {
+    return 'Read this interesting article on GoldKu: $title\n\n$description\n\nDownload the GoldKu app now!';
+  }
+
+  @override
+  String get downloadAppNow => 'Download the GoldKu app now!';
 }

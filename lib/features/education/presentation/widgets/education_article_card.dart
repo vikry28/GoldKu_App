@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:goldku_app/core/components/app_image.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/localization/l10n/app_localizations.dart';
 import '../../domain/entities/education_article.dart';
@@ -42,8 +43,8 @@ class EducationArticleCard extends StatelessWidget {
               children: [
                 ClipRRect(
                   borderRadius: BorderRadius.circular(16.r),
-                  child: Image.network(
-                    article.imageUrl,
+                  child: AppImage(
+                    imageUrl: article.imageUrl,
                     width: 90.w,
                     height: 90.w,
                     fit: BoxFit.cover,

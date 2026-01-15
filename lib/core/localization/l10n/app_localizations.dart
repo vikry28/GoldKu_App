@@ -1553,7 +1553,7 @@ abstract class AppLocalizations {
   /// No description provided for @trendingSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Hottest insights this week'**
+  /// **'Latest investment insights'**
   String get trendingSubtitle;
 
   /// No description provided for @startLearning.
@@ -1586,6 +1586,36 @@ abstract class AppLocalizations {
   /// **'Share Article'**
   String get shareArticle;
 
+  /// No description provided for @basics.
+  ///
+  /// In en, this message translates to:
+  /// **'Basics'**
+  String get basics;
+
+  /// No description provided for @analysis.
+  ///
+  /// In en, this message translates to:
+  /// **'Analysis'**
+  String get analysis;
+
+  /// No description provided for @strategies.
+  ///
+  /// In en, this message translates to:
+  /// **'Strategies'**
+  String get strategies;
+
+  /// No description provided for @news.
+  ///
+  /// In en, this message translates to:
+  /// **'News'**
+  String get news;
+
+  /// No description provided for @tips.
+  ///
+  /// In en, this message translates to:
+  /// **'Tips'**
+  String get tips;
+
   /// No description provided for @latestArticles.
   ///
   /// In en, this message translates to:
@@ -1595,7 +1625,7 @@ abstract class AppLocalizations {
   /// No description provided for @noArticlesFound.
   ///
   /// In en, this message translates to:
-  /// **'No articles found'**
+  /// **'No articles found in this category'**
   String get noArticlesFound;
 
   /// No description provided for @education.
@@ -1975,6 +2005,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Search for help topics...'**
   String get helpSearchHint;
+
+  /// No description provided for @shareArticleText.
+  ///
+  /// In en, this message translates to:
+  /// **'Read this interesting article on GoldKu: {title}\n\n{description}\n\nDownload the GoldKu app now!'**
+  String shareArticleText(Object description, Object title);
+
+  /// No description provided for @downloadAppNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Download the GoldKu app now!'**
+  String get downloadAppNow;
 }
 
 class _AppLocalizationsDelegate

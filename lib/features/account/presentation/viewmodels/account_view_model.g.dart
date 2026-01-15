@@ -41,7 +41,7 @@ final class AccountViewModelProvider
   }
 }
 
-String _$accountViewModelHash() => r'fc8ec9ec57c7df2c454933865e97c0ba2ae8f2b9';
+String _$accountViewModelHash() => r'f45a65c8e8e540e230529ba8b8f69a5c488c3831';
 
 abstract class _$AccountViewModel extends $Notifier<AccountState> {
   AccountState build();

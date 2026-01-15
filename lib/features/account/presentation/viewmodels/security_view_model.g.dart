@@ -41,7 +41,7 @@ final class SecurityViewModelProvider
   }
 }
 
-String _$securityViewModelHash() => r'5ece5df27901eb1def5d1e304f70abf9793ed97e';
+String _$securityViewModelHash() => r'3829e4a1eadc551b7ff11bc59bf8ff045ea97347';
 
 abstract class _$SecurityViewModel extends $Notifier<AsyncValue<void>> {
   AsyncValue<void> build();

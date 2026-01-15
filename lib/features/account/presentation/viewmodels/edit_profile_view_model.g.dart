@@ -42,7 +42,7 @@ final class EditProfileViewModelProvider
 }
 
 String _$editProfileViewModelHash() =>
-    r'eeba43469ed6fb1cba332b360cefbb7a35c21888';
+    r'2c44c50517aaa0f81778be62bea80a476f45956f';
 
 abstract class _$EditProfileViewModel extends $Notifier<AsyncValue<void>> {
   AsyncValue<void> build();

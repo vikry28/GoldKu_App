@@ -97,6 +97,8 @@ Meskipun investasi emas bersifat jangka panjang, memantau pergerakan harga tetap
     ),
   ];
 
+  final Map<String, Map<String, bool>> _interactions = {};
+
   @override
   Future<List<EducationArticle>> getArticles() async {
     await Future.delayed(const Duration(seconds: 1));
@@ -116,5 +118,38 @@ Meskipun investasi emas bersifat jangka panjang, memantau pergerakan harga tetap
   Future<List<EducationArticle>> getFeaturedArticles() async {
     await Future.delayed(const Duration(milliseconds: 500));
     return _articles.where((article) => article.isFeatured).toList();
+  }
+
+  @override
+  Stream<List<EducationArticle>> watchArticles() {
+    return Stream.value(_articles);
+  }
+
+  @override
+  Future<void> toggleLike(String articleId, String userId) async {
+    _interactions[articleId] ??= {'liked': false, 'saved': false};
+    _interactions[articleId]!['liked'] =
+        !(_interactions[articleId]!['liked'] ?? false);
+  }
+
+  @override
+  Future<void> toggleSave(String articleId, String userId) async {
+    _interactions[articleId] ??= {'liked': false, 'saved': false};
+    _interactions[articleId]!['saved'] =
+        !(_interactions[articleId]!['saved'] ?? false);
+  }
+
+  @override
+  Stream<bool> watchIsLiked(String articleId, String userId) {
+    return Stream.periodic(const Duration(seconds: 1), (_) {
+      return _interactions[articleId]?['liked'] ?? false;
+    }).asBroadcastStream();
+  }
+
+  @override
+  Stream<bool> watchIsSaved(String articleId, String userId) {
+    return Stream.periodic(const Duration(seconds: 1), (_) {
+      return _interactions[articleId]?['saved'] ?? false;
+    }).asBroadcastStream();
   }
 }

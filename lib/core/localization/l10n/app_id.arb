@@ -249,8 +249,14 @@
   "readingTime": "• {minutes} mnt",
   "readersCount": "{count} Pembaca",
   "shareArticle": "Bagikan Artikel",
+  "all": "Semua",
+  "basics": "Dasar Investasi",
+  "analysis": "Analisis Pasar",
+  "strategies": "Strategi",
+  "news": "Berita",
+  "tips": "Tips Aman",
   "latestArticles": "Artikel Terbaru",
-  "noArticlesFound": "Tidak ada artikel ditemukan",
+  "noArticlesFound": "Tidak ada artikel ditemukan dalam kategori ini",
   "education": "Edukasi",
   "withdrawAmountLabel": "Jumlah Penarikan",
   "bankDestinationLabel": "Rekening Bank Tujuan",
@@ -314,5 +320,7 @@
   "helpPaymentDesc": "Cek metode pembayaran yang tersedia untuk beli dan jual emas.",
   "liveChatSub": "Chat dengan dukungan lokal kami 24/7",
   "emailSupportSub": "Biasanya membalas dalam 1 hari kerja",
-  "helpSearchHint": "Cari topik bantuan..."
+  "helpSearchHint": "Cari topik bantuan...",
+  "shareArticleText": "Baca artikel menarik ini di GoldKu: {title}\\n\\n{description}\\n\\nUnduh aplikasi GoldKu sekarang!",
+  "downloadAppNow": "Unduh aplikasi GoldKu sekarang!"
 }
