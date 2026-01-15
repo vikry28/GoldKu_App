@@ -794,4 +794,80 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get education => 'Education';
+
+  @override
+  String get withdrawAmountLabel => 'Withdrawal Amount';
+
+  @override
+  String get bankDestinationLabel => 'Bank Destination';
+
+  @override
+  String get changeLabel => 'Change';
+
+  @override
+  String get withdrawNowButton => 'Withdraw Now';
+
+  @override
+  String get noVerifiedAccountsTitle => 'No Verified Bank Accounts';
+
+  @override
+  String get mustAddAccountDesc =>
+      'You must add and verify a bank account before you can withdraw balance.';
+
+  @override
+  String get addAccountNowButton => 'Add Account Now';
+
+  @override
+  String get verifiedBadge => 'VERIFIED';
+
+  @override
+  String get processingBadge => 'PROCESSING';
+
+  @override
+  String get pendingBadge => 'PENDING';
+
+  @override
+  String get manageAccountsTitle => 'Bank Account Management';
+
+  @override
+  String get registeredAccountsTitle => 'Registered Accounts';
+
+  @override
+  String get addNewAccountTitle => 'Add New Account';
+
+  @override
+  String get bankNameLabel => 'Bank Name';
+
+  @override
+  String get accountNumberLabel => 'Account Number';
+
+  @override
+  String get ownerNameLabel => 'Account Owner Name';
+
+  @override
+  String get saveAccountButton => 'Save Account';
+
+  @override
+  String get verificationRequestedMsg =>
+      'Account added successfully and is being verified.';
+
+  @override
+  String get selectVerifiedBankError =>
+      'Please select a verified bank account.';
+
+  @override
+  String confirmWithdrawMsg(Object amount) {
+    return 'Are you sure you want to withdraw $amount to the selected account?';
+  }
+
+  @override
+  String get withdrawProcessMsg => 'Withdrawal is being processed';
+
+  @override
+  String minWithdrawalAmountMsg(Object amount) {
+    return 'Minimum withdrawal is $amount';
+  }
+
+  @override
+  String get insufficientBalanceMsg => 'Insufficient balance';
 }

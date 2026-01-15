@@ -6,13 +6,14 @@ import '../../../../core/utils/currency_formatter.dart';
 import '../../../../core/localization/l10n/app_localizations.dart';
 
 class PortfolioSummaryCard extends StatelessWidget {
-  final double totalValue;
-  final double profitValue;
+  final num totalValue;
+  final num profitValue;
   final double profitPercent;
-  final double goldValue;
-  final double cashValue;
+  final num goldValue;
+  final num cashValue;
   final bool isDark;
   final String currencyCode;
+  final String sourceCurrency;
 
   const PortfolioSummaryCard({
     super.key,
@@ -23,6 +24,7 @@ class PortfolioSummaryCard extends StatelessWidget {
     required this.cashValue,
     required this.isDark,
     required this.currencyCode,
+    this.sourceCurrency = 'IDR',
   });
 
   @override
@@ -67,6 +69,7 @@ class PortfolioSummaryCard extends StatelessWidget {
               totalValue,
               locale: locale,
               currencyCode: currencyCode,
+              fromCurrency: sourceCurrency,
             ),
             style: TextStyle(
               color: isDark ? Colors.white : const Color(0xFF1A1A1A),
@@ -92,7 +95,7 @@ class PortfolioSummaryCard extends StatelessWidget {
                 SizedBox(width: 4.w),
                 Flexible(
                   child: Text(
-                    '+${CurrencyFormatter.format(profitValue, locale: locale, currencyCode: currencyCode)} (${profitPercent.toStringAsFixed(1)}%)',
+                    '+${CurrencyFormatter.format(profitValue, locale: locale, currencyCode: currencyCode, fromCurrency: sourceCurrency)} (${profitPercent.toStringAsFixed(1)}%)',
                     style: TextStyle(
                       color: const Color(0xFF2E7D32),
                       fontWeight: FontWeight.w700,
@@ -176,6 +179,7 @@ class PortfolioSummaryCard extends StatelessWidget {
                         value: CurrencyFormatter.formatCompact(
                           goldValue,
                           locale: locale,
+                          currencyCode: currencyCode,
                         ),
                         isDark: isDark,
                       ),
@@ -186,6 +190,7 @@ class PortfolioSummaryCard extends StatelessWidget {
                         value: CurrencyFormatter.formatCompact(
                           cashValue,
                           locale: locale,
+                          currencyCode: currencyCode,
                         ),
                         isDark: isDark,
                       ),

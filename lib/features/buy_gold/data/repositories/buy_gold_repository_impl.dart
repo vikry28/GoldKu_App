@@ -28,7 +28,7 @@ class BuyGoldRepositoryImpl implements BuyGoldRepository {
 
       if (purchase.paymentMethodId == 'wallet') {
         final currentBal =
-            (walletSnap?.data()?['balance'] as num?)?.toDouble() ?? 0.0;
+            (walletSnap?.data()?['balance'] as num?)?.toInt() ?? 0;
         if (currentBal < purchase.totalPrice) {
           throw Exception('Insufficient wallet balance');
         }

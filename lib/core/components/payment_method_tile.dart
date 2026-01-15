@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:hugeicons/hugeicons.dart';
-import '../../../../core/constants/app_colors.dart';
-import '../../../../core/theme/app_text_styles.dart';
-import '../../domain/entities/payment_method.dart';
+import '../constants/app_colors.dart';
+import '../theme/app_text_styles.dart';
+import '../models/payment_method.dart';
 
 class PaymentMethodTile extends StatelessWidget {
   final PaymentMethod method;

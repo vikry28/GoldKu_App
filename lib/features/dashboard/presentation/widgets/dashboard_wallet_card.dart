@@ -108,7 +108,7 @@ class _DashboardWalletCardState extends ConsumerState<DashboardWalletCard> {
   Widget _buildFrontCard(
     bool isDark,
     AppLocalizations l10n,
-    double balance,
+    int balance,
     String currencyCode,
     String locale,
     CardThemeData theme,

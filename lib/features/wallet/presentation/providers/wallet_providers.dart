@@ -5,11 +5,11 @@ import 'package:goldku_app/features/wallet/data/repositories/wallet_repository_i
 part 'wallet_providers.g.dart';
 
 @riverpod
-Stream<double> walletBalanceStream(Ref ref) {
+Stream<int> walletBalanceStream(Ref ref) {
   final authState = ref.watch(authViewModelProvider);
   final user = authState.asData?.value;
 
-  if (user == null) return Stream.value(0.0);
+  if (user == null) return Stream.value(0);
 
   return ref.watch(walletRepositoryProvider).watchBalance(user.id);
 }

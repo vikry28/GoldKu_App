@@ -1603,6 +1603,144 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Education'**
   String get education;
+
+  /// No description provided for @withdrawAmountLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdrawal Amount'**
+  String get withdrawAmountLabel;
+
+  /// No description provided for @bankDestinationLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank Destination'**
+  String get bankDestinationLabel;
+
+  /// No description provided for @changeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get changeLabel;
+
+  /// No description provided for @withdrawNowButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdraw Now'**
+  String get withdrawNowButton;
+
+  /// No description provided for @noVerifiedAccountsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No Verified Bank Accounts'**
+  String get noVerifiedAccountsTitle;
+
+  /// No description provided for @mustAddAccountDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'You must add and verify a bank account before you can withdraw balance.'**
+  String get mustAddAccountDesc;
+
+  /// No description provided for @addAccountNowButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Account Now'**
+  String get addAccountNowButton;
+
+  /// No description provided for @verifiedBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'VERIFIED'**
+  String get verifiedBadge;
+
+  /// No description provided for @processingBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'PROCESSING'**
+  String get processingBadge;
+
+  /// No description provided for @pendingBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'PENDING'**
+  String get pendingBadge;
+
+  /// No description provided for @manageAccountsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank Account Management'**
+  String get manageAccountsTitle;
+
+  /// No description provided for @registeredAccountsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Registered Accounts'**
+  String get registeredAccountsTitle;
+
+  /// No description provided for @addNewAccountTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add New Account'**
+  String get addNewAccountTitle;
+
+  /// No description provided for @bankNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank Name'**
+  String get bankNameLabel;
+
+  /// No description provided for @accountNumberLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Account Number'**
+  String get accountNumberLabel;
+
+  /// No description provided for @ownerNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Account Owner Name'**
+  String get ownerNameLabel;
+
+  /// No description provided for @saveAccountButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Save Account'**
+  String get saveAccountButton;
+
+  /// No description provided for @verificationRequestedMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'Account added successfully and is being verified.'**
+  String get verificationRequestedMsg;
+
+  /// No description provided for @selectVerifiedBankError.
+  ///
+  /// In en, this message translates to:
+  /// **'Please select a verified bank account.'**
+  String get selectVerifiedBankError;
+
+  /// No description provided for @confirmWithdrawMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to withdraw {amount} to the selected account?'**
+  String confirmWithdrawMsg(Object amount);
+
+  /// No description provided for @withdrawProcessMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdrawal is being processed'**
+  String get withdrawProcessMsg;
+
+  /// No description provided for @minWithdrawalAmountMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum withdrawal is {amount}'**
+  String minWithdrawalAmountMsg(Object amount);
+
+  /// No description provided for @insufficientBalanceMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'Insufficient balance'**
+  String get insufficientBalanceMsg;
 }
 
 class _AppLocalizationsDelegate

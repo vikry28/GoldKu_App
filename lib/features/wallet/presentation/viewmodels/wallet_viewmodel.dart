@@ -1,6 +1,8 @@
 import 'package:goldku_app/features/wallet/data/repositories/wallet_repository_impl.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:goldku_app/features/wallet/domain/entities/bank_account.dart';
+import 'package:goldku_app/core/utils/currency_formatter.dart';
+import 'package:goldku_app/features/account/presentation/viewmodels/account_view_model.dart';
 import '../state/wallet_state.dart';
 import '../providers/wallet_providers.dart';
 
@@ -13,7 +15,7 @@ class WalletViewModel extends _$WalletViewModel {
     // Listen to real-time balance updates
     ref.listen(walletBalanceStreamProvider, (previous, next) {
       next.whenData((balance) {
-        state = state.copyWith(balance: balance);
+        state = state.copyWith(balance: balance.toInt());
       });
     });
 
@@ -23,7 +25,8 @@ class WalletViewModel extends _$WalletViewModel {
       await fetchBankAccounts();
     });
 
-    final initialBalance = ref.read(walletBalanceStreamProvider).value ?? 0.0;
+    final initialBalance = (ref.read(walletBalanceStreamProvider).value ?? 0)
+        .toInt();
     return WalletState(balance: initialBalance);
   }
 
@@ -44,8 +47,15 @@ class WalletViewModel extends _$WalletViewModel {
   Future<void> topUp(double amount, String paymentMethodId) async {
     state = state.copyWith(isLoading: true, error: null);
     try {
+      final currency = ref.read(accountViewModelProvider).currency;
+
+      // Convert to IDR for consistent integer storage
+      final int idrAmount = currency == 'IDR'
+          ? amount.round()
+          : CurrencyFormatter.convert(amount, currency, 'IDR').round();
+
       final repo = ref.read(walletRepositoryProvider);
-      await repo.topUp(amount, paymentMethodId);
+      await repo.topUp(idrAmount, paymentMethodId, currency: 'IDR');
       // Balance update is handled by stream listener
       state = state.copyWith(isLoading: false);
     } catch (e) {
@@ -94,8 +104,15 @@ class WalletViewModel extends _$WalletViewModel {
     }
     state = state.copyWith(isLoading: true, error: null);
     try {
+      final currency = ref.read(accountViewModelProvider).currency;
+
+      // Convert to IDR for consistent integer storage
+      final int idrAmount = currency == 'IDR'
+          ? amount.round()
+          : CurrencyFormatter.convert(amount, currency, 'IDR').round();
+
       final repo = ref.read(walletRepositoryProvider);
-      await repo.transfer(amount, destination);
+      await repo.transfer(idrAmount, destination, currency: 'IDR');
       state = state.copyWith(isLoading: false);
     } catch (e) {
       state = state.copyWith(isLoading: false, error: e.toString());
@@ -125,8 +142,20 @@ class WalletViewModel extends _$WalletViewModel {
 
     state = state.copyWith(isLoading: true, error: null);
     try {
+      final currency = ref.read(accountViewModelProvider).currency;
+
+      // Convert to IDR for consistent integer storage
+      final int idrAmount = currency == 'IDR'
+          ? amount.round()
+          : CurrencyFormatter.convert(amount, currency, 'IDR').round();
+
       final repo = ref.read(walletRepositoryProvider);
-      await repo.withdraw(amount, acct.bankName, acct.accountNumber);
+      await repo.withdraw(
+        idrAmount,
+        acct.bankName,
+        acct.accountNumber,
+        currency: 'IDR',
+      );
       state = state.copyWith(isLoading: false);
     } catch (e) {
       state = state.copyWith(isLoading: false, error: e.toString());

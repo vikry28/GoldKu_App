@@ -76,6 +76,7 @@ class PortfolioView extends ConsumerWidget {
                 cashValue: 0,
                 isDark: isDark,
                 currencyCode: currencyCode,
+                sourceCurrency: data.currency,
               ),
 
               SizedBox(height: 32.h),
@@ -87,6 +88,7 @@ class PortfolioView extends ConsumerWidget {
                 potentialProfitPercent: data.profitPercentage,
                 isDark: isDark,
                 currencyCode: currencyCode,
+                sourceCurrency: data.currency,
               ),
 
               SizedBox(height: 32.h),

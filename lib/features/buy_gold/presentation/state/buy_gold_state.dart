@@ -1,4 +1,5 @@
-import '../../../wallet/domain/entities/payment_method.dart';
+import '../../../../core/models/payment_method.dart';
+import '../../../wallet/domain/entities/bank_account.dart';
 
 class BuyGoldState {
   final bool isInRupiah;
@@ -7,11 +8,13 @@ class BuyGoldState {
   final String? errorMessage;
   final int selectedChartTab;
   final String selectedPaymentMethod;
+  final String? selectedBankAccountId;
   final double currentPrice;
   final double buyPrice;
   final double sellPrice;
   final String currency;
   final List<PaymentMethod> paymentMethods;
+  final List<BankAccount> bankAccounts;
 
   bool get isBuy => selectedChartTab == 0;
   bool get isSell => selectedChartTab == 1;
@@ -25,11 +28,13 @@ class BuyGoldState {
     this.errorMessage,
     this.selectedChartTab = 0,
     this.selectedPaymentMethod = '',
+    this.selectedBankAccountId,
     this.currentPrice = 0,
     this.buyPrice = 0,
     this.sellPrice = 0,
     this.currency = 'IDR',
     this.paymentMethods = const [],
+    this.bankAccounts = const [],
   });
 
   BuyGoldState copyWith({
@@ -39,11 +44,13 @@ class BuyGoldState {
     String? errorMessage,
     int? selectedChartTab,
     String? selectedPaymentMethod,
+    String? selectedBankAccountId,
     double? currentPrice,
     double? buyPrice,
     double? sellPrice,
     String? currency,
     List<PaymentMethod>? paymentMethods,
+    List<BankAccount>? bankAccounts,
   }) {
     return BuyGoldState(
       isInRupiah: isInRupiah ?? this.isInRupiah,
@@ -53,11 +60,14 @@ class BuyGoldState {
       selectedChartTab: selectedChartTab ?? this.selectedChartTab,
       selectedPaymentMethod:
           selectedPaymentMethod ?? this.selectedPaymentMethod,
+      selectedBankAccountId:
+          selectedBankAccountId ?? this.selectedBankAccountId,
       currentPrice: currentPrice ?? this.currentPrice,
       buyPrice: buyPrice ?? this.buyPrice,
       sellPrice: sellPrice ?? this.sellPrice,
       currency: currency ?? this.currency,
       paymentMethods: paymentMethods ?? this.paymentMethods,
+      bankAccounts: bankAccounts ?? this.bankAccounts,
     );
   }
 }

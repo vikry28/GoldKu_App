@@ -22,7 +22,7 @@ import '../../features/wallet/presentation/views/top_up_view.dart';
 import '../../features/wallet/presentation/views/withdraw_view.dart';
 import '../../features/wallet/presentation/views/transfer_view.dart';
 import '../../features/wallet/presentation/views/scan_view.dart';
-import '../../features/wallet/domain/entities/payment_method.dart';
+import '../models/payment_method.dart';
 import 'main_scaffold.dart';
 import '../../features/account/presentation/views/edit_profile_view.dart';
 import '../../features/account/presentation/views/security_view.dart';

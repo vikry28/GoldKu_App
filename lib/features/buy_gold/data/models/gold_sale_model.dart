@@ -7,6 +7,8 @@ class GoldSaleModel extends GoldSale {
     required super.totalPrice,
     required super.timestamp,
     required super.currency,
+    required super.paymentMethodId,
+    super.bankAccountId,
   });
 
   Map<String, dynamic> toJson() {
@@ -17,6 +19,8 @@ class GoldSaleModel extends GoldSale {
       'timestamp': timestamp.toIso8601String(),
       'type': 'sell',
       'currency': currency,
+      'paymentMethodId': paymentMethodId,
+      'bankAccountId': bankAccountId,
     };
   }
 
@@ -27,6 +31,8 @@ class GoldSaleModel extends GoldSale {
       totalPrice: entity.totalPrice,
       timestamp: entity.timestamp,
       currency: entity.currency,
+      paymentMethodId: entity.paymentMethodId,
+      bankAccountId: entity.bankAccountId,
     );
   }
 }

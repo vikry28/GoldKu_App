@@ -47,7 +47,7 @@ final class BuyGoldViewModelProvider
   }
 }
 
-String _$buyGoldViewModelHash() => r'406ca8970364e4064cd4a1b551ecd7abfcee2704';
+String _$buyGoldViewModelHash() => r'6b633b5243e30bdf94af15c7ea6000910cc1b8d9';
 
 /// ViewModel for Buy/Sell Gold feature
 /// Implements MVVM pattern with real-time price updates

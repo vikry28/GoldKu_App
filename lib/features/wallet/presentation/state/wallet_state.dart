@@ -1,15 +1,15 @@
-import '../../domain/entities/payment_method.dart';
+import '../../../../core/models/payment_method.dart';
 import '../../domain/entities/bank_account.dart';
 
 class WalletState {
-  final double balance;
+  final int balance;
   final bool isLoading;
   final String? error;
   final List<PaymentMethod> paymentMethods;
   final List<BankAccount> bankAccounts;
 
   const WalletState({
-    this.balance = 500000.0,
+    this.balance = 500000,
     this.isLoading = false,
     this.error,
     this.paymentMethods = const [],
@@ -17,7 +17,7 @@ class WalletState {
   });
 
   WalletState copyWith({
-    double? balance,
+    int? balance,
     bool? isLoading,
     String? error,
     List<PaymentMethod>? paymentMethods,

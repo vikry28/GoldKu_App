@@ -42,10 +42,10 @@ Stream<GoldInvestment> goldInvestmentStream(Ref ref) async* {
         sellPrice: goldPricePerGram * 0.985,
         // Recalculate values based on new sell price
         currentInvestmentValue:
-            investment.totalGoldGram * (goldPricePerGram * 0.985),
+            (investment.totalGoldGram * (goldPricePerGram * 0.985)),
         totalProfitLoss:
-            ((goldPricePerGram * 0.985) - investment.averageBuyPrice) *
-            investment.totalGoldGram,
+            (((goldPricePerGram * 0.985) - investment.averageBuyPrice) *
+            investment.totalGoldGram),
       );
     }
     return investment;

@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import '../../../../core/utils/currency_formatter.dart';
 import '../../domain/repositories/gold_repository.dart';
 
 part 'firebase_gold_repository.g.dart';
@@ -16,7 +17,7 @@ class FirebaseGoldRepository implements GoldRepository {
   Future<void> buyGold({
     required String userId,
     required double amount,
-    required double price,
+    required int price,
     required String currency,
   }) async {
     final batch = _firestore.batch();
@@ -87,7 +88,7 @@ class FirebaseGoldRepository implements GoldRepository {
   Future<void> sellGold({
     required String userId,
     required double amount,
-    required double price,
+    required int price,
     required String currency,
   }) async {
     final batch = _firestore.batch();
@@ -138,8 +139,30 @@ class FirebaseGoldRepository implements GoldRepository {
                 ? rawAmount.toDouble()
                 : 0.0;
             final rawPrice = data['price'];
-            final double price = (rawPrice is num) ? rawPrice.toDouble() : 0.0;
-            final String currency = data['currency'] as String? ?? 'IDR';
+            final double priceDouble = (rawPrice is num)
+                ? rawPrice.toDouble()
+                : 0.0;
+            String currency = data['currency'] as String? ?? 'IDR';
+
+            int finalPrice;
+            if (currency != 'IDR') {
+              // Fix potential wrong storage where IDR amount was saved as USD
+              if (currency == 'USD' && priceDouble >= 1000) {
+                // If price >= 1000 USD, it's almost certainly actually IDR
+                finalPrice = priceDouble.round();
+                currency = 'IDR';
+              } else {
+                // Convert non-IDR prices (like legit USD) to IDR integer for normalization
+                finalPrice = CurrencyFormatter.convert(
+                  priceDouble,
+                  currency,
+                  'IDR',
+                ).round();
+                currency = 'IDR';
+              }
+            } else {
+              finalPrice = priceDouble.round();
+            }
 
             final rawTs = data['timestamp'];
             DateTime timestamp;
@@ -156,7 +179,7 @@ class FirebaseGoldRepository implements GoldRepository {
               userId: data['userId'] ?? '',
               type: data['type'] ?? '',
               amount: amount,
-              price: price,
+              price: finalPrice,
               timestamp: timestamp,
               currency: currency,
             );
@@ -175,7 +198,7 @@ class FirebaseGoldRepository implements GoldRepository {
         userId: data['userId'] ?? userId,
         totalGold: (data['totalGold'] as num?)?.toDouble() ?? 0.0,
         avgPurchasePrice: (data['avgPurchasePrice'] as num?)?.toDouble() ?? 0.0,
-        lastProfit: (data['lastProfit'] as num?)?.toDouble() ?? 0.0,
+        lastProfit: (data['lastProfit'] as num?)?.toInt() ?? 0,
         currency: data['currency'] as String? ?? 'IDR',
       );
     });

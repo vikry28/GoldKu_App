@@ -13,11 +13,11 @@ EducationRepository educationRepository(Ref ref) {
 
 @riverpod
 class EducationViewModel extends _$EducationViewModel {
-  late final EducationRepository _repository;
+  EducationRepository get _repository => ref.read(educationRepositoryProvider);
 
   @override
   Future<EducationState> build() async {
-    _repository = ref.read(educationRepositoryProvider);
+    // repository accessed via getter when needed
 
     // Load initial data
     final featured = await _repository.getFeaturedArticles();

@@ -1,9 +1,10 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import '../../domain/entities/payment_method.dart';
+import '../../../../core/models/payment_method.dart';
 import '../../domain/repositories/wallet_repository.dart';
 import '../../domain/entities/bank_account.dart';
+import '../models/bank_account_model.dart';
 import '../../../../core/utils/logger.dart';
 
 part 'wallet_repository_impl.g.dart';
@@ -16,9 +17,6 @@ WalletRepository walletRepository(Ref ref) {
 /// Implementation of WalletRepository with Firebase and mock payment gateway
 class WalletRepositoryImpl implements WalletRepository {
   final FirebaseFirestore _firestore;
-
-  // In-memory simulation for demo (replace with actual payment gateway)
-  final List<BankAccount> _bankAccounts = [];
 
   WalletRepositoryImpl({FirebaseFirestore? firestore})
     : _firestore = firestore ?? FirebaseFirestore.instance;
@@ -158,7 +156,11 @@ class WalletRepositoryImpl implements WalletRepository {
   }
 
   @override
-  Future<void> topUp(double amount, String paymentMethodId) async {
+  Future<void> topUp(
+    int amount,
+    String paymentMethodId, {
+    String currency = 'IDR',
+  }) async {
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) throw Exception('User not logged in');
 
@@ -191,6 +193,7 @@ class WalletRepositoryImpl implements WalletRepository {
         'gram': 0,
         'method': paymentMethodId,
         'status': 'success',
+        'currency': currency,
         'timestamp': FieldValue.serverTimestamp(), // Metched field
         'description': 'Top Up via $paymentMethodId',
       });
@@ -204,7 +207,7 @@ class WalletRepositoryImpl implements WalletRepository {
   }
 
   @override
-  Future<void> payWithBalance(double amount) async {
+  Future<void> payWithBalance(int amount) async {
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) throw Exception('User not logged in');
 
@@ -227,95 +230,140 @@ class WalletRepositoryImpl implements WalletRepository {
   }
 
   @override
-  Future<double> getBalance() async {
+  Future<int> getBalance() async {
     final user = FirebaseAuth.instance.currentUser;
-    if (user == null) return 0.0;
+    if (user == null) return 0;
 
     try {
       final doc = await _firestore.collection('wallets').doc(user.uid).get();
 
       if (doc.exists) {
-        return (doc.data()?['balance'] as num?)?.toDouble() ?? 0.0;
+        return (doc.data()?['balance'] as num?)?.toInt() ?? 0;
       }
-      return 0.0;
+      return 0;
     } catch (e, stack) {
       AppLogger.error('Get balance failed', e, stack);
-      return 0.0;
+      return 0;
     }
   }
 
   @override
-  Stream<double> watchBalance(String userId) {
+  Stream<int> watchBalance(String userId) {
     return _firestore.collection('wallets').doc(userId).snapshots().map((
       snapshot,
     ) {
       if (snapshot.exists) {
-        return (snapshot.data()?['balance'] as num?)?.toDouble() ?? 0.0;
+        return (snapshot.data()?['balance'] as num?)?.toInt() ?? 0;
       }
       // Initialize if missing? No, read-only stream.
-      return 0.0;
+      return 0;
     });
   }
 
   @override
-  Future<List<dynamic>> getBankAccounts() async {
-    await Future.delayed(const Duration(milliseconds: 300));
-    final now = DateTime.now();
-    for (var i = 0; i < _bankAccounts.length; i++) {
-      final a = _bankAccounts[i];
-      if (!a.isVerified &&
-          a.verificationDueAt != null &&
-          a.verificationDueAt!.isBefore(now)) {
-        _bankAccounts[i] = BankAccount(
-          id: a.id,
-          bankName: a.bankName,
-          accountNumber: a.accountNumber,
-          ownerName: a.ownerName,
-          isVerified: true,
-          addedAt: a.addedAt,
-          verifiedAt: DateTime.now(),
-        );
+  Future<List<BankAccount>> getBankAccounts() async {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) return [];
+
+    try {
+      final snapshot = await _firestore
+          .collection('users')
+          .doc(user.uid)
+          .collection('bank_accounts')
+          .get();
+
+      final now = DateTime.now();
+      final List<BankAccount> accounts = [];
+
+      for (var doc in snapshot.docs) {
+        var model = BankAccountModel.fromJson(doc.data(), doc.id);
+
+        // Auto-verify simulation if due (keeping the user's logic)
+        if (!model.isVerified &&
+            model.verificationDueAt != null &&
+            model.verificationDueAt!.isBefore(now)) {
+          final updatedModel = BankAccountModel(
+            id: model.id,
+            bankName: model.bankName,
+            accountNumber: model.accountNumber,
+            ownerName: model.ownerName,
+            isVerified: true,
+            addedAt: model.addedAt,
+            verifiedAt: DateTime.now(),
+          );
+          await doc.reference.update(updatedModel.toJson());
+          accounts.add(updatedModel);
+        } else {
+          accounts.add(model);
+        }
       }
+      return accounts;
+    } catch (e) {
+      AppLogger.error('Error fetching bank accounts from Firestore: $e');
+      return [];
     }
-    return List.of(_bankAccounts);
   }
 
   @override
   Future<void> addBankAccount(dynamic account) async {
-    await Future.delayed(const Duration(milliseconds: 300));
-    if (account is BankAccount) {
-      _bankAccounts.add(account);
-      AppLogger.info('Bank account added: ${account.bankName}');
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) throw Exception('User not logged in');
+
+    try {
+      if (account is BankAccount) {
+        final model = BankAccountModel.fromEntity(account);
+        await _firestore
+            .collection('users')
+            .doc(user.uid)
+            .collection('bank_accounts')
+            .doc(model.id)
+            .set(model.toJson());
+        AppLogger.info('Bank account added to Firestore: ${account.bankName}');
+      }
+    } catch (e) {
+      AppLogger.error('Error adding bank account: $e');
+      rethrow;
     }
   }
 
   @override
   Future<void> verifyBankAccount(String accountId) async {
-    final idx = _bankAccounts.indexWhere((a) => a.id == accountId);
-    if (idx == -1) throw Exception('Account not found');
-    final now = DateTime.now();
-    final due = now.add(const Duration(minutes: 20));
-    final old = _bankAccounts[idx];
-    _bankAccounts[idx] = BankAccount(
-      id: old.id,
-      bankName: old.bankName,
-      accountNumber: old.accountNumber,
-      ownerName: old.ownerName,
-      isVerified: false,
-      addedAt: old.addedAt,
-      verifiedAt: null,
-      verificationRequestedAt: now,
-      verificationDueAt: due,
-    );
-    AppLogger.info('Verification requested for account: $accountId');
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) throw Exception('User not logged in');
+
+    try {
+      final docRef = _firestore
+          .collection('users')
+          .doc(user.uid)
+          .collection('bank_accounts')
+          .doc(accountId);
+
+      final doc = await docRef.get();
+      if (!doc.exists) throw Exception('Account not found');
+
+      final now = DateTime.now();
+      final due = now.add(const Duration(minutes: 20));
+
+      await docRef.update({
+        'verificationRequestedAt': now,
+        'verificationDueAt': due,
+        'isVerified': false, // Still false until due
+      });
+
+      AppLogger.info('Verification requested in Firestore: $accountId');
+    } catch (e) {
+      AppLogger.error('Error requesting verification: $e');
+      rethrow;
+    }
   }
 
   @override
   Future<void> withdraw(
-    double amount,
+    int amount,
     String paymentMethodId,
-    String accountNumber,
-  ) async {
+    String accountNumber, {
+    String currency = 'IDR',
+  }) async {
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) throw Exception('User not logged in');
 
@@ -346,6 +394,7 @@ class WalletRepositoryImpl implements WalletRepository {
         'method': paymentMethodId,
         'accountNumber': accountNumber,
         'status': 'success',
+        'currency': currency,
         'timestamp': FieldValue.serverTimestamp(), // Match GoldRepository
         'description': 'Withdrawal to $paymentMethodId ($accountNumber)',
       });
@@ -362,7 +411,11 @@ class WalletRepositoryImpl implements WalletRepository {
   }
 
   @override
-  Future<void> transfer(double amount, String destinationUser) async {
+  Future<void> transfer(
+    int amount,
+    String destinationUser, {
+    String currency = 'IDR',
+  }) async {
     // Implement similar to withdraw/topUp if needed
     // Leaving basic logs for now or implement if requested
     try {

@@ -6,9 +6,9 @@ import '../../../../core/components/app_custom_bar.dart';
 import '../../../../core/components/app_button.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/localization/l10n/app_localizations.dart';
-import '../../domain/entities/payment_method.dart';
+import '../../../../core/models/payment_method.dart';
 import '../viewmodels/wallet_viewmodel.dart';
-import '../widgets/payment_method_tile.dart';
+import '../../../../core/components/payment_method_tile.dart';
 
 class PaymentMethodView extends ConsumerStatefulWidget {
   final List<PaymentType>? allowedTypes;

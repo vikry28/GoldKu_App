@@ -13,8 +13,8 @@ part of 'wallet_providers.dart';
 final walletBalanceStreamProvider = WalletBalanceStreamProvider._();
 
 final class WalletBalanceStreamProvider
-    extends $FunctionalProvider<AsyncValue<double>, double, Stream<double>>
-    with $FutureModifier<double>, $StreamProvider<double> {
+    extends $FunctionalProvider<AsyncValue<int>, int, Stream<int>>
+    with $FutureModifier<int>, $StreamProvider<int> {
   WalletBalanceStreamProvider._()
     : super(
         from: null,
@@ -31,14 +31,14 @@ final class WalletBalanceStreamProvider
 
   @$internal
   @override
-  $StreamProviderElement<double> $createElement($ProviderPointer pointer) =>
+  $StreamProviderElement<int> $createElement($ProviderPointer pointer) =>
       $StreamProviderElement(pointer);
 
   @override
-  Stream<double> create(Ref ref) {
+  Stream<int> create(Ref ref) {
     return walletBalanceStream(ref);
   }
 }
 
 String _$walletBalanceStreamHash() =>
-    r'7dd45bb18d966a507731434a5ca893f89bc80d23';
+    r'11d01a1af634c856dd0950037a7b28f8c1533e1e';

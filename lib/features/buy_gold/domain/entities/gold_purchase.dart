@@ -1,7 +1,7 @@
 class GoldPurchase {
   final String userId;
   final double amountGrams;
-  final double totalPrice;
+  final int totalPrice;
   final DateTime timestamp;
   final String? paymentMethodId;
   final String currency;

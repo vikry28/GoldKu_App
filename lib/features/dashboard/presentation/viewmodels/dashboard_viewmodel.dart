@@ -47,10 +47,10 @@ class DashboardViewModel extends _$DashboardViewModel {
             buyPrice: goldPricePerGram * 1.015,
             sellPrice: goldPricePerGram * 0.985,
             currentInvestmentValue:
-                investment.totalGoldGram * (goldPricePerGram * 0.985),
+                (investment.totalGoldGram * (goldPricePerGram * 0.985)),
             totalProfitLoss:
-                ((goldPricePerGram * 0.985) - investment.averageBuyPrice) *
-                investment.totalGoldGram,
+                (((goldPricePerGram * 0.985) - investment.averageBuyPrice) *
+                investment.totalGoldGram),
           ),
         );
       }

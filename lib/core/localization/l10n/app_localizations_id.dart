@@ -795,4 +795,80 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get education => 'Edukasi';
+
+  @override
+  String get withdrawAmountLabel => 'Jumlah Penarikan';
+
+  @override
+  String get bankDestinationLabel => 'Rekening Bank Tujuan';
+
+  @override
+  String get changeLabel => 'Ubah';
+
+  @override
+  String get withdrawNowButton => 'Tarik Saldo Sekarang';
+
+  @override
+  String get noVerifiedAccountsTitle => 'Belum Ada Rekening Terverifikasi';
+
+  @override
+  String get mustAddAccountDesc =>
+      'Anda harus menambahkan dan memverifikasi rekening bank sebelum dapat menarik saldo.';
+
+  @override
+  String get addAccountNowButton => 'Tambah Rekening Sekarang';
+
+  @override
+  String get verifiedBadge => 'TERVERIFIKASI';
+
+  @override
+  String get processingBadge => 'PROSES';
+
+  @override
+  String get pendingBadge => 'MENUNGGU';
+
+  @override
+  String get manageAccountsTitle => 'Manajemen Rekening';
+
+  @override
+  String get registeredAccountsTitle => 'Rekening Terdaftar';
+
+  @override
+  String get addNewAccountTitle => 'Tambah Rekening Baru';
+
+  @override
+  String get bankNameLabel => 'Nama Bank';
+
+  @override
+  String get accountNumberLabel => 'Nomor Rekening';
+
+  @override
+  String get ownerNameLabel => 'Nama Pemilik Rekening';
+
+  @override
+  String get saveAccountButton => 'Simpan Rekening';
+
+  @override
+  String get verificationRequestedMsg =>
+      'Rekening berhasil ditambahkan dan sedang diverifikasi.';
+
+  @override
+  String get selectVerifiedBankError =>
+      'Sila pilih rekening bank terverifikasi.';
+
+  @override
+  String confirmWithdrawMsg(Object amount) {
+    return 'Apakah Anda yakin ingin menarik $amount ke rekening terpilih?';
+  }
+
+  @override
+  String get withdrawProcessMsg => 'Penarikan sedang diproses';
+
+  @override
+  String minWithdrawalAmountMsg(Object amount) {
+    return 'Minimal penarikan $amount';
+  }
+
+  @override
+  String get insufficientBalanceMsg => 'Saldo tidak mencukupi';
 }

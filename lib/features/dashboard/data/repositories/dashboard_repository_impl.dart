@@ -4,6 +4,7 @@ import '../../domain/repositories/dashboard_repository.dart';
 import '../datasources/gold_price_remote_data_source.dart';
 import '../datasources/currency_remote_data_source.dart';
 import 'dart:math' as math;
+import '../../../../core/utils/currency_formatter.dart';
 import '../../../../features/portfolio/domain/repositories/gold_repository.dart';
 
 class DashboardRepositoryImpl implements DashboardRepository {
@@ -35,19 +36,31 @@ class DashboardRepositoryImpl implements DashboardRepository {
       xauUsd = 2000.0; // Fallback gold price
     }
 
-    // 2. Fetch Exchange Rate from currencyapi.com (As requested)
-    double usdToTarget = 1.0;
-    if (targetCurrency != 'USD') {
+    // 2. Fetch Exchange Rate (USD to IDR is needed for normalization)
+    double usdToIdr = 15800.0;
+    try {
+      final rates = await currencyRemoteDataSource.getExchangeRates('USD', [
+        'IDR',
+      ]);
+      usdToIdr = rates['IDR'] ?? 15800.0;
+    } catch (e) {
+      usdToIdr = 15800.0;
+    }
+
+    double usdToTarget = targetCurrency == 'IDR' ? usdToIdr : 1.0;
+    if (targetCurrency != 'IDR' && targetCurrency != 'USD') {
       try {
         final rates = await currencyRemoteDataSource.getExchangeRates('USD', [
           targetCurrency,
         ]);
-        usdToTarget = rates[targetCurrency] ?? 15800.0;
+        usdToTarget = rates[targetCurrency] ?? 1.0;
       } catch (e) {
-        // Fallback to local
-        usdToTarget = targetCurrency == 'IDR' ? 15800.0 : 1.0;
+        usdToTarget = 1.0;
       }
     }
+
+    // Update CurrencyFormatter with the latest rate for this session's static access
+    CurrencyFormatter.setExchangeRate(usdToIdr, targetCurrency: 'IDR');
 
     // 3. Price per gram in TARGET currency
     final goldPricePerGram = (xauUsd / 31.1035) * usdToTarget;
@@ -60,17 +73,11 @@ class DashboardRepositoryImpl implements DashboardRepository {
       double totalGoldGram = portfolio?.totalGold ?? 0;
 
       // 4. Handle conversion of average purchase price if currencies don't match
-      double averageBuyPrice = portfolio?.avgPurchasePrice ?? 0;
-      final portfolioCurrency = portfolio?.currency ?? 'IDR';
-
-      if (portfolioCurrency != targetCurrency) {
-        // Convert averageBuyPrice to targetCurrency
-        if (portfolioCurrency == 'USD' && targetCurrency == 'IDR') {
-          averageBuyPrice = averageBuyPrice * usdToTarget;
-        } else if (portfolioCurrency == 'IDR' && targetCurrency == 'USD') {
-          averageBuyPrice = averageBuyPrice / usdToTarget;
-        }
-      }
+      final double averageBuyPrice = CurrencyFormatter.convert(
+        portfolio?.avgPurchasePrice ?? 0,
+        portfolio?.currency ?? 'IDR',
+        targetCurrency,
+      );
 
       final currentInvestmentValue = totalGoldGram * sellPrice;
       final totalProfitLoss = (sellPrice - averageBuyPrice) * totalGoldGram;
@@ -109,15 +116,12 @@ class DashboardRepositoryImpl implements DashboardRepository {
             break;
         }
 
-        // Convert transaction price to target currency for display consistency if needed
-        double displayPrice = t.price;
-        if (t.currency != targetCurrency) {
-          if (t.currency == 'USD' && targetCurrency == 'IDR') {
-            displayPrice = t.price * usdToTarget;
-          } else if (t.currency == 'IDR' && targetCurrency == 'USD') {
-            displayPrice = t.price / usdToTarget;
-          }
-        }
+        // Convert transaction price to target currency for display consistency
+        final double displayPrice = CurrencyFormatter.convert(
+          t.price,
+          t.currency,
+          targetCurrency,
+        );
 
         return GoldActivity(
           title: title,

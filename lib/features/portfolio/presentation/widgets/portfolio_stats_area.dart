@@ -8,10 +8,11 @@ import '../../../../core/utils/currency_formatter.dart';
 class PortfolioStatsArea extends StatelessWidget {
   final double totalGrams;
   final double avgPrice;
-  final double potentialProfit;
+  final num potentialProfit;
   final double potentialProfitPercent;
   final bool isDark;
   final String currencyCode;
+  final String sourceCurrency;
 
   const PortfolioStatsArea({
     super.key,
@@ -21,6 +22,7 @@ class PortfolioStatsArea extends StatelessWidget {
     required this.potentialProfitPercent,
     required this.isDark,
     required this.currencyCode,
+    this.sourceCurrency = 'IDR',
   });
 
   @override
@@ -69,6 +71,7 @@ class PortfolioStatsArea extends StatelessWidget {
                     avgPrice,
                     locale: locale,
                     currencyCode: currencyCode,
+                    fromCurrency: sourceCurrency,
                   ),
                   unit: ' /gr',
                   iconColor: const Color(0xFF4A90E2),
@@ -117,7 +120,7 @@ class PortfolioStatsArea extends StatelessWidget {
                     ),
                     SizedBox(height: 4.h),
                     Text(
-                      '+${CurrencyFormatter.format(potentialProfit, locale: locale, currencyCode: currencyCode)}',
+                      '+${CurrencyFormatter.format(potentialProfit, locale: locale, currencyCode: currencyCode, fromCurrency: sourceCurrency)}',
                       maxLines: 2,
                       overflow: TextOverflow.visible,
                       style: TextStyle(

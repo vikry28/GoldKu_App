@@ -9,7 +9,6 @@ import '../../../account/presentation/viewmodels/account_view_model.dart';
 import '../../../dashboard/presentation/viewmodels/dashboard_viewmodel.dart';
 import 'buy_gold_di.dart';
 import '../../../wallet/data/repositories/wallet_repository_impl.dart';
-// import '../../../wallet/domain/entities/payment_method.dart';
 
 part 'buy_gold_viewmodel.g.dart';
 
@@ -24,8 +23,11 @@ class BuyGoldViewModel extends _$BuyGoldViewModel {
     final exchangeRate = ref.watch(currencyProvider);
     final account = ref.watch(accountViewModelProvider);
 
-    // Initial load payment methods
-    Future.microtask(() => loadPaymentMethods());
+    // Initial load
+    Future.microtask(() {
+      loadPaymentMethods();
+      loadBankAccounts();
+    });
 
     // Calculate current prices
     double currentPrice = 0;
@@ -48,6 +50,25 @@ class BuyGoldViewModel extends _$BuyGoldViewModel {
       sellPrice: sellPrice,
       currency: account.currency,
     );
+  }
+
+  Future<void> loadBankAccounts() async {
+    try {
+      final accounts = await ref
+          .read(walletRepositoryProvider)
+          .getBankAccounts();
+      final verified = accounts.where((a) => a.isVerified).toList();
+      state = state.copyWith(
+        bankAccounts: verified,
+        selectedBankAccountId: verified.isNotEmpty ? verified.first.id : null,
+      );
+    } catch (e) {
+      state = state.copyWith(errorMessage: 'Failed to load bank accounts');
+    }
+  }
+
+  void setBankAccountId(String id) {
+    state = state.copyWith(selectedBankAccountId: id, errorMessage: null);
   }
 
   Future<void> loadPaymentMethods() async {
@@ -170,15 +191,20 @@ class BuyGoldViewModel extends _$BuyGoldViewModel {
     try {
       final useCase = ref.read(buyGoldUseCaseProvider);
 
+      // Convert totalPrice to IDR integer for database storage
+      int totalPriceIdr = currency == 'IDR'
+          ? totalPrice.round()
+          : CurrencyFormatter.convert(totalPrice, currency, 'IDR').round();
+
       if (state.selectedChartTab == 0) {
         // Buy
         final purchase = GoldPurchase(
           userId: userId,
           amountGrams: grams,
-          totalPrice: totalPrice,
+          totalPrice: totalPriceIdr,
           timestamp: DateTime.now(),
           paymentMethodId: state.selectedPaymentMethod,
-          currency: currency,
+          currency: 'IDR', // Always store as IDR
         );
         await useCase.executePurchase(purchase);
         state = state.copyWith(
@@ -191,9 +217,11 @@ class BuyGoldViewModel extends _$BuyGoldViewModel {
         final sale = GoldSale(
           userId: userId,
           amountGrams: grams,
-          totalPrice: totalPrice,
+          totalPrice: totalPriceIdr,
           timestamp: DateTime.now(),
-          currency: currency,
+          paymentMethodId: state.selectedPaymentMethod,
+          bankAccountId: state.selectedBankAccountId,
+          currency: 'IDR',
         );
         await useCase.executeSale(sale);
         state = state.copyWith(

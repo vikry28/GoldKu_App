@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:intl/intl.dart';
+import '../constants/app_colors.dart';
 import '../utils/currency_formatter.dart';
 
 typedef OnCurrencyChanged = void Function(num value);
@@ -33,7 +35,7 @@ class NumericCurrencyField extends StatefulWidget {
 
 class _NumericCurrencyFieldState extends State<NumericCurrencyField> {
   late final TextEditingController _internalController;
-  late FocusNode _focusNode;
+  late final FocusNode _focusNode;
 
   TextEditingController get _controller =>
       widget.controller ?? _internalController;
@@ -41,36 +43,19 @@ class _NumericCurrencyFieldState extends State<NumericCurrencyField> {
   @override
   void initState() {
     super.initState();
-    _focusNode = FocusNode();
+    _focusNode = FocusNode()..addListener(() => setState(() {}));
     _internalController = TextEditingController();
 
     if (widget.initialValue != null && widget.initialValue! > 0) {
       _controller.text = _formatValue(widget.initialValue!);
     }
-
-    _focusNode.addListener(_onFocusChange);
-  }
-
-  void _onFocusChange() {
-    if (_focusNode.hasFocus) {
-      // Select all text when focused for easier editing
-      _controller.selection = TextSelection(
-        baseOffset: 0,
-        extentOffset: _controller.text.length,
-      );
-    }
   }
 
   String _formatValue(num value) {
     if (widget.currencyCode == 'IDR') {
-      final formatter = NumberFormat.decimalPattern('id_ID');
-      return formatter.format(value.round());
-    } else {
-      final formatter = NumberFormat.decimalPattern('en_US');
-      formatter.minimumFractionDigits = 0;
-      formatter.maximumFractionDigits = 2;
-      return formatter.format(value);
+      return NumberFormat.decimalPattern('id_ID').format(value.round());
     }
+    return NumberFormat('#,##0.##', 'en_US').format(value);
   }
 
   @override
@@ -84,63 +69,51 @@ class _NumericCurrencyFieldState extends State<NumericCurrencyField> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = widget.isDark;
     final isIDR = widget.currencyCode == 'IDR';
+    final borderColor = _focusNode.hasFocus
+        ? AppColors.primary
+        : Colors.grey.shade300;
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 14.h),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF1A1A1A) : Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: isDark ? Colors.white12 : Colors.black.withValues(alpha: 0.05),
-        ),
-        boxShadow: [
-          if (!isDark)
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.03),
-              blurRadius: 10,
-              offset: const Offset(0, 4),
-            ),
-        ],
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12.r),
+        border: Border.all(color: borderColor, width: 1),
       ),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           Text(
             isIDR ? 'Rp' : '\$',
             style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-              color: isDark ? Colors.white38 : Colors.grey[400],
+              fontSize: 14.sp,
+              fontWeight: FontWeight.w600,
+              color: Colors.grey.shade500,
             ),
           ),
-          const SizedBox(width: 12),
+          SizedBox(width: 8.w),
           Expanded(
             child: TextFormField(
               controller: _controller,
               focusNode: _focusNode,
-              keyboardType: TextInputType.numberWithOptions(decimal: !isIDR),
+              keyboardType: TextInputType.number,
               inputFormatters: [
-                if (isIDR)
-                  FilteringTextInputFormatter.digitsOnly
-                else
-                  FilteringTextInputFormatter.allow(RegExp(r'^\d*[.,]?\d*')),
-                _CurrencyInputFormatter(
-                  isIDR: isIDR,
-                  onChanged: (val) {
-                    widget.onChanged?.call(val);
-                  },
-                ),
+                FilteringTextInputFormatter.digitsOnly,
+                _CurrencyInputFormatter(onChanged: widget.onChanged),
               ],
               style: TextStyle(
-                fontSize: 24,
-                fontWeight: FontWeight.w900,
-                color: isDark ? Colors.white : Colors.black,
+                fontSize: 28.sp,
+                fontWeight: FontWeight.w700,
+                height: 1.2,
               ),
+              cursorColor: AppColors.primary,
               decoration: InputDecoration(
                 hintText: widget.hintText ?? '0',
                 hintStyle: TextStyle(
-                  color: isDark ? Colors.white10 : Colors.black12,
+                  fontSize: 28.sp,
+                  fontWeight: FontWeight.w600,
+                  color: Colors.grey.shade300,
                 ),
                 border: InputBorder.none,
                 isDense: true,
@@ -155,10 +128,9 @@ class _NumericCurrencyFieldState extends State<NumericCurrencyField> {
 }
 
 class _CurrencyInputFormatter extends TextInputFormatter {
-  final bool isIDR;
-  final Function(num) onChanged;
+  final OnCurrencyChanged? onChanged;
 
-  _CurrencyInputFormatter({required this.isIDR, required this.onChanged});
+  _CurrencyInputFormatter({this.onChanged});
 
   @override
   TextEditingValue formatEditUpdate(
@@ -166,29 +138,20 @@ class _CurrencyInputFormatter extends TextInputFormatter {
     TextEditingValue newValue,
   ) {
     if (newValue.text.isEmpty) {
-      onChanged(0);
+      onChanged?.call(0);
       return newValue;
     }
 
-    String cleanText = newValue.text.replaceAll(RegExp(r'[^0-9.]'), '');
-    if (isIDR) {
-      cleanText = newValue.text.replaceAll(RegExp(r'[^0-9]'), '');
-    }
+    final raw = newValue.text.replaceAll(RegExp(r'[^0-9]'), '');
+    final value = num.tryParse(raw) ?? 0;
 
-    final value = num.tryParse(cleanText) ?? 0;
-    onChanged(value);
+    onChanged?.call(value);
 
-    // We don't want to format while typing too aggressively because it messes with the cursor
-    // But for IDR we can add dots easily.
-    if (isIDR) {
-      final formatter = NumberFormat.decimalPattern('id_ID');
-      final formatted = formatter.format(value.round());
-      return TextEditingValue(
-        text: formatted,
-        selection: TextSelection.collapsed(offset: formatted.length),
-      );
-    }
+    final formatted = NumberFormat.decimalPattern('id_ID').format(value);
 
-    return newValue;
+    return TextEditingValue(
+      text: formatted,
+      selection: TextSelection.collapsed(offset: formatted.length),
+    );
   }
 }

@@ -10,12 +10,12 @@ class GoldPoint {
 }
 
 class GoldInvestment {
-  final double currentInvestmentValue;
+  final num currentInvestmentValue;
   final double totalGoldGram;
-  final double totalProfitLoss;
+  final num totalProfitLoss;
   final double profitPercentage;
   final double averageBuyPrice;
-  final double todayProfit;
+  final num todayProfit;
   final double currentGoldPrice;
   final double buyPrice;
   final double sellPrice;
@@ -59,12 +59,12 @@ class GoldInvestment {
   }
 
   GoldInvestment copyWith({
-    double? currentInvestmentValue,
+    num? currentInvestmentValue,
     double? totalGoldGram,
-    double? totalProfitLoss,
+    num? totalProfitLoss,
     double? profitPercentage,
     double? averageBuyPrice,
-    double? todayProfit,
+    num? todayProfit,
     double? currentGoldPrice,
     double? buyPrice,
     double? sellPrice,
@@ -96,7 +96,7 @@ class GoldActivity {
   final String title;
   final DateTime date;
   final double amountGram;
-  final double totalPrice;
+  final num totalPrice;
   final bool isBuy;
   final GoldActivityType type;
   final GoldActivityStatus status;

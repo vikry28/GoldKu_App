@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../../core/constants/app_colors.dart';
 import '../../../../../core/theme/app_text_styles.dart';
 import '../../../../../core/localization/l10n/app_localizations.dart';
+import '../../../wallet/domain/entities/bank_account.dart';
 import '../viewmodels/buy_gold_viewmodel.dart';
 
 class SellGoldDisbursementMethod extends ConsumerWidget {
@@ -20,9 +21,23 @@ class SellGoldDisbursementMethod extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
+    final state = ref.watch(buyGoldViewModelProvider);
+
+    final selectedBank = state.bankAccounts.firstWhere(
+      (a) => a.id == state.selectedBankAccountId,
+      orElse: () => state.bankAccounts.isNotEmpty
+          ? state.bankAccounts.first
+          : BankAccount(
+              id: '',
+              bankName: '-',
+              accountNumber: '-',
+              ownerName: '-',
+            ),
+    );
 
     return GestureDetector(
-      onTap: () => _showDisbursementMethodBottomSheet(context, ref, l10n),
+      onTap: () =>
+          _showDisbursementMethodBottomSheet(context, ref, l10n, state),
       child: Container(
         padding: EdgeInsets.all(18.w),
         decoration: BoxDecoration(
@@ -62,7 +77,9 @@ class SellGoldDisbursementMethod extends ConsumerWidget {
                   ),
                   SizedBox(height: 2.h),
                   Text(
-                    _getMethodLabel(selectedMethod, l10n),
+                    selectedMethod == 'bank'
+                        ? '${selectedBank.bankName} • ${selectedBank.accountNumber}'
+                        : l10n.balanceInstant,
                     style: AppTextStyles.bodySmall.copyWith(
                       fontWeight: FontWeight.bold,
                     ),
@@ -89,21 +106,11 @@ class SellGoldDisbursementMethod extends ConsumerWidget {
     }
   }
 
-  String _getMethodLabel(String method, AppLocalizations l10n) {
-    switch (method) {
-      case 'wallet':
-        return l10n.balanceInstant;
-      case 'bank':
-        return '${l10n.bankAccount} BCA •••• 8899'; // L10n for labels
-      default:
-        return l10n.balanceInstant;
-    }
-  }
-
   void _showDisbursementMethodBottomSheet(
     BuildContext context,
     WidgetRef ref,
     AppLocalizations l10n,
+    dynamic state, // BuyGoldState
   ) {
     showModalBottomSheet(
       context: context,
@@ -139,7 +146,9 @@ class SellGoldDisbursementMethod extends ConsumerWidget {
                 ),
               ),
               SizedBox(height: 20.h),
-              _option(
+
+              // Wallet Option
+              _methodOption(
                 context,
                 ref,
                 'wallet',
@@ -148,16 +157,24 @@ class SellGoldDisbursementMethod extends ConsumerWidget {
                 Icons.account_balance_wallet_rounded,
                 isDarkMode,
               ),
+
               SizedBox(height: 12.h),
-              _option(
-                context,
-                ref,
-                'bank',
-                l10n.bankAccount,
-                'BCA •••• 8899',
-                Icons.account_balance_rounded,
-                isDarkMode,
-              ),
+
+              // Bank Options
+              if (state.bankAccounts.isEmpty)
+                _noBankAccountOption(context, isDarkMode, l10n)
+              else
+                ...state.bankAccounts.map(
+                  (bank) => _bankOption(
+                    context,
+                    ref,
+                    bank,
+                    isDarkMode,
+                    state.selectedBankAccountId == bank.id &&
+                        selectedMethod == 'bank',
+                  ),
+                ),
+
               SizedBox(height: 20.h),
             ],
           ),
@@ -166,7 +183,7 @@ class SellGoldDisbursementMethod extends ConsumerWidget {
     );
   }
 
-  Widget _option(
+  Widget _methodOption(
     BuildContext context,
     WidgetRef ref,
     String method,
@@ -179,7 +196,7 @@ class SellGoldDisbursementMethod extends ConsumerWidget {
     return GestureDetector(
       onTap: () {
         ref.read(buyGoldViewModelProvider.notifier).setPaymentMethod(method);
-        context.pop(); // GoRouter pop
+        context.pop();
       },
       child: Container(
         padding: EdgeInsets.all(16.w),
@@ -226,6 +243,120 @@ class SellGoldDisbursementMethod extends ConsumerWidget {
               Icon(Icons.check_circle, color: Colors.redAccent, size: 24.sp),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _bankOption(
+    BuildContext context,
+    WidgetRef ref,
+    BankAccount bank,
+    bool isDarkMode,
+    bool isSelected,
+  ) {
+    return GestureDetector(
+      onTap: () {
+        ref.read(buyGoldViewModelProvider.notifier).setPaymentMethod('bank');
+        ref.read(buyGoldViewModelProvider.notifier).setBankAccountId(bank.id);
+        context.pop();
+      },
+      child: Container(
+        margin: EdgeInsets.only(top: 12.h),
+        padding: EdgeInsets.all(16.w),
+        decoration: BoxDecoration(
+          color: isSelected
+              ? Colors.redAccent.withValues(alpha: 0.1)
+              : (isDarkMode
+                    ? Colors.white.withValues(alpha: 0.05)
+                    : Colors.grey[100]),
+          borderRadius: BorderRadius.circular(16.r),
+          border: Border.all(
+            color: isSelected ? Colors.redAccent : Colors.transparent,
+            width: 2,
+          ),
+        ),
+        child: Row(
+          children: [
+            Icon(
+              Icons.account_balance_rounded,
+              color: isSelected ? Colors.redAccent : Colors.grey,
+              size: 24,
+            ),
+            SizedBox(width: 16.w),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    bank.bankName,
+                    style: AppTextStyles.bodyMedium.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  Text(
+                    '${bank.accountNumber} • ${bank.ownerName}',
+                    style: AppTextStyles.bodySmall.copyWith(
+                      color: Colors.grey[600],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            if (isSelected)
+              Icon(Icons.check_circle, color: Colors.redAccent, size: 24.sp),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _noBankAccountOption(
+    BuildContext context,
+    bool isDarkMode,
+    AppLocalizations l10n,
+  ) {
+    return Container(
+      margin: EdgeInsets.only(top: 12.h),
+      padding: EdgeInsets.all(16.w),
+      decoration: BoxDecoration(
+        color: isDarkMode
+            ? Colors.white.withValues(alpha: 0.05)
+            : Colors.grey[100],
+        borderRadius: BorderRadius.circular(16.r),
+        border: Border.all(color: Colors.transparent),
+      ),
+      child: Row(
+        children: [
+          const Icon(Icons.info_outline, color: Colors.grey, size: 24),
+          SizedBox(width: 16.w),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  l10n.bankAccount,
+                  style: AppTextStyles.bodyMedium.copyWith(
+                    fontWeight: FontWeight.bold,
+                    color: Colors.grey,
+                  ),
+                ),
+                Text(
+                  l10n.noVerifiedAccountsTitle,
+                  style: AppTextStyles.bodySmall.copyWith(
+                    color: Colors.grey[600],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          TextButton(
+            onPressed: () {
+              context.pop();
+              context.push('/bank-accounts');
+            },
+            child: Text(l10n.addAccountNowButton),
+          ),
+        ],
       ),
     );
   }

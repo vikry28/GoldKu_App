@@ -2,13 +2,13 @@ abstract class GoldRepository {
   Future<void> buyGold({
     required String userId,
     required double amount,
-    required double price,
+    required int price,
     required String currency,
   });
   Future<void> sellGold({
     required String userId,
     required double amount,
-    required double price,
+    required int price,
     required String currency,
   });
   Stream<List<TransactionEntity>> getTransactions(String userId);
@@ -20,7 +20,7 @@ class TransactionEntity {
   final String userId;
   final String type; // 'buy' or 'sell'
   final double amount;
-  final double price;
+  final int price;
   final DateTime timestamp;
   final String currency;
 
@@ -39,7 +39,7 @@ class PortfolioEntity {
   final String userId;
   final double totalGold;
   final double avgPurchasePrice;
-  final double lastProfit;
+  final int lastProfit;
   final String currency;
 
   PortfolioEntity({

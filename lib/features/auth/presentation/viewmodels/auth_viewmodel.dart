@@ -1,5 +1,6 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../domain/entities/user_entity.dart';
+import '../../domain/repositories/auth_repository.dart';
 import '../../domain/usecases/auth_usecases.dart';
 import '../../data/repositories/firebase_auth_repository.dart';
 
@@ -7,24 +8,24 @@ part 'auth_viewmodel.g.dart';
 
 @Riverpod(keepAlive: true)
 class AuthViewModel extends _$AuthViewModel {
-  late final SignInWithGoogleUseCase _signInWithGoogleUseCase;
-  late final SignInWithPhoneUseCase _signInWithPhoneUseCase;
-  late final VerifyOtpUseCase _verifyOtpUseCase;
-  late final SignOutUseCase _signOutUseCase;
-  late final SignInWithEmailUseCase _signInWithEmailUseCase;
-  late final SignUpWithEmailUseCase _signUpWithEmailUseCase;
-  late final SendPasswordResetEmailUseCase _sendPasswordResetEmailUseCase;
+  AuthRepository get _repository => ref.read(authRepositoryProvider);
+
+  SignInWithGoogleUseCase get _signInWithGoogleUseCase =>
+      SignInWithGoogleUseCase(_repository);
+  SignInWithPhoneUseCase get _signInWithPhoneUseCase =>
+      SignInWithPhoneUseCase(_repository);
+  VerifyOtpUseCase get _verifyOtpUseCase => VerifyOtpUseCase(_repository);
+  SignOutUseCase get _signOutUseCase => SignOutUseCase(_repository);
+  SignInWithEmailUseCase get _signInWithEmailUseCase =>
+      SignInWithEmailUseCase(_repository);
+  SignUpWithEmailUseCase get _signUpWithEmailUseCase =>
+      SignUpWithEmailUseCase(_repository);
+  SendPasswordResetEmailUseCase get _sendPasswordResetEmailUseCase =>
+      SendPasswordResetEmailUseCase(_repository);
 
   @override
   Stream<UserEntity?> build() {
     final repository = ref.watch(authRepositoryProvider);
-    _signInWithGoogleUseCase = SignInWithGoogleUseCase(repository);
-    _signInWithPhoneUseCase = SignInWithPhoneUseCase(repository);
-    _verifyOtpUseCase = VerifyOtpUseCase(repository);
-    _signOutUseCase = SignOutUseCase(repository);
-    _signInWithEmailUseCase = SignInWithEmailUseCase(repository);
-    _signUpWithEmailUseCase = SignUpWithEmailUseCase(repository);
-    _sendPasswordResetEmailUseCase = SendPasswordResetEmailUseCase(repository);
 
     return repository.authStateChanges.asyncMap((user) async {
       if (user == null) return null;

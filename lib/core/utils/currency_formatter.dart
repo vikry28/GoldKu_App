@@ -9,7 +9,7 @@ class CurrencyFormatter {
   static const String localeEN = 'en';
 
   // Default fallback rate (USD to IDR) - Updated for better accuracy
-  static const double _defaultExchangeRate = 15800.0;
+  static const double _defaultExchangeRate = 16842.65;
 
   // Current exchange rate (USD to target currency)
   static double _exchangeRate = _defaultExchangeRate;
@@ -49,12 +49,15 @@ class CurrencyFormatter {
 
     if (f == t) return 1.0;
 
-    // Get rates relative to USD
-    final fromRate = _currencyRates[f] ?? 1.0;
-    final toRate = _currencyRates[t] ?? _defaultExchangeRate;
+    // All rates in _currencyRates are USD-based (base: USD, e.g. 1 USD = 15800 IDR)
+    final fromRateToUsd =
+        _currencyRates[f] ?? (f == 'IDR' ? _defaultExchangeRate : 1.0);
+    final toRateToUsd =
+        _currencyRates[t] ?? (t == 'IDR' ? _defaultExchangeRate : 1.0);
 
-    // Convert: amount * (toRate / fromRate)
-    return toRate / fromRate;
+    // If we want to convert from IDR (15800) to USD (1)
+    // Formula: value * (toRate / fromRate) -> 50000 * (1 / 15800) = 3.16 USD
+    return toRateToUsd / fromRateToUsd;
   }
 
   /// Convert amount from one currency to another
@@ -86,14 +89,21 @@ class CurrencyFormatter {
 
     // Format based on currency
     if (targetCode == 'IDR') {
-      final formatter = NumberFormat.decimalPattern('id_ID');
-      return 'Rp ${formatter.format(valueToFormat.round())}';
+      // Round to nearest integer for IDR display
+      final roundedValue = valueToFormat.round();
+      final formatter = NumberFormat.currency(
+        locale: 'id_ID',
+        symbol: 'Rp ',
+        decimalDigits: 0,
+      );
+      return formatter.format(roundedValue);
     } else if (targetCode == 'USD') {
       final formatter = NumberFormat.currency(
         locale: 'en_US',
         symbol: '\$',
         decimalDigits: 2,
       );
+      // Standard US format: $1,234.56
       return formatter.format(valueToFormat);
     }
 
