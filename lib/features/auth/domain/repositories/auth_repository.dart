@@ -30,4 +30,6 @@ abstract class AuthRepository {
   Future<UserEntity?> getUserProfile(String uid);
   Future<bool> verifyFace(String imagePath);
   Future<void> sendPasswordResetEmail(String email);
+  Future<void> updatePassword(String newPassword);
+  Future<void> deleteAccount();
 }

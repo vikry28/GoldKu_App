@@ -12,8 +12,12 @@ import '../state/account_state.dart';
 import '../widgets/account_profile_card.dart';
 import '../widgets/account_settings_group.dart';
 import '../widgets/account_logout_button.dart';
+import '../widgets/account_language_picker.dart';
+import '../widgets/account_card_theme_picker.dart';
+import '../widgets/account_section_header.dart';
 import '../../../../core/components/app_custom_bar.dart';
 import '../../../../core/components/app_confirm_dialog.dart';
+import '../../../../core/components/app_toast.dart';
 
 class AccountView extends ConsumerWidget {
   const AccountView({super.key});
@@ -27,13 +31,11 @@ class AccountView extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: isDark ? AppColors.backgroundDark : AppColors.background,
+      appBar: AppCustomBar(title: l10n.navAccount, isDark: isDark),
       body: Stack(
         children: [
           CustomScrollView(
             slivers: [
-              SliverToBoxAdapter(
-                child: AppCustomBar(title: l10n.navAccount, isDark: isDark),
-              ),
               SliverToBoxAdapter(
                 child: Padding(
                   padding: EdgeInsets.symmetric(
@@ -50,7 +52,7 @@ class AccountView extends ConsumerWidget {
                       ),
                       SizedBox(height: 32.h),
 
-                      _buildSectionHeader(l10n.personalInfo, isDark),
+                      AccountSectionHeader(title: l10n.personalInfo),
                       SizedBox(height: 12.h),
                       AccountSettingsGroup(
                         isDark: isDark,
@@ -69,7 +71,7 @@ class AccountView extends ConsumerWidget {
                       ),
 
                       SizedBox(height: 24.h),
-                      _buildSectionHeader(l10n.accountSettings, isDark),
+                      AccountSectionHeader(title: l10n.accountSettings),
                       SizedBox(height: 12.h),
                       AccountSettingsGroup(
                         isDark: isDark,
@@ -80,9 +82,18 @@ class AccountView extends ConsumerWidget {
                             trailing: Switch.adaptive(
                               value: accountState.themeMode == ThemeMode.dark,
                               activeTrackColor: AppColors.primary,
-                              onChanged: (value) => ref
-                                  .read(accountViewModelProvider.notifier)
-                                  .toggleTheme(),
+                              onChanged: (value) async {
+                                await ref
+                                    .read(accountViewModelProvider.notifier)
+                                    .toggleTheme();
+                                if (context.mounted) {
+                                  AppToast.show(
+                                    context,
+                                    l10n.themeChanged,
+                                    isSuccess: true,
+                                  );
+                                }
+                              },
                             ),
                           ),
                           AccountSettingsItem(
@@ -158,7 +169,7 @@ class AccountView extends ConsumerWidget {
                       ),
 
                       SizedBox(height: 24.h),
-                      _buildSectionHeader(l10n.support, isDark),
+                      AccountSectionHeader(title: l10n.support),
                       SizedBox(height: 12.h),
                       AccountSettingsGroup(
                         isDark: isDark,
@@ -200,17 +211,6 @@ class AccountView extends ConsumerWidget {
     );
   }
 
-  Widget _buildSectionHeader(String title, bool isDark) {
-    return Text(
-      title,
-      style: AppTextStyles.bodyLarge.copyWith(
-        color: isDark ? Colors.white : Colors.black,
-        fontWeight: FontWeight.bold,
-        letterSpacing: 0.5,
-      ),
-    );
-  }
-
   void _confirmLogout(
     BuildContext context,
     WidgetRef ref,
@@ -223,8 +223,11 @@ class AccountView extends ConsumerWidget {
       confirmText: l10n.logout,
       cancelText: l10n.cancel,
       isDangerous: true,
-      onConfirm: () {
-        ref.read(authViewModelProvider.notifier).signOut();
+      onConfirm: () async {
+        await ref.read(authViewModelProvider.notifier).signOut();
+        if (context.mounted) {
+          AppToast.show(context, l10n.logoutSuccess, isSuccess: true);
+        }
       },
     );
   }
@@ -238,51 +241,15 @@ class AccountView extends ConsumerWidget {
     showModalBottomSheet(
       context: context,
       backgroundColor: Colors.transparent,
-      builder: (context) => Container(
-        padding: EdgeInsets.all(24.w),
-        decoration: BoxDecoration(
-          color: Theme.of(context).brightness == Brightness.dark
-              ? AppColors.surfaceDark
-              : Colors.white,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(30.r)),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 40.w,
-              height: 4.h,
-              decoration: BoxDecoration(
-                color: Colors.grey[300],
-                borderRadius: BorderRadius.circular(100),
-              ),
-            ),
-            SizedBox(height: 24.h),
-            Text(l10n.selectLanguage, style: AppTextStyles.heading3),
-            SizedBox(height: 24.h),
-            _buildLanguageItem(
-              title: l10n.english,
-              selected: settings.locale.languageCode == 'en',
-              onTap: () {
-                ref
-                    .read(accountViewModelProvider.notifier)
-                    .setLocale(const Locale('en'));
-                Navigator.pop(context);
-              },
-            ),
-            _buildLanguageItem(
-              title: l10n.indonesian,
-              selected: settings.locale.languageCode == 'id',
-              onTap: () {
-                ref
-                    .read(accountViewModelProvider.notifier)
-                    .setLocale(const Locale('id'));
-                Navigator.pop(context);
-              },
-            ),
-            SizedBox(height: 24.h),
-          ],
-        ),
+      builder: (context) => AccountLanguagePicker(
+        currentLanguageCode: settings.locale.languageCode,
+        onLanguageSelected: (locale) async {
+          await ref.read(accountViewModelProvider.notifier).setLocale(locale);
+          if (context.mounted) {
+            AppToast.show(context, l10n.languageChanged, isSuccess: true);
+            Navigator.pop(context);
+          }
+        },
       ),
     );
   }
@@ -311,118 +278,16 @@ class AccountView extends ConsumerWidget {
     showModalBottomSheet(
       context: context,
       backgroundColor: Colors.transparent,
-      builder: (context) => Container(
-        padding: EdgeInsets.all(24.w),
-        decoration: BoxDecoration(
-          color: Theme.of(context).brightness == Brightness.dark
-              ? AppColors.surfaceDark
-              : Colors.white,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(30.r)),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 40.w,
-              height: 4.h,
-              decoration: BoxDecoration(
-                color: Colors.grey[300],
-                borderRadius: BorderRadius.circular(100),
-              ),
-            ),
-            SizedBox(height: 24.h),
-            Text(l10n.selectCardTheme, style: AppTextStyles.heading3),
-            SizedBox(height: 24.h),
-            _buildThemeItem(
-              title: l10n.themeDark,
-              selected: settings.cardThemeIndex == 0,
-              onTap: () {
-                ref.read(accountViewModelProvider.notifier).setCardTheme(0);
-                Navigator.pop(context);
-              },
-            ),
-            _buildThemeItem(
-              title: l10n.themeGold,
-              selected: settings.cardThemeIndex == 1,
-              onTap: () {
-                ref.read(accountViewModelProvider.notifier).setCardTheme(1);
-                Navigator.pop(context);
-              },
-            ),
-            _buildThemeItem(
-              title: l10n.themeBlue,
-              selected: settings.cardThemeIndex == 2,
-              onTap: () {
-                ref.read(accountViewModelProvider.notifier).setCardTheme(2);
-                Navigator.pop(context);
-              },
-            ),
-            _buildThemeItem(
-              title: l10n.themeMidnight,
-              selected: settings.cardThemeIndex == 3,
-              onTap: () {
-                ref.read(accountViewModelProvider.notifier).setCardTheme(3);
-                Navigator.pop(context);
-              },
-            ),
-            SizedBox(height: 24.h),
-          ],
-        ),
+      builder: (context) => AccountCardThemePicker(
+        currentThemeIndex: settings.cardThemeIndex,
+        onThemeSelected: (index) async {
+          await ref.read(accountViewModelProvider.notifier).setCardTheme(index);
+          if (context.mounted) {
+            AppToast.show(context, l10n.cardThemeChanged, isSuccess: true);
+            Navigator.pop(context);
+          }
+        },
       ),
-    );
-  }
-
-  Widget _buildThemeItem({
-    required String title,
-    required bool selected,
-    required VoidCallback onTap,
-  }) {
-    return ListTile(
-      title: Text(
-        title,
-        style: AppTextStyles.bodyLarge.copyWith(
-          fontWeight: selected ? FontWeight.bold : FontWeight.normal,
-          color: selected ? AppColors.primary : null,
-        ),
-      ),
-      trailing: selected
-          ? Container(
-              padding: EdgeInsets.all(4.w),
-              decoration: const BoxDecoration(
-                color: AppColors.primary,
-                shape: BoxShape.circle,
-              ),
-              child: Icon(Icons.check, color: Colors.white, size: 14.sp),
-            )
-          : null,
-      onTap: onTap,
-    );
-  }
-
-  Widget _buildLanguageItem({
-    required String title,
-    required bool selected,
-    required VoidCallback onTap,
-  }) {
-    return ListTile(
-      title: Text(
-        title,
-        style: AppTextStyles.bodyLarge.copyWith(
-          fontWeight: selected ? FontWeight.bold : FontWeight.normal,
-          color: selected ? AppColors.primary : null,
-        ),
-      ),
-      trailing: selected
-          ? Container(
-              padding: EdgeInsets.all(4.w),
-              decoration: const BoxDecoration(
-                color: AppColors.primary,
-                shape: BoxShape.circle,
-              ),
-              child: Icon(Icons.check, color: Colors.white, size: 14.sp),
-            )
-          : null,
-      onTap: onTap,
     );
   }
 }

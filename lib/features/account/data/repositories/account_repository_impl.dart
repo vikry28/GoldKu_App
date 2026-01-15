@@ -57,4 +57,14 @@ class AccountRepositoryImpl implements AccountRepository {
   Future<String> uploadProfilePhoto(String uid, String filePath) {
     return _remoteDataSource.uploadProfilePhoto(uid, filePath);
   }
+
+  @override
+  Future<void> deleteProfilePhoto(String uid) async {
+    // Also clear from FirebaseAuth
+    final current = fb.FirebaseAuth.instance.currentUser;
+    if (current != null && current.uid == uid) {
+      await current.updatePhotoURL(null);
+    }
+    return _remoteDataSource.deleteProfilePhoto(uid);
+  }
 }

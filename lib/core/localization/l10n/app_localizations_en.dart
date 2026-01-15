@@ -870,4 +870,127 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get insufficientBalanceMsg => 'Insufficient balance';
+
+  @override
+  String get selectPhotoSource => 'Select profile photo source';
+
+  @override
+  String get profilePhotoUpdated => 'Profile photo updated successfully';
+
+  @override
+  String get profilePhotoUpdateFailed => 'Failed to update profile photo';
+
+  @override
+  String get profilePhotoRemoved => 'Profile photo removed';
+
+  @override
+  String get previewPhoto => 'View Photo';
+
+  @override
+  String get profileUpdated => 'Profile updated successfully';
+
+  @override
+  String get profileUpdateFailed => 'Failed to update profile';
+
+  @override
+  String get profilePhotoSavedLocally => 'Photo saved locally (Upload failed)';
+
+  @override
+  String get languageChanged => 'Language changed successfully';
+
+  @override
+  String get themeChanged => 'Theme changed successfully';
+
+  @override
+  String get cardThemeChanged => 'Card theme updated';
+
+  @override
+  String get confirm => 'Confirm';
+
+  @override
+  String get confirmRemovePhoto => 'Remove Photo?';
+
+  @override
+  String get confirmRemovePhotoDesc =>
+      'Are you sure you want to remove your profile photo?';
+
+  @override
+  String get confirmBiometric => 'Biometric Authentication';
+
+  @override
+  String get confirmBiometricDesc =>
+      'Are you sure you want to change your biometric settings?';
+
+  @override
+  String get biometricEnabled => 'Biometric authentication enabled';
+
+  @override
+  String get biometricDisabled => 'Biometric authentication disabled';
+
+  @override
+  String get settingsUpdated => 'Settings updated successfully';
+
+  @override
+  String get logoutSuccess => 'Logged out successfully';
+
+  @override
+  String get biometricNotSupported => 'Biometrics not available on this device';
+
+  @override
+  String get twoFactorAuthEnabled => 'Two-factor authentication enabled';
+
+  @override
+  String get twoFactorAuthDisabled => 'Two-factor authentication disabled';
+
+  @override
+  String get passwordChangedSuccess => 'Password changed successfully';
+
+  @override
+  String get passwordsDoNotMatch => 'Passwords do not match';
+
+  @override
+  String get newPassword => 'New Password';
+
+  @override
+  String get confirmNewPassword => 'Confirm New Password';
+
+  @override
+  String get enterNewPassword => 'Enter new password';
+
+  @override
+  String get deleteAccount => 'Delete Account';
+
+  @override
+  String get deleteAccounts => 'Delete';
+
+  @override
+  String get deleteAccountConfirm =>
+      'Are you sure you want to delete your account? This action cannot be undone and all your data will be permanently removed.';
+
+  @override
+  String get accountDeleted => 'Account deleted successfully';
+
+  @override
+  String get frequentlyAskedQuestions => 'Frequently Asked Questions';
+
+  @override
+  String get helpBuyGoldDesc =>
+      'Find out how to start your first gold investment in simple steps.';
+
+  @override
+  String get helpForgotPassDesc =>
+      'Learn how to reset your password if you lose access to your account.';
+
+  @override
+  String get helpPaymentDesc =>
+      'Check available payment methods for buying and selling gold.';
+
+  @override
+  String get liveChatSub => 'Chat with our local support 24/7';
+
+  @override
+  String get emailSupportSub => 'Typically responds within 1 business day';
+
+  @override
+  String get helpSearchHint => 'Search for help topics...';
 }

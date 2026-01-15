@@ -3,10 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:hugeicons/hugeicons.dart';
 import '../../../../core/constants/app_colors.dart';
-import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/components/app_toast.dart';
 import '../../../../core/localization/l10n/app_localizations.dart';
 import '../../../../core/components/app_custom_bar.dart';
+import '../viewmodels/notifications_view_model.dart';
 import '../widgets/account_settings_group.dart';
+import '../widgets/account_section_header.dart';
 
 class NotificationsView extends ConsumerWidget {
   const NotificationsView({super.key});
@@ -28,13 +30,7 @@ class NotificationsView extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              l10n.notificationPreferences,
-              style: AppTextStyles.bodyLarge.copyWith(
-                fontWeight: FontWeight.bold,
-                color: isDark ? Colors.white : Colors.black,
-              ),
-            ),
+            AccountSectionHeader(title: l10n.notificationPreferences),
             SizedBox(height: 16.h),
             AccountSettingsGroup(
               isDark: isDark,
@@ -43,39 +39,66 @@ class NotificationsView extends ConsumerWidget {
                   icon: HugeIcons.strokeRoundedNotification03,
                   title: l10n.pushNotifications,
                   trailing: Switch.adaptive(
-                    value: true,
+                    value:
+                        ref.watch(notificationsViewModelProvider)['push'] ??
+                        true,
                     activeTrackColor: AppColors.primary,
-                    onChanged: (val) {},
+                    onChanged: (val) {
+                      ref
+                          .read(notificationsViewModelProvider.notifier)
+                          .toggleNotification('push');
+                      AppToast.show(
+                        context,
+                        l10n.settingsUpdated,
+                        isSuccess: true,
+                      );
+                    },
                   ),
                 ),
                 AccountSettingsItem(
                   icon: HugeIcons.strokeRoundedMail01,
                   title: l10n.emailNotifications,
                   trailing: Switch.adaptive(
-                    value: false,
+                    value:
+                        ref.watch(notificationsViewModelProvider)['email'] ??
+                        false,
                     activeTrackColor: AppColors.primary,
-                    onChanged: (val) {},
+                    onChanged: (val) {
+                      ref
+                          .read(notificationsViewModelProvider.notifier)
+                          .toggleNotification('email');
+                      AppToast.show(
+                        context,
+                        l10n.settingsUpdated,
+                        isSuccess: true,
+                      );
+                    },
                   ),
                 ),
                 AccountSettingsItem(
                   icon: HugeIcons.strokeRoundedMessageNotification01,
                   title: l10n.smsNotifications,
                   trailing: Switch.adaptive(
-                    value: true,
+                    value:
+                        ref.watch(notificationsViewModelProvider)['sms'] ??
+                        true,
                     activeTrackColor: AppColors.primary,
-                    onChanged: (val) {},
+                    onChanged: (val) {
+                      ref
+                          .read(notificationsViewModelProvider.notifier)
+                          .toggleNotification('sms');
+                      AppToast.show(
+                        context,
+                        l10n.settingsUpdated,
+                        isSuccess: true,
+                      );
+                    },
                   ),
                 ),
               ],
             ),
             SizedBox(height: 32.h),
-            Text(
-              l10n.activityAlerts,
-              style: AppTextStyles.bodyLarge.copyWith(
-                fontWeight: FontWeight.bold,
-                color: isDark ? Colors.white : Colors.black,
-              ),
-            ),
+            AccountSectionHeader(title: l10n.activityAlerts),
             SizedBox(height: 16.h),
             AccountSettingsGroup(
               isDark: isDark,
@@ -84,18 +107,42 @@ class NotificationsView extends ConsumerWidget {
                   icon: HugeIcons.strokeRoundedBitcoinTransaction,
                   title: l10n.transactionStatus,
                   trailing: Switch.adaptive(
-                    value: true,
+                    value:
+                        ref.watch(
+                          notificationsViewModelProvider,
+                        )['transaction'] ??
+                        true,
                     activeTrackColor: AppColors.primary,
-                    onChanged: (val) {},
+                    onChanged: (val) {
+                      ref
+                          .read(notificationsViewModelProvider.notifier)
+                          .toggleNotification('transaction');
+                      AppToast.show(
+                        context,
+                        l10n.settingsUpdated,
+                        isSuccess: true,
+                      );
+                    },
                   ),
                 ),
                 AccountSettingsItem(
                   icon: HugeIcons.strokeRoundedAnalytics01,
                   title: l10n.priceAlerts,
                   trailing: Switch.adaptive(
-                    value: true,
+                    value:
+                        ref.watch(notificationsViewModelProvider)['price'] ??
+                        true,
                     activeTrackColor: AppColors.primary,
-                    onChanged: (val) {},
+                    onChanged: (val) {
+                      ref
+                          .read(notificationsViewModelProvider.notifier)
+                          .toggleNotification('price');
+                      AppToast.show(
+                        context,
+                        l10n.settingsUpdated,
+                        isSuccess: true,
+                      );
+                    },
                   ),
                 ),
               ],

@@ -1,8 +1,9 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:device_info_plus/device_info_plus.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../../../core/storage/local_storage.dart';
 import '../../../../core/constants/app_constants.dart';
-import '../../data/services/biometric_service.dart';
 import '../../../auth/presentation/viewmodels/auth_viewmodel.dart';
 import '../../data/models/user_model.dart';
 import 'account_di.dart';
@@ -21,6 +22,8 @@ class AccountViewModel extends _$AccountViewModel {
         LocalStorage.getString(AppConstants.storageKeyCurrency) ?? 'IDR';
     final isBiometricEnabled =
         LocalStorage.getBool(AppConstants.storageKeyBiometric) ?? false;
+    final isTwoFactorEnabled =
+        LocalStorage.getBool(AppConstants.storageKeyTwoFactor) ?? false;
     final cardThemeIndex =
         LocalStorage.getInt(AppConstants.storageKeyCardTheme) ?? 0;
 
@@ -30,8 +33,12 @@ class AccountViewModel extends _$AccountViewModel {
       themeMode: isDark ? ThemeMode.dark : ThemeMode.light,
       currency: currency,
       isBiometricEnabled: isBiometricEnabled,
+      isTwoFactorEnabled: isTwoFactorEnabled,
       cardThemeIndex: cardThemeIndex,
     );
+
+    // Fetch device info
+    _fetchDeviceInfo();
 
     // Listen to Auth changes to fetch user profile when logged in
     ref.listen(authViewModelProvider, (previous, next) {
@@ -86,16 +93,6 @@ class AccountViewModel extends _$AccountViewModel {
     }
   }
 
-  Future<void> updateProfile(UserModel user) async {
-    state = state.copyWith(isLoading: true);
-    try {
-      await ref.read(accountRepositoryProvider).updateUserProfile(user);
-      state = state.copyWith(user: user, isLoading: false);
-    } catch (e) {
-      state = state.copyWith(error: e.toString(), isLoading: false);
-    }
-  }
-
   Future<void> setLocale(Locale locale) async {
     final currency = locale.languageCode == 'id' ? 'IDR' : 'USD';
     state = state.copyWith(locale: locale, currency: currency);
@@ -122,66 +119,41 @@ class AccountViewModel extends _$AccountViewModel {
     await LocalStorage.saveString(AppConstants.storageKeyCurrency, currency);
   }
 
-  Future<void> toggleBiometric() async {
-    try {
-      final auth = BiometricService();
-      final canCheck = await auth.canCheckBiometrics();
-
-      if (!canCheck) {
-        state = state.copyWith(
-          error: 'Biometrics not available on this device',
-        );
-        return;
-      }
-
-      final authenticated = await auth.authenticate(
-        reason: state.isBiometricEnabled
-            ? 'Confirm to disable biometrics'
-            : 'Confirm to enable biometrics',
-      );
-
-      if (authenticated) {
-        final newValue = !state.isBiometricEnabled;
-        state = state.copyWith(isBiometricEnabled: newValue);
-        await LocalStorage.saveBool(AppConstants.storageKeyBiometric, newValue);
-      }
-    } catch (e) {
-      state = state.copyWith(error: e.toString());
-    }
+  void syncUser(UserModel user) {
+    state = state.copyWith(user: user);
   }
 
-  Future<void> updateProfilePhoto(String sourcePath) async {
-    if (state.user == null) return;
-
-    state = state.copyWith(isLoading: true);
-    try {
-      // Upload to Firebase Storage
-      final downloadUrl = await ref
-          .read(accountRepositoryProvider)
-          .uploadProfilePhoto(state.user!.id, sourcePath);
-
-      // Update user profile with new photo URL
-      final updatedUser = state.user!.copyWith(photoUrl: downloadUrl);
-      await updateProfile(updatedUser);
-    } catch (e) {
-      state = state.copyWith(error: e.toString(), isLoading: false);
-    }
-  }
-
-  Future<void> removeProfilePhoto() async {
-    if (state.user == null) return;
-
-    state = state.copyWith(isLoading: true);
-    try {
-      final updatedUser = state.user!.copyWith(photoUrl: null);
-      await updateProfile(updatedUser);
-    } catch (e) {
-      state = state.copyWith(error: e.toString(), isLoading: false);
-    }
+  Future<void> updateBiometricStatus(bool enabled) async {
+    state = state.copyWith(isBiometricEnabled: enabled);
+    await LocalStorage.saveBool(AppConstants.storageKeyBiometric, enabled);
   }
 
   Future<void> setCardTheme(int index) async {
     state = state.copyWith(cardThemeIndex: index);
     await LocalStorage.saveInt(AppConstants.storageKeyCardTheme, index);
+  }
+
+  Future<void> _fetchDeviceInfo() async {
+    final deviceInfo = DeviceInfoPlugin();
+    String? deviceName;
+
+    try {
+      if (Platform.isAndroid) {
+        final androidInfo = await deviceInfo.androidInfo;
+        deviceName = '${androidInfo.manufacturer} ${androidInfo.model}';
+      } else if (Platform.isIOS) {
+        final iosInfo = await deviceInfo.iosInfo;
+        deviceName = iosInfo.name;
+      }
+    } catch (_) {
+      deviceName = 'Unknown Device';
+    }
+
+    state = state.copyWith(deviceName: deviceName);
+  }
+
+  Future<void> updateTwoFactorStatus(bool enabled) async {
+    state = state.copyWith(isTwoFactorEnabled: enabled);
+    await LocalStorage.saveBool(AppConstants.storageKeyTwoFactor, enabled);
   }
 }

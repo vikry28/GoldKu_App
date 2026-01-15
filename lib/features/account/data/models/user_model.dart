@@ -72,9 +72,9 @@ class UserModel extends auth.UserEntity {
     String? email,
     String? phoneNumber,
     String? name,
-    String? photoUrl,
-    String? bio,
-    String? address,
+    Object? photoUrl = _sentinel,
+    Object? bio = _sentinel,
+    Object? address = _sentinel,
     DateTime? createdAt,
   }) {
     return UserModel(
@@ -82,10 +82,12 @@ class UserModel extends auth.UserEntity {
       email: email ?? this.email,
       phoneNumber: phoneNumber ?? this.phoneNumber,
       name: name ?? this.name,
-      photoUrl: photoUrl ?? this.photoUrl,
-      bio: bio ?? this.bio,
-      address: address ?? this.address,
+      photoUrl: photoUrl == _sentinel ? this.photoUrl : photoUrl as String?,
+      bio: bio == _sentinel ? this.bio : bio as String?,
+      address: address == _sentinel ? this.address : address as String?,
       createdAt: createdAt ?? this.createdAt,
     );
   }
+
+  static const _sentinel = Object();
 }

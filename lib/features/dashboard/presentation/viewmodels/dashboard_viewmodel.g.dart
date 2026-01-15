@@ -34,7 +34,7 @@ final class DashboardViewModelProvider
 }
 
 String _$dashboardViewModelHash() =>
-    r'4e73143b0ee24cca86431b3591a001b39c620feb';
+    r'3fe68d17314fa90384534f48011daa7945d39db8';
 
 abstract class _$DashboardViewModel extends $StreamNotifier<DashboardState> {
   Stream<DashboardState> build();

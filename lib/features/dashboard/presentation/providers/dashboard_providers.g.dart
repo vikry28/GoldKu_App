@@ -47,4 +47,4 @@ final class GoldInvestmentStreamProvider
 }
 
 String _$goldInvestmentStreamHash() =>
-    r'580b1d8a2333372e3ff63d1a516dcab59bd0e9b1';
+    r'79bb470a183794b54a67a4604ce50f232e291333';

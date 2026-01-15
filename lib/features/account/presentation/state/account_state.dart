@@ -11,7 +11,9 @@ class AccountState {
   final String currency;
 
   final bool isBiometricEnabled;
+  final bool isTwoFactorEnabled;
   final int cardThemeIndex;
+  final String? deviceName;
 
   AccountState({
     this.user,
@@ -21,7 +23,9 @@ class AccountState {
     required this.themeMode,
     this.currency = 'IDR',
     this.isBiometricEnabled = false,
+    this.isTwoFactorEnabled = false,
     this.cardThemeIndex = 0,
+    this.deviceName,
   });
 
   AccountState copyWith({
@@ -32,7 +36,9 @@ class AccountState {
     ThemeMode? themeMode,
     String? currency,
     bool? isBiometricEnabled,
+    bool? isTwoFactorEnabled,
     int? cardThemeIndex,
+    String? deviceName,
   }) {
     return AccountState(
       user: user ?? this.user,
@@ -42,7 +48,9 @@ class AccountState {
       themeMode: themeMode ?? this.themeMode,
       currency: currency ?? this.currency,
       isBiometricEnabled: isBiometricEnabled ?? this.isBiometricEnabled,
+      isTwoFactorEnabled: isTwoFactorEnabled ?? this.isTwoFactorEnabled,
       cardThemeIndex: cardThemeIndex ?? this.cardThemeIndex,
+      deviceName: deviceName ?? this.deviceName,
     );
   }
 }

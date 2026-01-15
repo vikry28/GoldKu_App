@@ -8,6 +8,7 @@ abstract class AccountRemoteDataSource {
   Future<void> updateUserProfile(UserModel user);
   Future<void> deleteAccount(String uid);
   Future<String> uploadProfilePhoto(String uid, String filePath);
+  Future<void> deleteProfilePhoto(String uid);
 }
 
 class AccountRemoteDataSourceImpl implements AccountRemoteDataSource {
@@ -56,6 +57,22 @@ class AccountRemoteDataSourceImpl implements AccountRemoteDataSource {
       return downloadUrl;
     } catch (e) {
       throw Exception('Failed to upload profile photo: $e');
+    }
+  }
+
+  @override
+  Future<void> deleteProfilePhoto(String uid) async {
+    try {
+      final storageRef = FirebaseStorage.instance
+          .ref()
+          .child('profile_photos')
+          .child('$uid.jpg');
+      await storageRef.delete();
+    } catch (e) {
+      // If file doesn't exist, we don't need to throw error
+      if (!e.toString().contains('object-not-found')) {
+        rethrow;
+      }
     }
   }
 }

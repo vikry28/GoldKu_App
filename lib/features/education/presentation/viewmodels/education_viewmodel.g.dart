@@ -82,7 +82,7 @@ final class EducationViewModelProvider
 }
 
 String _$educationViewModelHash() =>
-    r'6c89f6aca667aa29759a7b7eed3cc3e2c6e3ec3c';
+    r'f8ed58dedf567bc5a5673df006be48c4eb2b8290';
 
 abstract class _$EducationViewModel extends $AsyncNotifier<EducationState> {
   FutureOr<EducationState> build();

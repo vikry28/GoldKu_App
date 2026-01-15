@@ -1,4 +1,3 @@
-import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -11,8 +10,14 @@ import '../../../../core/localization/l10n/app_localizations.dart';
 import '../../../../core/components/app_text_field.dart';
 import '../../../../core/components/app_button.dart';
 import '../../../../core/components/app_custom_bar.dart';
+import '../../../../core/components/app_confirm_dialog.dart';
+import '../../../../core/components/app_toast.dart';
 import '../viewmodels/account_view_model.dart';
+import '../viewmodels/edit_profile_view_model.dart';
 import '../../data/models/user_model.dart';
+import '../widgets/edit_profile_photo_profile.dart';
+import '../widgets/edit_profile_photo_options_sheet.dart';
+import '../widgets/edit_profile_photo_preview.dart';
 
 class EditProfileView extends ConsumerStatefulWidget {
   const EditProfileView({super.key});
@@ -68,103 +73,138 @@ class _EditProfileViewState extends ConsumerState<EditProfileView> {
     );
 
     await ref
-        .read(accountViewModelProvider.notifier)
+        .read(editProfileViewModelProvider.notifier)
         .updateProfile(updatedUser);
-    if (mounted && ref.read(accountViewModelProvider).error == null) {
-      context.pop();
+
+    if (mounted) {
+      final editState = ref.read(editProfileViewModelProvider);
+      final l10n = AppLocalizations.of(context)!;
+      if (!editState.hasError) {
+        AppToast.show(context, l10n.profileUpdated, isSuccess: true);
+        context.pop();
+      } else {
+        AppToast.show(context, l10n.profileUpdateFailed, isError: true);
+      }
     }
   }
 
   Future<void> _pickImage(ImageSource source) async {
+    final l10n = AppLocalizations.of(context)!;
     final picker = ImagePicker();
     final pickedFile = await picker.pickImage(source: source);
     if (pickedFile != null) {
       await ref
-          .read(accountViewModelProvider.notifier)
+          .read(editProfileViewModelProvider.notifier)
           .updateProfilePhoto(pickedFile.path);
+
+      if (mounted) {
+        final editState = ref.read(editProfileViewModelProvider);
+        if (!editState.hasError) {
+          final accountState = ref.read(accountViewModelProvider);
+          final isLocal =
+              accountState.user?.photoUrl != null &&
+              !accountState.user!.photoUrl!.startsWith('http');
+
+          if (isLocal) {
+            AppToast.show(context, l10n.profilePhotoSavedLocally);
+          } else {
+            AppToast.show(context, l10n.profilePhotoUpdated, isSuccess: true);
+          }
+        } else {
+          AppToast.show(context, l10n.profilePhotoUpdateFailed, isError: true);
+        }
+      }
     }
   }
 
   Future<void> _pickFile() async {
+    final l10n = AppLocalizations.of(context)!;
     final result = await FilePicker.platform.pickFiles(type: FileType.image);
     if (result != null && result.files.single.path != null) {
       await ref
-          .read(accountViewModelProvider.notifier)
+          .read(editProfileViewModelProvider.notifier)
           .updateProfilePhoto(result.files.single.path!);
+
+      if (mounted) {
+        final editState = ref.read(editProfileViewModelProvider);
+        if (!editState.hasError) {
+          final accountState = ref.read(accountViewModelProvider);
+          final isLocal =
+              accountState.user?.photoUrl != null &&
+              !accountState.user!.photoUrl!.startsWith('http');
+
+          if (isLocal) {
+            AppToast.show(context, l10n.profilePhotoSavedLocally);
+          } else {
+            AppToast.show(context, l10n.profilePhotoUpdated, isSuccess: true);
+          }
+        } else {
+          AppToast.show(context, l10n.profilePhotoUpdateFailed, isError: true);
+        }
+      }
     }
   }
 
   void _showPhotoOptions() {
     final l10n = AppLocalizations.of(context)!;
+    final hasPhoto = ref.read(accountViewModelProvider).user?.photoUrl != null;
+
     showModalBottomSheet(
       context: context,
       backgroundColor: Colors.transparent,
-      builder: (context) => Container(
-        padding: EdgeInsets.all(24.w),
-        decoration: BoxDecoration(
-          color: Theme.of(context).cardColor,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              l10n.changePhoto,
-              style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.bold),
-            ),
-            SizedBox(height: 24.h),
-            _buildOption(
-              icon: Icons.camera_alt,
-              title: l10n.takePhoto,
-              onTap: () {
-                Navigator.pop(context);
-                _pickImage(ImageSource.camera);
-              },
-            ),
-            _buildOption(
-              icon: Icons.photo_library,
-              title: l10n.chooseFromGallery,
-              onTap: () {
-                Navigator.pop(context);
-                _pickImage(ImageSource.gallery);
-              },
-            ),
-            _buildOption(
-              icon: Icons.folder,
-              title: l10n.chooseFromFile,
-              onTap: () {
-                Navigator.pop(context);
-                _pickFile();
-              },
-            ),
-            _buildOption(
-              icon: Icons.delete,
-              title: l10n.removePhoto,
-              color: Colors.red,
-              onTap: () {
-                Navigator.pop(context);
-                ref
-                    .read(accountViewModelProvider.notifier)
-                    .removeProfilePhoto();
-              },
-            ),
-            SizedBox(height: 16.h),
-          ],
-        ),
+      isScrollControlled: true,
+      builder: (context) => EditProfilePhotoOptionsSheet(
+        hasPhoto: hasPhoto,
+        onPreview: () {
+          Navigator.pop(context);
+          _showPhotoPreview();
+        },
+        onCamera: () {
+          Navigator.pop(context);
+          _pickImage(ImageSource.camera);
+        },
+        onGallery: () {
+          Navigator.pop(context);
+          _pickImage(ImageSource.gallery);
+        },
+        onFile: () {
+          Navigator.pop(context);
+          _pickFile();
+        },
+        onRemove: () {
+          Navigator.pop(context);
+          AppConfirmDialog.show(
+            context,
+            title: l10n.confirmRemovePhoto,
+            message: l10n.confirmRemovePhotoDesc,
+            confirmText: l10n.confirm,
+            cancelText: l10n.cancel,
+            isDangerous: true,
+            onConfirm: () async {
+              await ref
+                  .read(editProfileViewModelProvider.notifier)
+                  .removeProfilePhoto();
+              if (context.mounted) {
+                AppToast.show(
+                  context,
+                  l10n.profilePhotoRemoved,
+                  isSuccess: true,
+                );
+              }
+            },
+          );
+        },
       ),
     );
   }
 
-  Widget _buildOption({
-    required IconData icon,
-    required String title,
-    required VoidCallback onTap,
-    Color? color,
-  }) {
-    return ListTile(
-      leading: Icon(icon, color: color ?? AppColors.primary),
-      title: Text(title, style: TextStyle(color: color)),
-      onTap: onTap,
+  void _showPhotoPreview() {
+    final user = ref.read(accountViewModelProvider).user;
+    if (user?.photoUrl == null) return;
+
+    showDialog(
+      context: context,
+      builder: (context) => EditProfilePhotoPreview(photoUrl: user!.photoUrl!),
     );
   }
 
@@ -173,7 +213,8 @@ class _EditProfileViewState extends ConsumerState<EditProfileView> {
     final l10n = AppLocalizations.of(context)!;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final accountState = ref.watch(accountViewModelProvider);
-    final isLoading = accountState.isLoading;
+    final editProfileState = ref.watch(editProfileViewModelProvider);
+    final isLoading = accountState.isLoading || editProfileState.isLoading;
 
     return Scaffold(
       backgroundColor: isDark ? AppColors.backgroundDark : AppColors.background,
@@ -188,58 +229,9 @@ class _EditProfileViewState extends ConsumerState<EditProfileView> {
           padding: EdgeInsets.all(24.w),
           child: Column(
             children: [
-              GestureDetector(
+              EditProfilePhotoProfile(
+                photoUrl: accountState.user?.photoUrl,
                 onTap: _showPhotoOptions,
-                child: Center(
-                  child: Stack(
-                    children: [
-                      Container(
-                        width: 100.w,
-                        height: 100.w,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          border: Border.all(
-                            color: AppColors.primary,
-                            width: 2,
-                          ),
-                        ),
-                        child: ClipOval(
-                          child: accountState.user?.photoUrl != null
-                              ? (accountState.user!.photoUrl!.startsWith('http')
-                                    ? Image.network(
-                                        accountState.user!.photoUrl!,
-                                        fit: BoxFit.cover,
-                                      )
-                                    : Image.file(
-                                        File(accountState.user!.photoUrl!),
-                                        fit: BoxFit.cover,
-                                      ))
-                              : Icon(
-                                  Icons.person,
-                                  size: 50.sp,
-                                  color: Colors.grey,
-                                ),
-                        ),
-                      ),
-                      Positioned(
-                        bottom: 0,
-                        right: 0,
-                        child: Container(
-                          padding: EdgeInsets.all(8.w),
-                          decoration: const BoxDecoration(
-                            color: AppColors.primary,
-                            shape: BoxShape.circle,
-                          ),
-                          child: Icon(
-                            Icons.camera_alt,
-                            color: Colors.white,
-                            size: 16.sp,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
               ),
               SizedBox(height: 32.h),
               AppTextField(

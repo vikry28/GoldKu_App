@@ -244,4 +244,36 @@ class FirebaseAuthRepository implements AuthRepository {
       return null;
     }
   }
+
+  @override
+  Future<void> updatePassword(String newPassword) async {
+    final user = _auth.currentUser;
+    if (user != null) {
+      await user.updatePassword(newPassword);
+    } else {
+      throw Exception('User not logged in');
+    }
+  }
+
+  @override
+  Future<void> deleteAccount() async {
+    final user = _auth.currentUser;
+    if (user != null) {
+      final uid = user.uid;
+      final firestore = FirebaseFirestore.instance;
+
+      // Delete user data from Firestore in a batch
+      final batch = firestore.batch();
+      batch.delete(firestore.collection('users').doc(uid));
+      batch.delete(firestore.collection('wallets').doc(uid));
+      batch.delete(firestore.collection('portfolios').doc(uid));
+
+      await batch.commit();
+
+      // Delete the user from Firebase Auth
+      await user.delete();
+    } else {
+      throw Exception('User not logged in');
+    }
+  }
 }

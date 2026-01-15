@@ -871,4 +871,129 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get insufficientBalanceMsg => 'Saldo tidak mencukupi';
+
+  @override
+  String get selectPhotoSource => 'Pilih sumber foto profil Anda';
+
+  @override
+  String get profilePhotoUpdated => 'Foto profil berhasil diperbarui';
+
+  @override
+  String get profilePhotoUpdateFailed => 'Gagal memperbarui foto profil';
+
+  @override
+  String get profilePhotoRemoved => 'Foto profil dihapus';
+
+  @override
+  String get previewPhoto => 'Lihat Foto';
+
+  @override
+  String get profileUpdated => 'Profil berhasil diperbarui';
+
+  @override
+  String get profileUpdateFailed => 'Gagal memperbarui profil';
+
+  @override
+  String get profilePhotoSavedLocally =>
+      'Foto disimpan lokal (Gagal mengunggah)';
+
+  @override
+  String get languageChanged => 'Bahasa berhasil diubah';
+
+  @override
+  String get themeChanged => 'Tema berhasil diubah';
+
+  @override
+  String get cardThemeChanged => 'Tema kartu diperbarui';
+
+  @override
+  String get confirm => 'Konfirmasi';
+
+  @override
+  String get confirmRemovePhoto => 'Hapus Foto?';
+
+  @override
+  String get confirmRemovePhotoDesc =>
+      'Apakah Anda yakin ingin menghapus foto profil Anda?';
+
+  @override
+  String get confirmBiometric => 'Autentikasi Biometrik';
+
+  @override
+  String get confirmBiometricDesc =>
+      'Apakah Anda yakin ingin mengubah pengaturan biometrik Anda?';
+
+  @override
+  String get biometricEnabled => 'Autentikasi biometrik diaktifkan';
+
+  @override
+  String get biometricDisabled => 'Autentikasi biometrik dinonaktifkan';
+
+  @override
+  String get settingsUpdated => 'Pengaturan berhasil diperbarui';
+
+  @override
+  String get logoutSuccess => 'Berhasil keluar';
+
+  @override
+  String get biometricNotSupported =>
+      'Biometrik tidak tersedia di perangkat ini';
+
+  @override
+  String get twoFactorAuthEnabled => 'Autentikasi dua faktor diaktifkan';
+
+  @override
+  String get twoFactorAuthDisabled => 'Autentikasi dua faktor dinonaktifkan';
+
+  @override
+  String get passwordChangedSuccess => 'Kata sandi berhasil diubah';
+
+  @override
+  String get passwordsDoNotMatch => 'Kata sandi tidak cocok';
+
+  @override
+  String get newPassword => 'Kata Sandi Baru';
+
+  @override
+  String get confirmNewPassword => 'Konfirmasi Kata Sandi Baru';
+
+  @override
+  String get enterNewPassword => 'Masukkan kata sandi baru';
+
+  @override
+  String get deleteAccount => 'Hapus Akun';
+
+  @override
+  String get deleteAccounts => 'Hapus';
+
+  @override
+  String get deleteAccountConfirm =>
+      'Apakah Anda yakin ingin menghapus akun Anda? Tindakan ini tidak dapat dibatalkan dan semua data Anda akan dihapus secara permanen.';
+
+  @override
+  String get accountDeleted => 'Akun berhasil dihapus';
+
+  @override
+  String get frequentlyAskedQuestions => 'Pertanyaan yang Sering Diajukan';
+
+  @override
+  String get helpBuyGoldDesc =>
+      'Cari tahu cara memulai investasi emas pertama Anda dalam langkah mudah.';
+
+  @override
+  String get helpForgotPassDesc =>
+      'Pelajari cara mengatur ulang kata sandi jika Anda kehilangan akses.';
+
+  @override
+  String get helpPaymentDesc =>
+      'Cek metode pembayaran yang tersedia untuk beli dan jual emas.';
+
+  @override
+  String get liveChatSub => 'Chat dengan dukungan lokal kami 24/7';
+
+  @override
+  String get emailSupportSub => 'Biasanya membalas dalam 1 hari kerja';
+
+  @override
+  String get helpSearchHint => 'Cari topik bantuan...';
 }

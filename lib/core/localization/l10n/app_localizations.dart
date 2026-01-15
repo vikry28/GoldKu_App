@@ -1741,6 +1741,240 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Insufficient balance'**
   String get insufficientBalanceMsg;
+
+  /// No description provided for @selectPhotoSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Select profile photo source'**
+  String get selectPhotoSource;
+
+  /// No description provided for @profilePhotoUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile photo updated successfully'**
+  String get profilePhotoUpdated;
+
+  /// No description provided for @profilePhotoUpdateFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to update profile photo'**
+  String get profilePhotoUpdateFailed;
+
+  /// No description provided for @profilePhotoRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile photo removed'**
+  String get profilePhotoRemoved;
+
+  /// No description provided for @previewPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'View Photo'**
+  String get previewPhoto;
+
+  /// No description provided for @profileUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile updated successfully'**
+  String get profileUpdated;
+
+  /// No description provided for @profileUpdateFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to update profile'**
+  String get profileUpdateFailed;
+
+  /// No description provided for @profilePhotoSavedLocally.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo saved locally (Upload failed)'**
+  String get profilePhotoSavedLocally;
+
+  /// No description provided for @languageChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Language changed successfully'**
+  String get languageChanged;
+
+  /// No description provided for @themeChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme changed successfully'**
+  String get themeChanged;
+
+  /// No description provided for @cardThemeChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Card theme updated'**
+  String get cardThemeChanged;
+
+  /// No description provided for @confirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm'**
+  String get confirm;
+
+  /// No description provided for @confirmRemovePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove Photo?'**
+  String get confirmRemovePhoto;
+
+  /// No description provided for @confirmRemovePhotoDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to remove your profile photo?'**
+  String get confirmRemovePhotoDesc;
+
+  /// No description provided for @confirmBiometric.
+  ///
+  /// In en, this message translates to:
+  /// **'Biometric Authentication'**
+  String get confirmBiometric;
+
+  /// No description provided for @confirmBiometricDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to change your biometric settings?'**
+  String get confirmBiometricDesc;
+
+  /// No description provided for @biometricEnabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Biometric authentication enabled'**
+  String get biometricEnabled;
+
+  /// No description provided for @biometricDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Biometric authentication disabled'**
+  String get biometricDisabled;
+
+  /// No description provided for @settingsUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings updated successfully'**
+  String get settingsUpdated;
+
+  /// No description provided for @logoutSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Logged out successfully'**
+  String get logoutSuccess;
+
+  /// No description provided for @biometricNotSupported.
+  ///
+  /// In en, this message translates to:
+  /// **'Biometrics not available on this device'**
+  String get biometricNotSupported;
+
+  /// No description provided for @twoFactorAuthEnabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Two-factor authentication enabled'**
+  String get twoFactorAuthEnabled;
+
+  /// No description provided for @twoFactorAuthDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Two-factor authentication disabled'**
+  String get twoFactorAuthDisabled;
+
+  /// No description provided for @passwordChangedSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Password changed successfully'**
+  String get passwordChangedSuccess;
+
+  /// No description provided for @passwordsDoNotMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Passwords do not match'**
+  String get passwordsDoNotMatch;
+
+  /// No description provided for @newPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'New Password'**
+  String get newPassword;
+
+  /// No description provided for @confirmNewPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm New Password'**
+  String get confirmNewPassword;
+
+  /// No description provided for @enterNewPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter new password'**
+  String get enterNewPassword;
+
+  /// No description provided for @deleteAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Account'**
+  String get deleteAccount;
+
+  /// No description provided for @deleteAccounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get deleteAccounts;
+
+  /// No description provided for @deleteAccountConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to delete your account? This action cannot be undone and all your data will be permanently removed.'**
+  String get deleteAccountConfirm;
+
+  /// No description provided for @accountDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Account deleted successfully'**
+  String get accountDeleted;
+
+  /// No description provided for @frequentlyAskedQuestions.
+  ///
+  /// In en, this message translates to:
+  /// **'Frequently Asked Questions'**
+  String get frequentlyAskedQuestions;
+
+  /// No description provided for @helpBuyGoldDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Find out how to start your first gold investment in simple steps.'**
+  String get helpBuyGoldDesc;
+
+  /// No description provided for @helpForgotPassDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Learn how to reset your password if you lose access to your account.'**
+  String get helpForgotPassDesc;
+
+  /// No description provided for @helpPaymentDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Check available payment methods for buying and selling gold.'**
+  String get helpPaymentDesc;
+
+  /// No description provided for @liveChatSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat with our local support 24/7'**
+  String get liveChatSub;
+
+  /// No description provided for @emailSupportSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Typically responds within 1 business day'**
+  String get emailSupportSub;
+
+  /// No description provided for @helpSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search for help topics...'**
+  String get helpSearchHint;
 }
 
 class _AppLocalizationsDelegate

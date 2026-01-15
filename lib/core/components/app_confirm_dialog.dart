@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../constants/app_colors.dart';
 import '../theme/app_text_styles.dart';
-import 'app_button.dart';
 
 class AppConfirmDialog extends StatelessWidget {
   final String title;
@@ -138,40 +137,55 @@ class AppConfirmDialog extends StatelessWidget {
                       onCancel?.call();
                     },
                     style: TextButton.styleFrom(
-                      padding: EdgeInsets.symmetric(vertical: 14.h),
+                      padding: EdgeInsets.symmetric(vertical: 16.h),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(16.r),
                         side: BorderSide(
                           color: isDark
-                              ? Colors.white.withValues(alpha: 0.1)
-                              : Colors.grey.withValues(alpha: 0.3),
+                              ? Colors.white.withValues(alpha: 0.12)
+                              : Colors.black.withValues(alpha: 0.08),
                         ),
                       ),
+                      backgroundColor: isDark
+                          ? Colors.white.withValues(alpha: 0.05)
+                          : Colors.black.withValues(alpha: 0.02),
                     ),
                     child: Text(
                       cancelText,
                       style: AppTextStyles.bodyMedium.copyWith(
                         color: isDark
-                            ? AppColors.textPrimaryDark
+                            ? Colors.white70
                             : AppColors.textSecondary,
-                        fontWeight: FontWeight.w600,
+                        fontWeight: FontWeight.bold,
+                        letterSpacing: 0.5,
                       ),
                     ),
                   ),
                 ),
-                SizedBox(width: 16.w),
+                SizedBox(width: 12.w),
                 Expanded(
-                  child: AppButton(
-                    text: confirmText,
+                  child: TextButton(
                     onPressed: () {
                       Navigator.pop(context);
                       onConfirm();
                     },
-                    height: 50.h,
-                    gradientColors: isDangerous
-                        ? [Colors.red, Colors.redAccent] // Custom for dangerous
-                        : [AppColors.primary, const Color(0xFFD4AF37)],
-                    textColor: Colors.white,
+                    style: TextButton.styleFrom(
+                      padding: EdgeInsets.symmetric(vertical: 16.h),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(16.r),
+                      ),
+                      backgroundColor: isDangerous
+                          ? Colors.red.withValues(alpha: 0.1)
+                          : AppColors.primary,
+                    ),
+                    child: Text(
+                      confirmText,
+                      style: AppTextStyles.bodyMedium.copyWith(
+                        color: isDangerous ? Colors.red : Colors.white,
+                        fontWeight: FontWeight.bold,
+                        letterSpacing: 0.5,
+                      ),
+                    ),
                   ),
                 ),
               ],

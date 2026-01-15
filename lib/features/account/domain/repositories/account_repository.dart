@@ -5,4 +5,5 @@ abstract class AccountRepository {
   Future<void> updateUserProfile(UserModel user);
   Future<void> deleteAccount(String uid);
   Future<String> uploadProfilePhoto(String uid, String filePath);
+  Future<void> deleteProfilePhoto(String uid);
 }
