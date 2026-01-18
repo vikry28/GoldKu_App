@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:animate_do/animate_do.dart';
 import '../../../../core/components/app_custom_bar.dart';
 import 'package:flutter/material.dart';
@@ -9,6 +10,7 @@ import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/localization/l10n/app_localizations.dart';
 import '../../../../core/components/app_button.dart';
 import '../../../../core/components/app_toast.dart';
+import '../../../../core/utils/auth_error_mapper.dart';
 import '../viewmodels/auth_viewmodel.dart';
 
 class OtpView extends ConsumerStatefulWidget {
@@ -26,12 +28,47 @@ class _OtpViewState extends ConsumerState<OtpView> {
   );
   final List<FocusNode> _focusNodes = List.generate(6, (_) => FocusNode());
 
-  String get _verificationId => widget.extra?['verificationId'] ?? '';
-  String get _phoneNumber => widget.extra?['phoneNumber'] ?? '';
-  String? get _name => widget.extra?['name'];
+  late String _verificationId;
+  int? _resendToken;
+  late String _phoneNumber;
+  String? _name;
+
+  Timer? _timer;
+  int _start = 60;
+  bool _canResend = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _verificationId = widget.extra?['verificationId'] ?? '';
+    _resendToken = widget.extra?['resendToken'];
+    _phoneNumber = widget.extra?['phoneNumber'] ?? '';
+    _name = widget.extra?['name'];
+    _startTimer();
+  }
+
+  void _startTimer() {
+    setState(() {
+      _start = 60;
+      _canResend = false;
+    });
+    _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (_start == 0) {
+        setState(() {
+          _timer?.cancel();
+          _canResend = true;
+        });
+      } else {
+        setState(() {
+          _start--;
+        });
+      }
+    });
+  }
 
   @override
   void dispose() {
+    _timer?.cancel();
     for (var controller in _controllers) {
       controller.dispose();
     }
@@ -61,6 +98,26 @@ class _OtpViewState extends ConsumerState<OtpView> {
         .verifyOtp(_verificationId, otp, name: _name);
   }
 
+  void _resendCode() {
+    if (!_canResend) return;
+
+    ref.read(authViewModelProvider.notifier).signInWithPhone(_phoneNumber, (
+      verificationId,
+      resendToken,
+    ) {
+      setState(() {
+        _verificationId = verificationId;
+        _resendToken = resendToken;
+      });
+      AppToast.show(
+        context,
+        AppLocalizations.of(context)!.verificationSuccessful,
+        isSuccess: true,
+      );
+      _startTimer();
+    }, forceResendingToken: _resendToken);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -69,10 +126,23 @@ class _OtpViewState extends ConsumerState<OtpView> {
 
     ref.listen(authViewModelProvider, (previous, next) {
       if (next is AsyncData && next.value != null) {
-        context.go('/');
+        AppToast.show(
+          context,
+          AppLocalizations.of(context)!.verificationSuccessful,
+          isSuccess: true,
+        );
+        if (_name != null && _name!.isNotEmpty) {
+          context.go('/face-verification');
+        } else {
+          context.go('/');
+        }
       }
       if (next is AsyncError) {
-        AppToast.show(context, next.error.toString(), isError: true);
+        AppToast.show(
+          context,
+          AuthErrorMapper.getMessage(next.error!, context),
+          isError: true,
+        );
       }
     });
 
@@ -155,13 +225,17 @@ class _OtpViewState extends ConsumerState<OtpView> {
                           ),
                         ),
                         TextButton(
-                          onPressed: () {
-                            // Resend OTP
-                          },
+                          onPressed: _canResend ? _resendCode : null,
                           child: Text(
-                            '${l10n.resendCode} (59s)',
+                            _canResend
+                                ? l10n.resendCode
+                                : '${l10n.resendCode} ($_start s)',
                             style: AppTextStyles.bodyMedium.copyWith(
-                              color: AppColors.primary,
+                              color: _canResend
+                                  ? AppColors.primary
+                                  : (isDark
+                                        ? AppColors.textSecondaryDark
+                                        : AppColors.textSecondary),
                               fontWeight: FontWeight.bold,
                             ),
                           ),

@@ -97,12 +97,13 @@ class _AppTextFieldState extends State<AppTextField> {
                       : Colors.grey.withValues(alpha: 0.2),
                 ),
               ),
-              padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 4.h),
+              padding: EdgeInsets.symmetric(horizontal: 16.w),
               child: TextFormField(
                 controller: widget.controller,
                 keyboardType: widget.keyboardType,
                 obscureText: _isObscured,
-                textInputAction: TextInputAction.done,
+                textInputAction: TextInputAction.next,
+                textAlignVertical: TextAlignVertical.center,
                 onChanged: (value) {
                   state.didChange(value);
                 },
@@ -119,6 +120,8 @@ class _AppTextFieldState extends State<AppTextField> {
                         : AppColors.textSecondary,
                   ),
                   border: InputBorder.none,
+                  contentPadding: EdgeInsets.symmetric(vertical: 16.h),
+                  isDense: true,
                   icon: widget.icon,
                   prefixText: widget.prefixText,
                   prefixStyle: TextStyle(

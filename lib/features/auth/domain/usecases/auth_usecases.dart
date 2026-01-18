@@ -19,12 +19,14 @@ class SignInWithPhoneUseCase {
     required Function(String verificationId, int? resendToken) codeSent,
     required Function(String error) verificationFailed,
     required Function(String verificationId) codeAutoRetrievalTimeout,
+    int? forceResendingToken,
   }) {
     return _repository.signInWithPhone(
       phoneNumber: phoneNumber,
       codeSent: codeSent,
       verificationFailed: verificationFailed,
       codeAutoRetrievalTimeout: codeAutoRetrievalTimeout,
+      forceResendingToken: forceResendingToken,
     );
   }
 }
@@ -91,4 +93,20 @@ class SendPasswordResetEmailUseCase {
 
   Future<void> execute(String email) =>
       _repository.sendPasswordResetEmail(email);
+}
+
+class SendEmailVerificationUseCase {
+  final AuthRepository _repository;
+
+  SendEmailVerificationUseCase(this._repository);
+
+  Future<void> execute() => _repository.sendEmailVerification();
+}
+
+class CheckEmailVerifiedUseCase {
+  final AuthRepository _repository;
+
+  CheckEmailVerifiedUseCase(this._repository);
+
+  Future<bool> execute() => _repository.checkEmailVerified();
 }

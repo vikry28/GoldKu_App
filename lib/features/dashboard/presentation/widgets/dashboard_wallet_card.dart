@@ -2,12 +2,14 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:goldku_app/core/components/app_image.dart';
 import 'package:hugeicons/hugeicons.dart';
 import '../../../../core/localization/l10n/app_localizations.dart';
 import '../../../../core/utils/currency_formatter.dart';
 import '../../../wallet/presentation/viewmodels/wallet_viewmodel.dart';
 import '../../../account/presentation/viewmodels/account_view_model.dart';
 import '../../../../core/constants/app_assets.dart';
+import '../../../../core/providers/balance_visibility_provider.dart';
 
 class DashboardWalletCard extends ConsumerStatefulWidget {
   const DashboardWalletCard({super.key});
@@ -155,9 +157,10 @@ class _DashboardWalletCardState extends ConsumerState<DashboardWalletCard> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Image.asset(
-                    AppAssets.logoTransfran,
-                    height: 24.h,
+                  AppImage(
+                    imageUrl: AppAssets.logoTransfran,
+                    height: 30.h,
+                    width: 30.w,
                     color: Colors.white,
                   ),
                   const HugeIcon(
@@ -186,31 +189,34 @@ class _DashboardWalletCardState extends ConsumerState<DashboardWalletCard> {
                         SizedBox(height: 4.h),
                         FittedBox(
                           fit: BoxFit.scaleDown,
-                          child: Text(
-                            CurrencyFormatter.format(
-                              balance,
-                              locale: locale,
-                              currencyCode: currencyCode,
-                              fromCurrency: 'IDR',
-                            ),
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 24.sp,
-                              fontWeight: FontWeight.w800,
-                            ),
+                          child: Row(
+                            children: [
+                              Text(
+                                ref.watch(balanceVisibilityProvider)
+                                    ? CurrencyFormatter.format(
+                                        balance,
+                                        locale: locale,
+                                        currencyCode: currencyCode,
+                                        fromCurrency: 'IDR',
+                                      )
+                                    : '${currencyCode == 'IDR' ? 'Rp ' : '\$'}••••••••',
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 24.sp,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       ],
                     ),
                   ),
-                  Image.network(
-                    'https://upload.wikimedia.org/wikipedia/commons/thumb/2/2a/Mastercard-logo.svg/1280px-Mastercard-logo.svg.png',
+                  AppImage(
+                    imageUrl:
+                        'https://upload.wikimedia.org/wikipedia/commons/thumb/2/2a/Mastercard-logo.svg/1280px-Mastercard-logo.svg.png',
                     width: 40.w,
-                    height: 25.h,
-                    color: Colors.white.withValues(alpha: 0.8),
-                    colorBlendMode: BlendMode.srcIn,
-                    errorBuilder: (context, error, stackTrace) =>
-                        const SizedBox(),
+                    height: 30.h,
                   ),
                 ],
               ),

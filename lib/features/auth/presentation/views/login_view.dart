@@ -3,6 +3,7 @@
 import 'package:animate_do/animate_do.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../core/utils/auth_error_mapper.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hugeicons/hugeicons.dart';
@@ -62,10 +63,15 @@ class _LoginViewState extends ConsumerState<LoginView> {
 
       ref.read(authViewModelProvider.notifier).signInWithPhone(phone, (
         verificationId,
+        resendToken,
       ) {
         context.push(
           '/otp',
-          extra: {'verificationId': verificationId, 'phoneNumber': phone},
+          extra: {
+            'verificationId': verificationId,
+            'phoneNumber': phone,
+            'resendToken': resendToken, // Pass resendToken to OtpView
+          },
         );
       });
     }
@@ -92,8 +98,11 @@ class _LoginViewState extends ConsumerState<LoginView> {
           AppToast.show(context, l10n.forgotPasswordSuccess, isSuccess: true);
         })
         .catchError((e) {
-          final l10n = AppLocalizations.of(context)!;
-          AppToast.show(context, l10n.forgotPasswordError, isError: true);
+          AppToast.show(
+            context,
+            AuthErrorMapper.getMessage(e, context),
+            isError: true,
+          );
         });
   }
 
@@ -105,7 +114,11 @@ class _LoginViewState extends ConsumerState<LoginView> {
 
     ref.listen(authViewModelProvider, (previous, next) {
       if (next is AsyncError) {
-        AppToast.show(context, next.error.toString(), isError: true);
+        AppToast.show(
+          context,
+          AuthErrorMapper.getMessage(next.error!, context),
+          isError: true,
+        );
       } else if (next is AsyncData && next.value != null) {
         // Navigate if it's email login or social login (no phone)
         if (_isEmailLogin || next.value!.phoneNumber == null) {

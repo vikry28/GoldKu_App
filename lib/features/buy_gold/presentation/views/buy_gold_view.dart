@@ -12,7 +12,7 @@ import '../viewmodels/buy_gold_viewmodel.dart';
 import '../widgets/buy_gold_price_header.dart';
 import '../widgets/buy_gold_type_selector.dart';
 import '../../../../core/components/payment_method_selector.dart';
-import '../../../../core/models/payment_method.dart';
+import '../../../wallet/data/models/payment_method.dart';
 import '../widgets/buy_gold_summary_card.dart';
 import '../widgets/sell_gold_disbursement_method.dart';
 import '../widgets/buy_gold_input_card.dart';

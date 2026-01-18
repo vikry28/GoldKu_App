@@ -69,15 +69,17 @@ class _NumericCurrencyFieldState extends State<NumericCurrencyField> {
 
   @override
   Widget build(BuildContext context) {
+    final themeIsDark = Theme.of(context).brightness == Brightness.dark;
+    final isDark = widget.isDark || themeIsDark;
     final isIDR = widget.currencyCode == 'IDR';
     final borderColor = _focusNode.hasFocus
         ? AppColors.primary
-        : Colors.grey.shade300;
+        : (isDark ? Colors.white.withValues(alpha: 0.1) : Colors.grey.shade300);
 
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 14.h),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: isDark ? AppColors.surfaceDark : Colors.white,
         borderRadius: BorderRadius.circular(12.r),
         border: Border.all(color: borderColor, width: 1),
       ),
@@ -89,7 +91,7 @@ class _NumericCurrencyFieldState extends State<NumericCurrencyField> {
             style: TextStyle(
               fontSize: 14.sp,
               fontWeight: FontWeight.w600,
-              color: Colors.grey.shade500,
+              color: isDark ? Colors.white60 : Colors.grey.shade500,
             ),
           ),
           SizedBox(width: 8.w),
@@ -106,6 +108,7 @@ class _NumericCurrencyFieldState extends State<NumericCurrencyField> {
                 fontSize: 28.sp,
                 fontWeight: FontWeight.w700,
                 height: 1.2,
+                color: isDark ? Colors.white : Colors.black,
               ),
               cursorColor: AppColors.primary,
               decoration: InputDecoration(
@@ -113,7 +116,7 @@ class _NumericCurrencyFieldState extends State<NumericCurrencyField> {
                 hintStyle: TextStyle(
                   fontSize: 28.sp,
                   fontWeight: FontWeight.w600,
-                  color: Colors.grey.shade300,
+                  color: isDark ? Colors.white24 : Colors.grey.shade300,
                 ),
                 border: InputBorder.none,
                 isDense: true,

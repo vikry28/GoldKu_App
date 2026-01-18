@@ -12,6 +12,7 @@ class AppCustomBar extends StatelessWidget implements PreferredSizeWidget {
   final bool showBackButton;
   final bool isDark;
   final double? customHeight;
+  final VoidCallback? onBack;
 
   const AppCustomBar({
     super.key,
@@ -22,6 +23,7 @@ class AppCustomBar extends StatelessWidget implements PreferredSizeWidget {
     this.showBackButton = false,
     required this.isDark,
     this.customHeight,
+    this.onBack,
   });
 
   @override
@@ -79,7 +81,8 @@ class AppCustomBar extends StatelessWidget implements PreferredSizeWidget {
                       ? _buildCircleButton(
                           context: context,
                           icon: HugeIcons.strokeRoundedArrowLeft01,
-                          onPressed: () => Navigator.of(context).pop(),
+                          onPressed:
+                              onBack ?? () => Navigator.of(context).pop(),
                           isDark: isDark,
                         )
                       : const SizedBox()),

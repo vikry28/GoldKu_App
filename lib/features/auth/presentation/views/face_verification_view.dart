@@ -8,8 +8,8 @@ import 'package:hugeicons/hugeicons.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/localization/l10n/app_localizations.dart';
-import '../viewmodels/auth_viewmodel.dart';
 import '../../../../core/components/app_toast.dart';
+import '../viewmodels/auth_viewmodel.dart';
 
 class FaceVerificationView extends ConsumerStatefulWidget {
   final Map<String, dynamic>? extra;
@@ -67,39 +67,27 @@ class _FaceVerificationViewState extends ConsumerState<FaceVerificationView> {
       _isVerifying = true;
     });
 
-    // Simulate face verification processing
-    await Future.delayed(const Duration(seconds: 3));
+    final success = await ref
+        .read(authViewModelProvider.notifier)
+        .verifyFace('dummy_path');
 
     if (mounted) {
-      final name = widget.extra?['name'] as String?;
-      final phoneNumber = widget.extra?['phoneNumber'] as String?;
-      final email = widget.extra?['email'] as String?;
-      final password = widget.extra?['password'] as String?;
-
-      if (email != null && password != null) {
-        // Email Registration Flow
-        ref
-            .read(authViewModelProvider.notifier)
-            .signUpWithEmail(email, password, name ?? '');
-        // Navigation will be handled by the listener in build()
-      } else if (phoneNumber != null) {
-        // Phone Verification Flow
-        // Trigger phone auth to get verificationId
-        ref.read(authViewModelProvider.notifier).signInWithPhone(phoneNumber, (
-          verificationId,
-        ) {
-          context.pushReplacement(
-            '/otp',
-            extra: {
-              'verificationId': verificationId,
-              'phoneNumber': phoneNumber,
-              'name': name, // Pass name if available
-            },
-          );
-        });
+      if (success) {
+        AppToast.show(
+          context,
+          AppLocalizations.of(context)!.verificationSuccessful,
+          isSuccess: true,
+        );
+        context.go('/');
       } else {
-        // Fallback
-        context.pushReplacement('/otp');
+        setState(() {
+          _isVerifying = false;
+        });
+        AppToast.show(
+          context,
+          AppLocalizations.of(context)!.errorTitle,
+          isSuccess: false,
+        );
       }
     }
   }
@@ -107,19 +95,6 @@ class _FaceVerificationViewState extends ConsumerState<FaceVerificationView> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-
-    ref.listen(authViewModelProvider, (previous, next) {
-      if (next is AsyncError) {
-        setState(() {
-          _isVerifying = false;
-        }); // Process stopped
-        AppToast.show(context, next.error.toString(), isError: true);
-      } else if (next is AsyncData &&
-          next.value != null &&
-          widget.extra?['email'] != null) {
-        context.go('/');
-      }
-    });
 
     return Scaffold(
       backgroundColor: Colors.black,

@@ -10,31 +10,21 @@ part 'portfolio_viewmodel.g.dart';
 class PortfolioViewModel extends _$PortfolioViewModel {
   @override
   PortfolioState build() {
-    // Listen to dashboard updates to sync investment data
-    // This ensures we get real-time price calculation updates
-    ref.listen(dashboardViewModelProvider, (previous, next) {
-      next.whenData((dashboardState) {
-        // Only update investment data, preserving current filter
-        state = state.copyWith(
-          investment: dashboardState.investment,
-          isLoading: false,
-        );
-      });
-    });
-
     // Initial state
     GoldInvestment initialInvestment = GoldInvestment.empty();
+    bool initialLoading = false;
 
     // Try to get current value if available
-    final dashboardAsync = ref.read(dashboardViewModelProvider);
-    if (dashboardAsync.hasValue) {
-      initialInvestment = dashboardAsync.value!.investment;
-    }
+    final dashboardAsync = ref.watch(dashboardViewModelProvider);
+    dashboardAsync.whenData((dashboardState) {
+      initialInvestment = dashboardState.investment;
+    });
+    initialLoading = dashboardAsync.isLoading;
 
     return PortfolioState(
       investment: initialInvestment,
       filter: TransactionFilter.all,
-      isLoading: dashboardAsync.isLoading,
+      isLoading: initialLoading,
     );
   }
 
@@ -43,9 +33,6 @@ class PortfolioViewModel extends _$PortfolioViewModel {
   }
 
   Future<void> refresh() async {
-    state = state.copyWith(isLoading: true);
-    // Refreshing dashboard will trigger the listener above
     await ref.read(dashboardViewModelProvider.notifier).refresh();
-    // Loading state will be cleared by the listener when data arrives
   }
 }

@@ -7,6 +7,8 @@ class UserEntity {
   final String? bio;
   final String? address;
   final DateTime? createdAt;
+  final bool isFaceVerified;
+  final bool isEmailVerified;
 
   const UserEntity({
     required this.id,
@@ -17,5 +19,7 @@ class UserEntity {
     this.bio,
     this.address,
     this.createdAt,
+    this.isFaceVerified = false,
+    this.isEmailVerified = false,
   });
 }

@@ -13,6 +13,7 @@ import '../../features/auth/presentation/views/login_view.dart';
 import '../../features/auth/presentation/views/register_view.dart';
 import '../../features/auth/presentation/views/otp_view.dart';
 import '../../features/portfolio/presentation/views/transaction_history_view.dart';
+import '../../features/auth/presentation/views/email_verification_view.dart';
 import '../../features/auth/presentation/views/face_verification_view.dart';
 import '../../features/auth/presentation/viewmodels/auth_viewmodel.dart';
 import '../../features/auth/domain/entities/user_entity.dart';
@@ -22,7 +23,7 @@ import '../../features/wallet/presentation/views/top_up_view.dart';
 import '../../features/wallet/presentation/views/withdraw_view.dart';
 import '../../features/wallet/presentation/views/transfer_view.dart';
 import '../../features/wallet/presentation/views/scan_view.dart';
-import '../models/payment_method.dart';
+import '../../features/wallet/data/models/payment_method.dart';
 import 'main_scaffold.dart';
 import '../../features/account/presentation/views/edit_profile_view.dart';
 import '../../features/account/presentation/views/security_view.dart';
@@ -32,6 +33,10 @@ import '../../features/account/presentation/views/about_us_view.dart';
 
 import '../../features/education/presentation/views/education_detail_view.dart';
 import '../../features/education/domain/entities/education_article.dart';
+import '../../features/portfolio/presentation/views/goal_detail_view.dart';
+import '../../features/portfolio/presentation/views/add_goal_view.dart';
+import '../../features/portfolio/presentation/views/edit_goal_view.dart';
+import '../../features/dashboard/domain/entities/gold_investment.dart';
 
 final appRouterProvider = Provider<GoRouter>((ref) {
   final authStateNotifier = ValueNotifier<AsyncValue<UserEntity?>>(
@@ -50,27 +55,58 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     ],
     redirect: (context, state) {
       final authState = ref.read(authViewModelProvider);
+      final user = authState.asData?.value;
+      final isLoggedIn = user != null;
 
-      final isLoggedIn = authState.asData?.value != null;
       final isPublicRoute =
           state.uri.path == '/splash' ||
           state.uri.path == '/login' ||
           state.uri.path == '/register' ||
           state.uri.path == '/otp' ||
-          state.uri.path == '/face-verification' ||
           state.uri.path == '/onboarding';
 
       if (authState.isLoading || authState.hasError) {
         return null;
       }
 
-      if (isPublicRoute && isLoggedIn && state.uri.path != '/splash') {
-        return '/';
-      }
+      if (isLoggedIn) {
+        final needsEmailVerification =
+            user.email != null &&
+            user.email!.isNotEmpty &&
+            !user.isEmailVerified;
 
-      if (!isPublicRoute && !isLoggedIn) {
-        if (state.uri.path == '/login') return null;
-        return '/login';
+        final needsFaceVerification = !user.isFaceVerified;
+
+        if (needsEmailVerification) {
+          if (state.uri.path != '/email-verification' &&
+              state.uri.path != '/splash') {
+            return '/email-verification';
+          }
+          return null;
+        }
+
+        if (needsFaceVerification) {
+          if (state.uri.path != '/face-verification' &&
+              state.uri.path != '/email-verification' &&
+              state.uri.path != '/splash') {
+            return '/face-verification';
+          }
+          return null;
+        }
+
+        // Fully Verified: Redirect away from auth/verification routes
+        if (isPublicRoute ||
+            state.uri.path == '/email-verification' ||
+            state.uri.path == '/face-verification') {
+          if (state.uri.path != '/splash' && state.uri.path != '/otp') {
+            return '/';
+          }
+        }
+      } else {
+        // Not logged in
+        if (!isPublicRoute) {
+          return '/login';
+        }
       }
 
       return null;
@@ -105,6 +141,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         },
       ),
       GoRoute(
+        path: '/email-verification',
+        name: 'email-verification',
+        builder: (context, state) => const EmailVerificationView(),
+      ),
+      GoRoute(
         path: '/face-verification',
         name: 'face-verification',
         builder: (context, state) => const FaceVerificationView(),
@@ -118,6 +159,27 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: '/buy-gold',
         name: 'buy-gold',
         builder: (context, state) => const BuyGoldView(),
+      ),
+      GoRoute(
+        path: '/portfolio/add-goal',
+        name: 'add-goal',
+        builder: (context, state) => const AddGoalView(),
+      ),
+      GoRoute(
+        path: '/portfolio/goal-detail',
+        name: 'goal-detail',
+        builder: (context, state) {
+          final goal = state.extra as GoldGoal;
+          return GoalDetailView(goal: goal);
+        },
+      ),
+      GoRoute(
+        path: '/portfolio/edit-goal',
+        name: 'edit-goal',
+        builder: (context, state) {
+          final goal = state.extra as GoldGoal;
+          return EditGoalView(goal: goal);
+        },
       ),
       GoRoute(
         path: '/transaction-history',

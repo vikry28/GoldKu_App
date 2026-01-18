@@ -7,12 +7,14 @@ import '../../../../core/theme/app_text_styles.dart';
 class AccountSettingsItem {
   final dynamic icon;
   final String title;
+  final Widget? subtitle;
   final Widget? trailing;
   final VoidCallback? onTap;
 
   AccountSettingsItem({
     required this.icon,
     required this.title,
+    this.subtitle,
     this.trailing,
     this.onTap,
   });
@@ -73,6 +75,7 @@ class AccountSettingsGroup extends StatelessWidget {
                     fontWeight: FontWeight.w600,
                   ),
                 ),
+                subtitle: item.subtitle,
                 trailing:
                     item.trailing ??
                     Icon(

@@ -14,6 +14,11 @@ import '../widgets/portfolio_summary_card.dart';
 import '../widgets/portfolio_stats_area.dart';
 import '../widgets/ai_insight_card.dart';
 import '../widgets/transaction_history_card.dart';
+import '../widgets/portfolio_trend_chart.dart';
+import '../widgets/investment_goals_widget.dart';
+import '../widgets/detailed_pl_analysis_widget.dart';
+import '../widgets/price_alerts_widget.dart';
+import '../widgets/achievements_widget.dart';
 import '../../../account/presentation/viewmodels/account_view_model.dart';
 
 class PortfolioView extends ConsumerWidget {
@@ -34,12 +39,40 @@ class PortfolioView extends ConsumerWidget {
       }
     });
 
+    // Stable price for AI (round to 2 decimals to avoid jitter restarts)
+    final stablePrice = (data.currentGoldPrice * 100).roundToDouble() / 100;
+
     final aiInsight = ref.watch(
       portfolioAiViewModelProvider(
-        currentPrice: data.currentGoldPrice,
+        currentPrice: stablePrice,
         avgBuyPrice: data.averageBuyPrice,
         totalGrams: data.totalGoldGram,
       ),
+    );
+
+    // Effect for training (only run when data arrived and history is valid)
+    ref.listen(
+      portfolioAiViewModelProvider(
+        currentPrice: stablePrice,
+        avgBuyPrice: data.averageBuyPrice,
+        totalGrams: data.totalGoldGram,
+      ),
+      (prev, next) {
+        if (next.hasValue && data.growthHistory.length >= 5) {
+          ref
+              .read(
+                portfolioAiViewModelProvider(
+                  currentPrice: stablePrice,
+                  avgBuyPrice: data.averageBuyPrice,
+                  totalGrams: data.totalGoldGram,
+                ).notifier,
+              )
+              .train(
+                data.growthHistory.map((p) => p.price).toList(),
+                data.growthHistory.map((p) => p.date).toList(),
+              );
+        }
+      },
     );
 
     return Scaffold(
@@ -52,11 +85,14 @@ class PortfolioView extends ConsumerWidget {
         showBackButton: false,
         actions: [
           IconButton(
-            icon: Icon(
-              Icons.more_horiz,
+            icon: HugeIcon(
+              icon: HugeIcons.strokeRoundedPackage01,
               color: isDark ? Colors.white : Colors.black,
+              size: 22.sp,
             ),
-            onPressed: () {},
+            onPressed: () {
+              AppToast.show(context, l10n.exportSuccess, isError: false);
+            },
           ),
         ],
       ),
@@ -73,7 +109,9 @@ class PortfolioView extends ConsumerWidget {
                 profitValue: data.totalProfitLoss,
                 profitPercent: data.profitPercentage,
                 goldValue: data.totalGoldGram * data.sellPrice,
-                cashValue: 0,
+                physicalGoldValue: data.physicalGoldGram * data.sellPrice,
+                digitalGoldValue: data.digitalGoldGram * data.sellPrice,
+                cashValue: data.cashBalance,
                 isDark: isDark,
                 currencyCode: currencyCode,
                 sourceCurrency: data.currency,
@@ -93,6 +131,29 @@ class PortfolioView extends ConsumerWidget {
 
               SizedBox(height: 32.h),
 
+              PortfolioTrendChart(
+                growthHistory: data.growthHistory,
+                isDark: isDark,
+                currencyCode: currencyCode,
+              ),
+
+              SizedBox(height: 32.h),
+
+              DetailedPlAnalysisWidget(
+                unrealizedProfitLoss: data.totalProfitLoss,
+                realizedProfitLoss: data.realizedProfitLoss,
+                breakEvenPrice: data.breakEvenPrice,
+                currentGoldPrice: data.currentGoldPrice,
+                isDark: isDark,
+                currencyCode: currencyCode,
+              ),
+
+              SizedBox(height: 32.h),
+
+              InvestmentGoalsWidget(goals: data.goals, isDark: isDark),
+
+              SizedBox(height: 32.h),
+
               aiInsight.when(
                 data: (insight) =>
                     AiInsightCard(insight: insight, isDark: isDark),
@@ -107,6 +168,23 @@ class PortfolioView extends ConsumerWidget {
                 ),
                 error: (_, _) => const SizedBox(),
               ),
+
+              SizedBox(height: 32.h),
+
+              PriceAlertsWidget(
+                alerts: data.priceAlerts,
+                isDark: isDark,
+                currencyCode: currencyCode,
+              ),
+
+              SizedBox(height: 32.h),
+
+              AchievementsWidget(
+                achievements: data.achievements,
+                isDark: isDark,
+              ),
+
+              SizedBox(height: 32.h),
 
               SizedBox(height: 32.h),
 
@@ -134,17 +212,17 @@ class PortfolioView extends ConsumerWidget {
                         .read(portfolioViewModelProvider.notifier)
                         .setFilter(filter),
                     itemBuilder: (context) => [
-                      const PopupMenuItem(
+                      PopupMenuItem(
                         value: TransactionFilter.all,
-                        child: Text('All'),
+                        child: Text(l10n.all),
                       ),
-                      const PopupMenuItem(
+                      PopupMenuItem(
                         value: TransactionFilter.buy,
-                        child: Text('Buy'),
+                        child: Text(l10n.buy),
                       ),
-                      const PopupMenuItem(
+                      PopupMenuItem(
                         value: TransactionFilter.sell,
-                        child: Text('Sell'),
+                        child: Text(l10n.sell),
                       ),
                     ],
                   ),

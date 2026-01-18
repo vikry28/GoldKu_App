@@ -1,4 +1,5 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import '../../../../core/utils/logger.dart';
 import '../../domain/entities/user_entity.dart';
 import '../../domain/repositories/auth_repository.dart';
 import '../../domain/usecases/auth_usecases.dart';
@@ -22,6 +23,10 @@ class AuthViewModel extends _$AuthViewModel {
       SignUpWithEmailUseCase(_repository);
   SendPasswordResetEmailUseCase get _sendPasswordResetEmailUseCase =>
       SendPasswordResetEmailUseCase(_repository);
+  SendEmailVerificationUseCase get _sendEmailVerificationUseCase =>
+      SendEmailVerificationUseCase(_repository);
+  CheckEmailVerifiedUseCase get _checkEmailVerifiedUseCase =>
+      CheckEmailVerifiedUseCase(_repository);
 
   @override
   Stream<UserEntity?> build() {
@@ -29,10 +34,36 @@ class AuthViewModel extends _$AuthViewModel {
 
     return repository.authStateChanges.asyncMap((user) async {
       if (user == null) return null;
-      // Fetch full profile from Firestore to get 'name' correctly
       final fullProfile = await repository.getUserProfile(user.id);
       return fullProfile ?? user;
     });
+  }
+
+  Future<void> sendEmailVerification() async {
+    final currentUser = state.value;
+    state = const AsyncValue.loading();
+    try {
+      await _sendEmailVerificationUseCase.execute();
+      state = AsyncValue.data(currentUser);
+    } catch (e) {
+      state = AsyncValue.data(currentUser);
+
+      rethrow;
+    }
+  }
+
+  Future<bool> checkEmailVerified() async {
+    final currentUser = state.value;
+    final isVerified = await _checkEmailVerifiedUseCase.execute();
+
+    if (isVerified && currentUser != null) {
+      // Reload user profile to get the latest status
+      final updatedUser = await _repository.getUserProfile(currentUser.id);
+      if (updatedUser != null) {
+        state = AsyncValue.data(updatedUser);
+      }
+    }
+    return isVerified;
   }
 
   Future<void> signInWithGoogle() async {
@@ -51,26 +82,29 @@ class AuthViewModel extends _$AuthViewModel {
 
   Future<void> signInWithPhone(
     String phoneNumber,
-    Function(String verificationId) onCodeSent,
-  ) async {
+    Function(String verificationId, int? resendToken) onCodeSent, {
+    int? forceResendingToken,
+  }) async {
     state = const AsyncValue.loading();
     try {
       await _signInWithPhoneUseCase.execute(
         phoneNumber: phoneNumber,
-        codeSent: (verificationId, _) {
-          onCodeSent(verificationId);
+        codeSent: (verificationId, resendToken) {
+          AppLogger.info("Code sent: $verificationId");
+          onCodeSent(verificationId, resendToken);
         },
         verificationFailed: (error) {
           String errorMessage = error.toString();
-          if (errorMessage.contains('BILLING_NOT_ENABLED')) {
-            errorMessage =
-                'SMS failed: Billing not enabled. Please upgrade to Blaze plan or use a Test Phone Number in Firebase Console.';
-          }
+          AppLogger.error("Phone sign in failed: $errorMessage");
           state = AsyncValue.error(errorMessage, StackTrace.current);
         },
-        codeAutoRetrievalTimeout: (verificationId) {},
+        codeAutoRetrievalTimeout: (verificationId) {
+          AppLogger.info("Auto retrieval timeout: $verificationId");
+        },
+        forceResendingToken: forceResendingToken,
       );
     } catch (e, stack) {
+      AppLogger.error("Exception in signInWithPhone", e, stack);
       state = AsyncValue.error(e.toString(), stack);
     }
   }
@@ -159,6 +193,26 @@ class AuthViewModel extends _$AuthViewModel {
       state = const AsyncValue.data(null);
     } catch (e, stack) {
       state = AsyncValue.error(e, stack);
+      rethrow;
+    }
+  }
+
+  Future<bool> verifyFace(String imagePath) async {
+    final currentUser = state.value;
+    state = const AsyncValue.loading();
+    try {
+      final success = await _repository.verifyFace(imagePath);
+      if (success && currentUser != null) {
+        final updatedUser = await _repository.getUserProfile(currentUser.id);
+        state = AsyncValue.data(updatedUser ?? currentUser);
+      } else {
+        state = AsyncValue.data(currentUser);
+      }
+      return success;
+    } catch (e, stack) {
+      state = AsyncValue.data(currentUser);
+      AppLogger.error("Face verification failed", e, stack);
+      return false;
     }
   }
 }

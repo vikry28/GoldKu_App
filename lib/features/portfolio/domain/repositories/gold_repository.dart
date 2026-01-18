@@ -13,6 +13,11 @@ abstract class GoldRepository {
   });
   Stream<List<TransactionEntity>> getTransactions(String userId);
   Stream<PortfolioEntity?> getPortfolio(String userId);
+
+  // Goal Management
+  Future<void> addGoal(String userId, dynamic goal);
+  Future<void> updateGoal(String userId, dynamic goal);
+  Future<void> deleteGoal(String userId, String goalId);
 }
 
 class TransactionEntity {
@@ -41,6 +46,12 @@ class PortfolioEntity {
   final double avgPurchasePrice;
   final int lastProfit;
   final String currency;
+  final List<Map<String, dynamic>>? growthHistory;
+  final double? digitalGold;
+  final double? physicalGold;
+  final double? realizedProfit;
+  final double? breakEvenPrice;
+  final double? todayProfit;
 
   PortfolioEntity({
     required this.userId,
@@ -48,5 +59,11 @@ class PortfolioEntity {
     required this.avgPurchasePrice,
     required this.lastProfit,
     this.currency = 'IDR',
+    this.growthHistory,
+    this.digitalGold,
+    this.physicalGold,
+    this.realizedProfit,
+    this.breakEvenPrice,
+    this.todayProfit,
   });
 }

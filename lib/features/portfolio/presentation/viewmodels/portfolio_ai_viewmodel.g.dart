@@ -21,7 +21,7 @@ final class PortfolioAiViewModelProvider
   }) : super(
          retry: null,
          name: r'portfolioAiViewModelProvider',
-         isAutoDispose: true,
+         isAutoDispose: false,
          dependencies: null,
          $allTransitiveDependencies: null,
        );
@@ -52,7 +52,7 @@ final class PortfolioAiViewModelProvider
 }
 
 String _$portfolioAiViewModelHash() =>
-    r'e9495dbc9d5a288d469cee542e84437ec016ef70';
+    r'460d74d9d28e0933a77a3efb84d924b8fa2ef815';
 
 final class PortfolioAiViewModelFamily extends $Family
     with
@@ -69,7 +69,7 @@ final class PortfolioAiViewModelFamily extends $Family
         name: r'portfolioAiViewModelProvider',
         dependencies: null,
         $allTransitiveDependencies: null,
-        isAutoDispose: true,
+        isAutoDispose: false,
       );
 
   PortfolioAiViewModelProvider call({

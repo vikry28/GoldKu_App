@@ -33,7 +33,7 @@ final class AuthViewModelProvider
   AuthViewModel create() => AuthViewModel();
 }
 
-String _$authViewModelHash() => r'cdce589b7a1074a6d88cb48f552c705d3deaa9bd';
+String _$authViewModelHash() => r'56636e2bd8c7064420863aa9a65f692197ffabfc';
 
 abstract class _$AuthViewModel extends $StreamNotifier<UserEntity?> {
   Stream<UserEntity?> build();

@@ -4,7 +4,7 @@ import '../../data/services/gold_ai_service.dart';
 
 part 'portfolio_ai_viewmodel.g.dart';
 
-@riverpod
+@Riverpod(keepAlive: true)
 class PortfolioAiViewModel extends _$PortfolioAiViewModel {
   @override
   FutureOr<AiInsight> build({
@@ -13,10 +13,17 @@ class PortfolioAiViewModel extends _$PortfolioAiViewModel {
     required double totalGrams,
   }) async {
     final service = ref.watch(goldAiServiceProvider);
+
     return service.analyzeMarket(
       currentPrice: currentPrice,
       avgBuyPrice: avgBuyPrice,
       totalGrams: totalGrams,
     );
+  }
+
+  /// Optional: Method to trigger training manually or from UI
+  Future<void> train(List<double> prices, List<DateTime> dates) async {
+    final service = ref.read(goldAiServiceProvider);
+    await service.trainAI(prices: prices, dates: dates);
   }
 }

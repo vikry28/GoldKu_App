@@ -4,8 +4,6 @@ import 'package:permission_handler/permission_handler.dart';
 class PermissionService {
   static Future<void> requestAllPermissions() async {
     AppLogger.info('Requesting all app permissions...');
-
-    // Request primary permissions used by the app
     final Map<Permission, PermissionStatus> statuses = await [
       Permission.camera,
       Permission.storage,

@@ -3,7 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:hugeicons/hugeicons.dart';
 import '../constants/app_colors.dart';
 import '../theme/app_text_styles.dart';
-import '../models/payment_method.dart';
+import '../../features/wallet/data/models/payment_method.dart';
 
 class PaymentMethodTile extends StatelessWidget {
   final PaymentMethod method;

@@ -1,4 +1,4 @@
-import '../../../../core/models/payment_method.dart';
+import '../../data/models/payment_method.dart';
 import '../entities/bank_account.dart';
 
 abstract class WalletRepository {

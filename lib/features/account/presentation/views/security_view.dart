@@ -135,27 +135,42 @@ class SecurityView extends ConsumerWidget {
                 AccountSettingsItem(
                   icon: HugeIcons.strokeRoundedSmartWatch01,
                   title: l10n.currentDevice,
-                  trailing: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.end,
+                  subtitle: Row(
                     children: [
-                      Text(
-                        ref.watch(accountViewModelProvider).deviceName ??
-                            l10n.active,
-                        style: TextStyle(
-                          color: Colors.green,
-                          fontSize: 12.sp,
-                          fontWeight: FontWeight.bold,
+                      Flexible(
+                        child: Text(
+                          ref.watch(accountViewModelProvider).deviceName ??
+                              'Unknown Device',
+                          style: TextStyle(
+                            color: isDark ? Colors.white70 : Colors.black87,
+                            fontSize: 12.sp,
+                            fontWeight: FontWeight.w500,
+                          ),
+                          overflow: TextOverflow.ellipsis,
                         ),
                       ),
-                      if (ref.watch(accountViewModelProvider).deviceName !=
-                          null)
-                        Text(
-                          l10n.active,
-                          style: TextStyle(color: Colors.grey, fontSize: 10.sp),
+                      SizedBox(width: 8.w),
+                      Container(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 8.w,
+                          vertical: 2.h,
                         ),
+                        decoration: BoxDecoration(
+                          color: Colors.green.withValues(alpha: 0.1),
+                          borderRadius: BorderRadius.circular(6.r),
+                        ),
+                        child: Text(
+                          l10n.active,
+                          style: TextStyle(
+                            color: Colors.green,
+                            fontSize: 10.sp,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
                     ],
                   ),
+                  trailing: const SizedBox.shrink(),
                 ),
               ],
             ),

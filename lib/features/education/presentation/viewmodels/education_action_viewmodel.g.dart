@@ -204,7 +204,7 @@ final class EducationActionViewModelProvider
 }
 
 String _$educationActionViewModelHash() =>
-    r'd0727bed6738cc05bf5c00cf6c30309b427690f7';
+    r'52a0352336d56685acae94447d9fe151753bd2c3';
 
 final class EducationActionViewModelFamily extends $Family
     with

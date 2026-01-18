@@ -1,7 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import '../../../../core/models/payment_method.dart';
+import '../models/payment_method.dart';
 import '../../domain/repositories/wallet_repository.dart';
 import '../../domain/entities/bank_account.dart';
 import '../models/bank_account_model.dart';

@@ -84,68 +84,134 @@ class PortfolioStatsArea extends StatelessWidget {
 
         SizedBox(height: 16.h),
 
-        /// ===== POTENTIAL PROFIT =====
+        /// ===== POTENTIAL PROFIT (ENHANCED) =====
         Container(
-          padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 20.h),
+          width: double.infinity,
+          padding: EdgeInsets.all(24.w),
           decoration: BoxDecoration(
-            color: isDark ? AppColors.surfaceDark : Colors.white,
-            borderRadius: BorderRadius.circular(30.r),
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: isDark
+                  ? [const Color(0xFF1E3A2F), const Color(0xFF16251D)]
+                  : [const Color(0xFFE8F5E9), Colors.white],
+            ),
+            borderRadius: BorderRadius.circular(35.r),
+            border: Border.all(
+              color: const Color(
+                0xFF2E7D32,
+              ).withValues(alpha: isDark ? 0.3 : 0.1),
+              width: 1.5,
+            ),
+            boxShadow: [
+              if (!isDark)
+                BoxShadow(
+                  color: const Color(0xFF2E7D32).withValues(alpha: 0.05),
+                  blurRadius: 20,
+                  offset: const Offset(0, 10),
+                ),
+            ],
           ),
-          child: Row(
+          child: Stack(
             children: [
-              Container(
-                padding: EdgeInsets.all(12.w),
-                decoration: const BoxDecoration(
-                  color: Color(0xFFE8F5E9),
-                  shape: BoxShape.circle,
-                ),
-                child: HugeIcon(
-                  icon: HugeIcons.strokeRoundedAnalytics01,
-                  color: Color(0xFF2E7D32),
-                  size: 24.sp,
-                ),
-              ),
-              SizedBox(width: 16.w),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      l10n.potentialProfit,
-                      style: TextStyle(
-                        color: const Color(0xFFC5A352),
-                        fontSize: 11.sp,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    SizedBox(height: 4.h),
-                    Text(
-                      '+${CurrencyFormatter.format(potentialProfit, locale: locale, currencyCode: currencyCode, fromCurrency: sourceCurrency)}',
-                      maxLines: 2,
-                      overflow: TextOverflow.visible,
-                      style: TextStyle(
-                        color: const Color(0xFF2E7D32),
-                        fontSize: 20.sp,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Container(
-                padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFE8F5E9),
-                  borderRadius: BorderRadius.circular(20.r),
-                ),
-                child: Text(
-                  '+${potentialProfitPercent.toStringAsFixed(1)}%',
-                  style: TextStyle(
+              // Background Decorative Icon
+              Positioned(
+                right: -10.w,
+                bottom: -10.h,
+                child: Opacity(
+                  opacity: 0.1,
+                  child: HugeIcon(
+                    icon: HugeIcons.strokeRoundedAnalytics01,
                     color: const Color(0xFF2E7D32),
-                    fontSize: 12.sp,
-                    fontWeight: FontWeight.w700,
+                    size: 80.sp,
                   ),
                 ),
+              ),
+              Row(
+                children: [
+                  Container(
+                    padding: EdgeInsets.all(14.w),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF2E7D32).withValues(alpha: 0.15),
+                      shape: BoxShape.circle,
+                    ),
+                    child: HugeIcon(
+                      icon: HugeIcons.strokeRoundedExchange01,
+                      color: const Color(0xFF2E7D32),
+                      size: 26.sp,
+                    ),
+                  ),
+                  SizedBox(width: 20.w),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          l10n.potentialProfit.toUpperCase(),
+                          style: TextStyle(
+                            color: const Color(
+                              0xFF2E7D32,
+                            ).withValues(alpha: 0.8),
+                            fontSize: 10.sp,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: 1.2,
+                          ),
+                        ),
+                        SizedBox(height: 6.h),
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            '+${CurrencyFormatter.format(potentialProfit, locale: locale, currencyCode: currencyCode, fromCurrency: sourceCurrency)}',
+                            style: TextStyle(
+                              color: isDark
+                                  ? Colors.white
+                                  : const Color(0xFF1B5E20),
+                              fontSize: 22.sp,
+                              fontWeight: FontWeight.w900,
+                              letterSpacing: -0.5,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Container(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 14.w,
+                      vertical: 10.h,
+                    ),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF2E7D32),
+                      borderRadius: BorderRadius.circular(16.r),
+                      boxShadow: [
+                        BoxShadow(
+                          color: const Color(0xFF2E7D32).withValues(alpha: 0.3),
+                          blurRadius: 10,
+                          offset: const Offset(0, 4),
+                        ),
+                      ],
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.arrow_upward_rounded,
+                          color: Colors.white,
+                          size: 14.sp,
+                        ),
+                        SizedBox(width: 4.w),
+                        Text(
+                          '${potentialProfitPercent.toStringAsFixed(1)}%',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 13.sp,
+                            fontWeight: FontWeight.w900,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
@@ -164,58 +230,60 @@ class PortfolioStatsArea extends StatelessWidget {
     required bool isDark,
   }) {
     return Container(
-      padding: EdgeInsets.all(24.w),
+      padding: EdgeInsets.all(20.w),
       decoration: BoxDecoration(
         color: isDark ? AppColors.surfaceDark : Colors.white,
-        borderRadius: BorderRadius.circular(35.r),
+        borderRadius: BorderRadius.circular(30.r),
+        border: Border.all(
+          color: isDark
+              ? Colors.white.withValues(alpha: 0.05)
+              : Colors.grey.shade100,
+          width: 1,
+        ),
       ),
       child: Column(
-        mainAxisSize: MainAxisSize.max,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
-            padding: EdgeInsets.all(12.w),
+            padding: EdgeInsets.all(10.w),
             decoration: BoxDecoration(
-              color: iconColor.withValues(alpha: 0.08),
-              borderRadius: BorderRadius.circular(15.r),
+              color: iconColor.withValues(alpha: 0.1),
+              borderRadius: BorderRadius.circular(12.r),
             ),
-            child: HugeIcon(icon: icon, color: iconColor, size: 24.sp),
+            child: HugeIcon(icon: icon, color: iconColor, size: 20.sp),
           ),
-          SizedBox(height: 20.h),
+          SizedBox(height: 16.h),
           Text(
             label,
             style: TextStyle(
-              color: const Color(0xFFC5A352),
-              fontSize: 11.sp,
+              color: Colors.grey,
+              fontSize: 10.sp,
               fontWeight: FontWeight.w600,
+              letterSpacing: 0.5,
             ),
           ),
-          SizedBox(height: 6.h),
-          Expanded(
-            child: Align(
-              alignment: Alignment.bottomLeft,
-              child: RichText(
-                text: TextSpan(
-                  children: [
-                    TextSpan(
-                      text: value,
-                      style: TextStyle(
-                        color: isDark ? Colors.white : Colors.black,
-                        fontSize: 14.sp,
-                        fontWeight: FontWeight.w900,
-                      ),
+          SizedBox(height: 4.h),
+          Flexible(
+            child: RichText(
+              text: TextSpan(
+                children: [
+                  TextSpan(
+                    text: value,
+                    style: TextStyle(
+                      color: isDark ? Colors.white : Colors.black,
+                      fontSize: 15.sp,
+                      fontWeight: FontWeight.w900,
                     ),
-                    TextSpan(
-                      text: unit,
-                      style: TextStyle(
-                        color: const Color(0xFFC5A352),
-                        fontSize: 14.sp,
-                        fontWeight: FontWeight.w500,
-                      ),
+                  ),
+                  TextSpan(
+                    text: unit,
+                    style: TextStyle(
+                      color: Colors.grey,
+                      fontSize: 11.sp,
+                      fontWeight: FontWeight.w500,
                     ),
-                  ],
-                ),
-                softWrap: true,
+                  ),
+                ],
               ),
             ),
           ),

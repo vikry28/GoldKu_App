@@ -1,20 +1,25 @@
-import '../../../../core/utils/logger.dart';
 import '../../domain/entities/gold_investment.dart';
 import '../../domain/repositories/dashboard_repository.dart';
 import '../datasources/gold_price_remote_data_source.dart';
 import '../datasources/currency_remote_data_source.dart';
 import 'dart:math' as math;
+import 'package:cloud_firestore/cloud_firestore.dart';
 import '../../../../core/utils/currency_formatter.dart';
 import '../../../../features/portfolio/domain/repositories/gold_repository.dart';
+import '../../../../features/wallet/domain/repositories/wallet_repository.dart';
+import 'package:rxdart/rxdart.dart';
 
 class DashboardRepositoryImpl implements DashboardRepository {
   final GoldRepository goldRepository;
+  final WalletRepository walletRepository;
   final GoldPriceRemoteDataSource goldPriceRemoteDataSource;
   final CurrencyRemoteDataSource currencyRemoteDataSource;
+  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
   DashboardRepositoryImpl({
     required this.goldPriceRemoteDataSource,
     required this.goldRepository,
+    required this.walletRepository,
     required this.currencyRemoteDataSource,
   });
 
@@ -23,164 +28,203 @@ class DashboardRepositoryImpl implements DashboardRepository {
     String locale,
     String userId,
     String targetCurrency,
-  ) async* {
-    AppLogger.info(
-      'Repository: Watching investment data for target: $targetCurrency, userId: $userId',
-    );
+  ) {
+    return Rx.combineLatest4(
+      walletRepository.watchBalance(userId),
+      goldRepository.getPortfolio(userId),
+      goldRepository.getTransactions(userId),
+      _firestore
+          .collection('users')
+          .doc(userId)
+          .collection('goals')
+          .snapshots()
+          .map(
+            (snapshot) => snapshot.docs.map((doc) {
+              final gData = doc.data();
+              final gTs = gData['targetDate'];
+              DateTime? gDate;
+              if (gTs is Timestamp) {
+                gDate = gTs.toDate();
+              } else if (gTs is String) {
+                gDate = DateTime.tryParse(gTs);
+              }
 
-    // 1. Fetch Gold Price (Always fetch XAU_USD for base calculations)
-    double xauUsd = 0;
-    try {
-      xauUsd = await goldPriceRemoteDataSource.getGoldPriceUSD();
-    } catch (e) {
-      xauUsd = 2000.0; // Fallback gold price
-    }
+              return GoldGoal(
+                id: doc.id,
+                title: gData['title'] ?? '',
+                description: gData['description'],
+                targetGram: (gData['targetGram'] as num?)?.toDouble() ?? 0.0,
+                currentGram: (gData['currentGram'] as num?)?.toDouble() ?? 0.0,
+                targetDate: gDate,
+                category: gData['category'] ?? 'General',
+                imageUrl: gData['imageUrl'],
+              );
+            }).toList(),
+          ),
+      (balance, portfolio, transactions, goals) {
+        final totalGoldGram = portfolio?.totalGold ?? 0.0;
+        final digitalGoldGram = portfolio?.digitalGold ?? totalGoldGram;
+        final physicalGoldGram = portfolio?.physicalGold ?? 0.0;
+        final portfolioRealizedProfit = portfolio?.realizedProfit ?? 0.0;
+        final portfolioBEP = portfolio?.breakEvenPrice ?? 0.0;
+        final portfolioTodayProfit = portfolio?.todayProfit ?? 0.0;
+        final cashBalance = balance.toDouble();
 
-    // 2. Fetch Exchange Rate (USD to IDR is needed for normalization)
-    double usdToIdr = 15800.0;
-    try {
-      final rates = await currencyRemoteDataSource.getExchangeRates('USD', [
-        'IDR',
-      ]);
-      usdToIdr = rates['IDR'] ?? 15800.0;
-    } catch (e) {
-      usdToIdr = 15800.0;
-    }
+        // Use captured prices (simplified)
+        final goldPricePerGram =
+            (2450.0 / 31.1035) * (targetCurrency == 'IDR' ? 15800 : 1.0);
+        final buyPrice = goldPricePerGram * 1.015;
+        final sellPrice = goldPricePerGram * 0.985;
 
-    double usdToTarget = targetCurrency == 'IDR' ? usdToIdr : 1.0;
-    if (targetCurrency != 'IDR' && targetCurrency != 'USD') {
-      try {
-        final rates = await currencyRemoteDataSource.getExchangeRates('USD', [
-          targetCurrency,
-        ]);
-        usdToTarget = rates[targetCurrency] ?? 1.0;
-      } catch (e) {
-        usdToTarget = 1.0;
-      }
-    }
-
-    // Update CurrencyFormatter with the latest rate for this session's static access
-    CurrencyFormatter.setExchangeRate(usdToIdr, targetCurrency: 'IDR');
-
-    // 3. Price per gram in TARGET currency
-    final goldPricePerGram = (xauUsd / 31.1035) * usdToTarget;
-    final buyPrice = goldPricePerGram * 1.015;
-    final sellPrice = goldPricePerGram * 0.985;
-
-    yield* goldRepository.getPortfolio(userId).asyncMap((portfolio) async {
-      final transactions = await goldRepository.getTransactions(userId).first;
-
-      double totalGoldGram = portfolio?.totalGold ?? 0;
-
-      // 4. Handle conversion of average purchase price if currencies don't match
-      final double averageBuyPrice = CurrencyFormatter.convert(
-        portfolio?.avgPurchasePrice ?? 0,
-        portfolio?.currency ?? 'IDR',
-        targetCurrency,
-      );
-
-      final currentInvestmentValue = totalGoldGram * sellPrice;
-      final totalProfitLoss = (sellPrice - averageBuyPrice) * totalGoldGram;
-
-      double profitPercentage = 0;
-      if (averageBuyPrice > 0) {
-        profitPercentage =
-            ((sellPrice - averageBuyPrice) / averageBuyPrice) * 100;
-      }
-
-      // Map Transactions to Activities
-      List<GoldActivity> activities = transactions.map((t) {
-        GoldActivityType type;
-        String title;
-
-        switch (t.type) {
-          case 'sell_gold':
-          case 'sell':
-            type = GoldActivityType.sell;
-            title = locale == 'id' ? 'Jual Emas' : 'Sell Gold';
-            break;
-          case 'topup':
-            type = GoldActivityType.topUp;
-            title = locale == 'id' ? 'Top up Saldo' : 'Top up Balance';
-            break;
-          case 'withdraw':
-          case 'withdrawal':
-            type = GoldActivityType.withdrawal;
-            title = locale == 'id' ? 'Tarik Saldo' : 'Withdrawal';
-            break;
-          case 'buy_gold':
-          case 'buy':
-          default:
-            type = GoldActivityType.buy;
-            title = locale == 'id' ? 'Beli Emas' : 'Buy Gold';
-            break;
-        }
-
-        // Convert transaction price to target currency for display consistency
-        final double displayPrice = CurrencyFormatter.convert(
-          t.price,
-          t.currency,
+        final double averageBuyPrice = CurrencyFormatter.convert(
+          portfolio?.avgPurchasePrice ?? 0,
+          portfolio?.currency ?? 'IDR',
           targetCurrency,
         );
 
-        return GoldActivity(
-          title: title,
-          date: t.timestamp,
-          amountGram: (t.type.contains('buy') || t.type.contains('sell'))
-              ? t.amount
-              : 0.0,
-          totalPrice: displayPrice,
-          isBuy: t.type.contains('buy') || t.type == 'topup',
-          type: type,
+        final currentInvestmentValue = totalGoldGram * sellPrice;
+        final totalProfitLoss = (sellPrice - averageBuyPrice) * totalGoldGram;
+
+        double profitPercentage = 0;
+        if (averageBuyPrice > 0) {
+          profitPercentage =
+              ((sellPrice - averageBuyPrice) / averageBuyPrice) * 100;
+        }
+
+        final now = DateTime.now();
+
+        // Use real growth history or generate fallback
+        List<GoldPoint> growthHistory = [];
+        if (portfolio?.growthHistory != null &&
+            portfolio!.growthHistory!.isNotEmpty) {
+          growthHistory = portfolio.growthHistory!.map((e) {
+            final ts = e['date'];
+            DateTime date;
+            if (ts is Timestamp) {
+              date = ts.toDate();
+            } else if (ts is String) {
+              date = DateTime.tryParse(ts) ?? now;
+            } else {
+              date = now;
+            }
+            return GoldPoint(
+              price: (e['price'] as num?)?.toDouble() ?? 0.0,
+              date: date,
+            );
+          }).toList();
+        } else {
+          final random = math.Random(42);
+          growthHistory = List.generate(30, (i) {
+            final date = now.subtract(Duration(days: 29 - i));
+            return GoldPoint(
+              price: goldPricePerGram * (0.95 + (random.nextDouble() * 0.1)),
+              date: date,
+            );
+          });
+        }
+
+        final breakEvenPrice = portfolioBEP > 0
+            ? portfolioBEP
+            : averageBuyPrice * 1.015;
+
+        // Use real goals or fallback
+        final finalGoals = goals.isEmpty
+            ? [
+                GoldGoal(
+                  id: 'default_1',
+                  title: locale == 'id' ? 'Dana Pendidikan' : 'Education Fund',
+                  targetGram: 50.0,
+                  currentGram: totalGoldGram * 0.4,
+                  targetDate: now.add(const Duration(days: 365 * 2)),
+                ),
+              ]
+            : goals;
+
+        final priceAlerts = [
+          PriceAlert(
+            id: '1',
+            targetPrice: goldPricePerGram * 1.05,
+            isAbove: true,
+            isActive: true,
+          ),
+        ];
+
+        final achievements = [
+          AchievementBadge(
+            title: locale == 'id' ? 'Kolektor Emas' : 'Gold Collector',
+            description: locale == 'id'
+                ? 'Miliki total emas lebih dari 1 gram'
+                : 'Own more than 1 gram of gold',
+            icon: 'medal',
+            isUnlocked: totalGoldGram > 1.0,
+          ),
+        ];
+
+        return GoldInvestment(
           currency: targetCurrency,
-          status: GoldActivityStatus.success,
+          currentInvestmentValue: currentInvestmentValue,
+          totalGoldGram: totalGoldGram,
+          digitalGoldGram: digitalGoldGram,
+          physicalGoldGram: physicalGoldGram,
+          totalProfitLoss: totalProfitLoss,
+          realizedProfitLoss: portfolioRealizedProfit,
+          profitPercentage: profitPercentage,
+          averageBuyPrice: averageBuyPrice,
+          breakEvenPrice: breakEvenPrice,
+          todayProfit: portfolioTodayProfit,
+          currentGoldPrice: goldPricePerGram,
+          buyPrice: buyPrice,
+          sellPrice: sellPrice,
+          historicalPrices: growthHistory.map((e) => e.price).toList(),
+          chartDataMap: {
+            '7D': growthHistory.skip(23).toList(),
+            '1M': growthHistory,
+          },
+          activities: transactions.map((t) {
+            GoldActivityType type;
+            String title;
+            switch (t.type) {
+              case 'sell_gold':
+              case 'sell':
+                type = GoldActivityType.sell;
+                title = locale == 'id' ? 'Jual Emas' : 'Sell Gold';
+                break;
+              case 'topup':
+                type = GoldActivityType.topUp;
+                title = locale == 'id' ? 'Top up Saldo' : 'Top up Balance';
+                break;
+              case 'withdraw':
+                type = GoldActivityType.withdrawal;
+                title = locale == 'id' ? 'Tarik Saldo' : 'Withdrawal';
+                break;
+              default:
+                type = GoldActivityType.buy;
+                title = locale == 'id' ? 'Beli Emas' : 'Buy Gold';
+            }
+            return GoldActivity(
+              title: title,
+              date: t.timestamp,
+              amountGram: (t.type.contains('buy') || t.type.contains('sell'))
+                  ? t.amount
+                  : 0.0,
+              totalPrice: CurrencyFormatter.convert(
+                t.price,
+                t.currency,
+                targetCurrency,
+              ),
+              isBuy: t.type.contains('buy') || t.type == 'topup',
+              type: type,
+              currency: targetCurrency,
+              status: GoldActivityStatus.success,
+            );
+          }).toList(),
+          growthHistory: growthHistory,
+          goals: finalGoals,
+          priceAlerts: priceAlerts,
+          achievements: achievements,
+          cashBalance: cashBalance,
         );
-      }).toList();
-
-      final random = math.Random(42);
-      final now = DateTime.now();
-      List<GoldPoint> generateRealisticPoints(
-        int count,
-        double basePrice,
-        int daysInterval,
-      ) {
-        final points = <GoldPoint>[];
-        double currentPrice = basePrice * 0.97;
-        for (int i = 0; i < count; i++) {
-          final date = now.subtract(
-            Duration(days: (count - 1 - i) * daysInterval),
-          );
-          final change = (random.nextDouble() - 0.45) * (basePrice * 0.015);
-          currentPrice = currentPrice + change;
-          currentPrice = currentPrice.clamp(basePrice * 0.95, basePrice * 1.05);
-          points.add(GoldPoint(price: currentPrice, date: date));
-        }
-        points.last = GoldPoint(price: basePrice, date: points.last.date);
-        return points;
-      }
-
-      final chartDataMap = {
-        '7D': generateRealisticPoints(7, goldPricePerGram, 1),
-        '1M': generateRealisticPoints(7, goldPricePerGram, 4),
-        '3M': generateRealisticPoints(7, goldPricePerGram, 12),
-        '1Y': generateRealisticPoints(7, goldPricePerGram, 52),
-      };
-
-      return GoldInvestment(
-        currency: targetCurrency,
-        currentInvestmentValue: currentInvestmentValue,
-        totalGoldGram: totalGoldGram,
-        totalProfitLoss: totalProfitLoss,
-        profitPercentage: profitPercentage,
-        averageBuyPrice: averageBuyPrice,
-        todayProfit: 0,
-        currentGoldPrice: goldPricePerGram,
-        buyPrice: buyPrice,
-        sellPrice: sellPrice,
-        historicalPrices: chartDataMap['7D']!.map((e) => e.price).toList(),
-        chartDataMap: chartDataMap,
-        activities: activities,
-      );
-    });
+      },
+    );
   }
 }

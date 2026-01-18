@@ -1,5 +1,8 @@
+// ignore_for_file: use_build_context_synchronously
+
 import 'package:animate_do/animate_do.dart';
 import '../../../../core/components/app_custom_bar.dart';
+import '../../../../core/utils/auth_error_mapper.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -56,7 +59,20 @@ class _RegisterViewState extends ConsumerState<RegisterView> {
           phone = '+62$phone';
         }
 
-        context.push('/otp', extra: {'name': name, 'phoneNumber': phone});
+        ref.read(authViewModelProvider.notifier).signInWithPhone(phone, (
+          verificationId,
+          resendToken,
+        ) {
+          context.push(
+            '/otp',
+            extra: {
+              'name': name,
+              'phoneNumber': phone,
+              'verificationId': verificationId,
+              'resendToken': resendToken,
+            },
+          );
+        });
       }
     }
   }
@@ -69,10 +85,28 @@ class _RegisterViewState extends ConsumerState<RegisterView> {
 
     ref.listen(authViewModelProvider, (previous, next) {
       if (next is AsyncError) {
-        AppToast.show(context, next.error.toString(), isError: true);
+        AppToast.show(
+          context,
+          AuthErrorMapper.getMessage(next.error!, context),
+          isError: true,
+        );
       } else if (next is AsyncData && next.value != null) {
         if (_isEmailRegister) {
-          context.go('/');
+          ref
+              .read(authViewModelProvider.notifier)
+              .sendEmailVerification()
+              .then((_) {
+                context.go('/email-verification');
+              })
+              .catchError((e) {
+                AppToast.show(
+                  context,
+                  l10n.failedToSendVerificationEmail(
+                    AuthErrorMapper.getMessage(e, context),
+                  ),
+                  isError: true,
+                );
+              });
         }
       }
     });

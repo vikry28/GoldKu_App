@@ -7,6 +7,7 @@ import '../../../../core/utils/currency_formatter.dart';
 import '../../../../core/localization/l10n/app_localizations.dart';
 import '../../../wallet/presentation/viewmodels/wallet_viewmodel.dart';
 import '../../../account/presentation/viewmodels/account_view_model.dart';
+import '../../../../core/providers/balance_visibility_provider.dart';
 
 class WalletDashboardSection extends ConsumerWidget {
   const WalletDashboardSection({super.key});
@@ -90,19 +91,43 @@ class WalletDashboardSection extends ConsumerWidget {
                         ),
                       ),
                       SizedBox(height: 2.h),
-                      Text(
-                        CurrencyFormatter.format(
-                          walletState.balance,
-                          locale: locale,
-                          currencyCode: currencyCode,
-                          fromCurrency: 'IDR',
-                        ),
-                        style: TextStyle(
-                          color: isDark ? Colors.white : Colors.black,
-                          fontSize: 20.sp,
-                          fontWeight: FontWeight.w900,
-                          letterSpacing: -0.5,
-                        ),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          Text(
+                            ref.watch(balanceVisibilityProvider)
+                                ? CurrencyFormatter.format(
+                                    walletState.balance,
+                                    locale: locale,
+                                    currencyCode: currencyCode,
+                                    fromCurrency: 'IDR',
+                                  )
+                                : '${currencyCode == 'IDR' ? 'Rp ' : '\$'}••••••••',
+                            style: TextStyle(
+                              color: isDark ? Colors.white : Colors.black,
+                              fontSize: 20.sp,
+                              fontWeight: FontWeight.w900,
+                              letterSpacing: -0.5,
+                            ),
+                          ),
+                          SizedBox(width: 8.w),
+                          GestureDetector(
+                            onTap: () => ref
+                                .read(balanceVisibilityProvider.notifier)
+                                .toggle(),
+                            child: Icon(
+                              ref.watch(balanceVisibilityProvider)
+                                  ? Icons.visibility_outlined
+                                  : Icons.visibility_off_outlined,
+                              size: 16.sp,
+                              color: isDark
+                                  ? Colors.white54
+                                  : const Color(
+                                      0xFF8B6B18,
+                                    ).withValues(alpha: 0.6),
+                            ),
+                          ),
+                        ],
                       ),
                     ],
                   ),

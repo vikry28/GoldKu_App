@@ -1,4 +1,4 @@
-import '../../../../core/models/payment_method.dart';
+import '../../../wallet/data/models/payment_method.dart';
 import '../../../wallet/domain/entities/bank_account.dart';
 
 class BuyGoldState {

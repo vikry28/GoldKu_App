@@ -6,6 +6,7 @@ import '../../data/repositories/dashboard_repository_impl.dart';
 import '../../domain/repositories/dashboard_repository.dart';
 import '../../domain/usecases/get_gold_investment_usecase.dart';
 import '../../../../features/portfolio/data/repositories/firebase_gold_repository.dart';
+import '../../../../features/wallet/data/repositories/wallet_repository_impl.dart';
 import '../../../../core/network/network_providers.dart';
 
 part 'dashboard_di.g.dart';
@@ -30,11 +31,13 @@ DashboardRepository dashboardRepository(Ref ref) {
   final goldPriceDataSource = ref.watch(goldPriceRemoteDataSourceProvider);
   final currencyDataSource = ref.watch(currencyRemoteDataSourceProvider);
   final goldRepo = ref.watch(goldRepositoryProvider);
+  final walletRepo = ref.watch(walletRepositoryProvider);
 
   return DashboardRepositoryImpl(
     goldPriceRemoteDataSource: goldPriceDataSource,
     currencyRemoteDataSource: currencyDataSource,
     goldRepository: goldRepo,
+    walletRepository: walletRepo,
   );
 }
 

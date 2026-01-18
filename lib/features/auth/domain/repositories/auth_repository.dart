@@ -19,6 +19,7 @@ abstract class AuthRepository {
     required Function(String verificationId, int? resendToken) codeSent,
     required Function(String error) verificationFailed,
     required Function(String verificationId) codeAutoRetrievalTimeout,
+    int? forceResendingToken,
   });
   Future<UserEntity> verifyOtp({
     required String verificationId,
@@ -32,4 +33,6 @@ abstract class AuthRepository {
   Future<void> sendPasswordResetEmail(String email);
   Future<void> updatePassword(String newPassword);
   Future<void> deleteAccount();
+  Future<void> sendEmailVerification();
+  Future<bool> checkEmailVerified();
 }

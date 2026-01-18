@@ -14,6 +14,8 @@ class UserModel extends auth.UserEntity {
     this.bio,
     this.address,
     this.createdAt,
+    super.isFaceVerified = false,
+    super.isEmailVerified = false,
   });
 
   @override
@@ -30,6 +32,7 @@ class UserModel extends auth.UserEntity {
       phoneNumber: user.phoneNumber,
       name: user.displayName,
       photoUrl: user.photoURL,
+      isEmailVerified: user.emailVerified,
     );
   }
 
@@ -51,6 +54,8 @@ class UserModel extends auth.UserEntity {
                       ? DateTime.tryParse(json['createdAt'] as String)
                       : null))
           : null,
+      isFaceVerified: json['isFaceVerified'] as bool? ?? false,
+      isEmailVerified: json['isEmailVerified'] as bool? ?? false,
     );
   }
 
@@ -64,6 +69,8 @@ class UserModel extends auth.UserEntity {
       'bio': bio,
       'address': address,
       'createdAt': createdAt?.toIso8601String(),
+      'isFaceVerified': isFaceVerified,
+      'isEmailVerified': isEmailVerified,
     };
   }
 
@@ -76,6 +83,8 @@ class UserModel extends auth.UserEntity {
     Object? bio = _sentinel,
     Object? address = _sentinel,
     DateTime? createdAt,
+    bool? isFaceVerified,
+    bool? isEmailVerified,
   }) {
     return UserModel(
       id: id ?? this.id,
@@ -86,6 +95,8 @@ class UserModel extends auth.UserEntity {
       bio: bio == _sentinel ? this.bio : bio as String?,
       address: address == _sentinel ? this.address : address as String?,
       createdAt: createdAt ?? this.createdAt,
+      isFaceVerified: isFaceVerified ?? this.isFaceVerified,
+      isEmailVerified: isEmailVerified ?? this.isEmailVerified,
     );
   }
 

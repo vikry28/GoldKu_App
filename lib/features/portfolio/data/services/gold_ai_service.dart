@@ -6,7 +6,14 @@ part 'gold_ai_service.g.dart';
 
 @riverpod
 GoldAiService goldAiService(Ref ref) {
-  return GoldAiService(Dio(BaseOptions(baseUrl: 'http://127.0.0.1:8000')));
+  final dio = Dio(
+    BaseOptions(
+      baseUrl: 'http://127.0.0.1:8000',
+      connectTimeout: const Duration(seconds: 5),
+      receiveTimeout: const Duration(seconds: 5),
+    ),
+  );
+  return GoldAiService(dio);
 }
 
 class GoldAiService {
@@ -45,6 +52,23 @@ class GoldAiService {
         trendAnalysis: 'Neutral',
         predictionPrice: currentPrice,
       );
+    }
+  }
+
+  Future<void> trainAI({
+    required List<double> prices,
+    required List<DateTime> dates,
+  }) async {
+    try {
+      await _dio.post(
+        '/train',
+        data: {
+          'prices': prices,
+          'dates': dates.map((d) => d.toIso8601String()).toList(),
+        },
+      );
+    } catch (e) {
+      // Ignore training errors for now
     }
   }
 }

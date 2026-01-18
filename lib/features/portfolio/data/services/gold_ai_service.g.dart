@@ -48,4 +48,4 @@ final class GoldAiServiceProvider
   }
 }
 
-String _$goldAiServiceHash() => r'fa193c438aa3cfcc466d94fd4a6eb79d3d49de1b';
+String _$goldAiServiceHash() => r'7fbf8320affc9329e056e72748e677dc85de31a6';

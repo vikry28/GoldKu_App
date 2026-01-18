@@ -9,12 +9,68 @@ class GoldPoint {
   GoldPoint({required this.price, required this.date});
 }
 
+class GoldGoal {
+  final String id;
+  final String title;
+  final String? description;
+  final double targetGram;
+  final double currentGram;
+  final String? imageUrl;
+  final DateTime? targetDate;
+  final String category; // e.g., 'Education', 'Umrah', 'Wedding'
+
+  GoldGoal({
+    required this.id,
+    required this.title,
+    this.description,
+    required this.targetGram,
+    required this.currentGram,
+    this.imageUrl,
+    this.targetDate,
+    this.category = 'General',
+  });
+
+  double get progress => (currentGram / targetGram).clamp(0.0, 1.0);
+}
+
+class PriceAlert {
+  final String id;
+  final double targetPrice;
+  final bool isAbove;
+  final bool isActive;
+
+  PriceAlert({
+    required this.id,
+    required this.targetPrice,
+    required this.isAbove,
+    required this.isActive,
+  });
+}
+
+class AchievementBadge {
+  final String title;
+  final String description;
+  final String icon;
+  final bool isUnlocked;
+
+  AchievementBadge({
+    required this.title,
+    required this.description,
+    required this.icon,
+    required this.isUnlocked,
+  });
+}
+
 class GoldInvestment {
   final num currentInvestmentValue;
   final double totalGoldGram;
+  final double digitalGoldGram;
+  final double physicalGoldGram;
   final num totalProfitLoss;
+  final num realizedProfitLoss;
   final double profitPercentage;
   final double averageBuyPrice;
+  final double breakEvenPrice;
   final num todayProfit;
   final double currentGoldPrice;
   final double buyPrice;
@@ -23,14 +79,23 @@ class GoldInvestment {
   final List<GoldActivity> activities;
   final List<double> historicalPrices;
   final Map<String, List<GoldPoint>> chartDataMap;
+  final List<GoldPoint> growthHistory;
+  final List<GoldGoal> goals;
+  final List<PriceAlert> priceAlerts;
+  final List<AchievementBadge> achievements;
+  final num cashBalance;
 
   GoldInvestment({
     required this.currency,
     required this.currentInvestmentValue,
     required this.totalGoldGram,
+    this.digitalGoldGram = 0,
+    this.physicalGoldGram = 0,
     required this.totalProfitLoss,
+    this.realizedProfitLoss = 0,
     required this.profitPercentage,
     required this.averageBuyPrice,
+    this.breakEvenPrice = 0,
     required this.todayProfit,
     required this.currentGoldPrice,
     required this.buyPrice,
@@ -38,6 +103,11 @@ class GoldInvestment {
     required this.activities,
     required this.historicalPrices,
     required this.chartDataMap,
+    this.growthHistory = const [],
+    this.goals = const [],
+    this.priceAlerts = const [],
+    this.achievements = const [],
+    this.cashBalance = 0,
   });
 
   factory GoldInvestment.empty() {
@@ -61,9 +131,13 @@ class GoldInvestment {
   GoldInvestment copyWith({
     num? currentInvestmentValue,
     double? totalGoldGram,
+    double? digitalGoldGram,
+    double? physicalGoldGram,
     num? totalProfitLoss,
+    num? realizedProfitLoss,
     double? profitPercentage,
     double? averageBuyPrice,
+    double? breakEvenPrice,
     num? todayProfit,
     double? currentGoldPrice,
     double? buyPrice,
@@ -72,15 +146,24 @@ class GoldInvestment {
     List<GoldActivity>? activities,
     List<double>? historicalPrices,
     Map<String, List<GoldPoint>>? chartDataMap,
+    List<GoldPoint>? growthHistory,
+    List<GoldGoal>? goals,
+    List<PriceAlert>? priceAlerts,
+    List<AchievementBadge>? achievements,
+    num? cashBalance,
   }) {
     return GoldInvestment(
       currency: currency ?? this.currency,
       currentInvestmentValue:
           currentInvestmentValue ?? this.currentInvestmentValue,
       totalGoldGram: totalGoldGram ?? this.totalGoldGram,
+      digitalGoldGram: digitalGoldGram ?? this.digitalGoldGram,
+      physicalGoldGram: physicalGoldGram ?? this.physicalGoldGram,
       totalProfitLoss: totalProfitLoss ?? this.totalProfitLoss,
+      realizedProfitLoss: realizedProfitLoss ?? this.realizedProfitLoss,
       profitPercentage: profitPercentage ?? this.profitPercentage,
       averageBuyPrice: averageBuyPrice ?? this.averageBuyPrice,
+      breakEvenPrice: breakEvenPrice ?? this.breakEvenPrice,
       todayProfit: todayProfit ?? this.todayProfit,
       currentGoldPrice: currentGoldPrice ?? this.currentGoldPrice,
       buyPrice: buyPrice ?? this.buyPrice,
@@ -88,6 +171,11 @@ class GoldInvestment {
       activities: activities ?? this.activities,
       historicalPrices: historicalPrices ?? this.historicalPrices,
       chartDataMap: chartDataMap ?? this.chartDataMap,
+      growthHistory: growthHistory ?? this.growthHistory,
+      goals: goals ?? this.goals,
+      priceAlerts: priceAlerts ?? this.priceAlerts,
+      achievements: achievements ?? this.achievements,
+      cashBalance: cashBalance ?? this.cashBalance,
     );
   }
 }

@@ -116,6 +116,7 @@ class FirebaseAuthRepository implements AuthRepository {
     required Function(String verificationId, int? resendToken) codeSent,
     required Function(String error) verificationFailed,
     required Function(String verificationId) codeAutoRetrievalTimeout,
+    int? forceResendingToken,
   }) async {
     await _auth.verifyPhoneNumber(
       phoneNumber: phoneNumber,
@@ -123,10 +124,12 @@ class FirebaseAuthRepository implements AuthRepository {
         await _auth.signInWithCredential(credential);
       },
       verificationFailed: (FirebaseAuthException e) {
+        AppLogger.error("Phone verification failed: ${e.message}");
         verificationFailed(e.message ?? 'Verification failed');
       },
       codeSent: codeSent,
       codeAutoRetrievalTimeout: codeAutoRetrievalTimeout,
+      forceResendingToken: forceResendingToken,
     );
   }
 
@@ -158,8 +161,22 @@ class FirebaseAuthRepository implements AuthRepository {
 
   @override
   Future<bool> verifyFace(String imagePath) async {
-    await Future.delayed(const Duration(seconds: 2));
-    return true;
+    try {
+      final user = _auth.currentUser;
+      if (user == null) throw Exception('User not logged in');
+
+      // In real app, we would upload to storage and call ML service
+      await Future.delayed(const Duration(seconds: 2));
+
+      await FirebaseFirestore.instance.collection('users').doc(user.uid).update(
+        {'isFaceVerified': true},
+      );
+
+      return true;
+    } catch (e) {
+      AppLogger.error('Error verifying face: $e');
+      return false;
+    }
   }
 
   @override
@@ -190,6 +207,8 @@ class FirebaseAuthRepository implements AuthRepository {
         'createdAt': FieldValue.serverTimestamp(),
         'lastLogin': FieldValue.serverTimestamp(),
         'role': 'user',
+        'isFaceVerified': user.isFaceVerified,
+        'isEmailVerified': user.isEmailVerified,
       }, SetOptions(merge: true));
 
       batch.set(walletRef, {
@@ -236,6 +255,10 @@ class FirebaseAuthRepository implements AuthRepository {
           phoneNumber: data['phoneNumber'],
           name: data['name'],
           photoUrl: data['photoUrl'],
+          isFaceVerified: data['isFaceVerified'] ?? false,
+          isEmailVerified: _auth.currentUser?.uid == uid
+              ? (_auth.currentUser?.emailVerified ?? false)
+              : (data['isEmailVerified'] ?? false),
         );
       }
       return null;
@@ -275,5 +298,25 @@ class FirebaseAuthRepository implements AuthRepository {
     } else {
       throw Exception('User not logged in');
     }
+  }
+
+  @override
+  Future<void> sendEmailVerification() async {
+    final user = _auth.currentUser;
+    if (user != null) {
+      await user.sendEmailVerification();
+    } else {
+      throw Exception('User not logged in');
+    }
+  }
+
+  @override
+  Future<bool> checkEmailVerified() async {
+    final user = _auth.currentUser;
+    if (user != null) {
+      await user.reload();
+      return _auth.currentUser?.emailVerified ?? false;
+    }
+    return false;
   }
 }

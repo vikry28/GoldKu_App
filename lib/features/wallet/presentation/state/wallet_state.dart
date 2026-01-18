@@ -1,4 +1,4 @@
-import '../../../../core/models/payment_method.dart';
+import '../../data/models/payment_method.dart';
 import '../../domain/entities/bank_account.dart';
 
 class WalletState {

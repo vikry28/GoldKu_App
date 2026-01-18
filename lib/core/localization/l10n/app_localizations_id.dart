@@ -1020,4 +1020,191 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get downloadAppNow => 'Unduh aplikasi GoldKu sekarang!';
+
+  @override
+  String get verificationSuccessful => 'Verifikasi Berhasil';
+
+  @override
+  String get emailNotVerifiedYet =>
+      'Email belum terverifikasi. Silakan cek inbox Anda.';
+
+  @override
+  String get emailVerificationResent => 'Email verifikasi dikirim ulang.';
+
+  @override
+  String get verifyYourEmail => 'Verifikasi Email Anda';
+
+  @override
+  String emailVerificationSentTo(Object email) {
+    return 'Kami telah mengirimkan link verifikasi ke\n$email';
+  }
+
+  @override
+  String get iHaveVerified => 'Saya Sudah Verifikasi';
+
+  @override
+  String get resendEmail => 'Kirim Ulang Email';
+
+  @override
+  String get sendingVerificationEmail => 'Mengirim email verifikasi...';
+
+  @override
+  String failedToSendVerificationEmail(Object error) {
+    return 'Gagal mengirim email verifikasi: $error';
+  }
+
+  @override
+  String get authInvalidEmail => 'Format alamat email tidak valid.';
+
+  @override
+  String get authUserDisabled => 'Akun pengguna ini telah dinonaktifkan.';
+
+  @override
+  String get authUserNotFound =>
+      'Tidak ada pengguna ditemukan dengan email ini.';
+
+  @override
+  String get authWrongPassword => 'Kata sandi salah.';
+
+  @override
+  String get authEmailAlreadyInUse => 'Email sudah digunakan oleh akun lain.';
+
+  @override
+  String get authWeakPassword => 'Kata sandi terlalu lemah.';
+
+  @override
+  String get authOperationNotAllowed => 'Operasi tidak diizinkan.';
+
+  @override
+  String get authTooManyRequests =>
+      'Terlalu banyak permintaan. Silakan coba lagi nanti.';
+
+  @override
+  String get authNetworkRequestFailed =>
+      'Kesalahan jaringan. Silakan periksa koneksi Anda.';
+
+  @override
+  String get authInvalidVerificationCode => 'Kode OTP tidak valid.';
+
+  @override
+  String get authInvalidVerificationId => 'ID verifikasi tidak valid.';
+
+  @override
+  String get authCredentialAlreadyInUse =>
+      'Kredensial ini sudah dikaitkan dengan akun pengguna yang berbeda.';
+
+  @override
+  String authUnknownError(Object error) {
+    return 'Terjadi kesalahan autentikasi yang tidak diketahui: $error';
+  }
+
+  @override
+  String get portfolioTrend => 'Tren Portofolio (30 Hari)';
+
+  @override
+  String get detailedPlAnalysis => 'Analisis Laba/Rugi Detail';
+
+  @override
+  String get unrealizedPl => 'L/R Belum Terealisasi';
+
+  @override
+  String get realizedProfit => 'Laba Terealisasi';
+
+  @override
+  String get breakEvenPoint => 'Titik Impas (BEP)';
+
+  @override
+  String get investmentGoals => 'Target Investasi';
+
+  @override
+  String get addGoal => 'Tambah Target';
+
+  @override
+  String get noActiveAlerts => 'Tidak ada alarm aktif';
+
+  @override
+  String get notifyPriceExceeds => 'Beri tahu jika harga melebihi';
+
+  @override
+  String get notifyPriceDrops => 'Beri tahu jika harga di bawah';
+
+  @override
+  String get achievements => 'Pencapaian';
+
+  @override
+  String get exportReport => 'Ekspor Laporan';
+
+  @override
+  String get exportSuccess => 'Laporan berhasil diekspor';
+
+  @override
+  String get target => 'Target';
+
+  @override
+  String get current => 'Sekarang';
+
+  @override
+  String get estDate => 'Estimasi tgl';
+
+  @override
+  String get aboveBep => 'Di atas BEP';
+
+  @override
+  String get belowBep => 'Di bawah BEP';
+
+  @override
+  String get digitalGold => 'Tabungan Emas';
+
+  @override
+  String get goldCollector => 'Kolektor Emas';
+
+  @override
+  String get goldCollectorDesc => 'Miliki total emas lebih dari 1 gram';
+
+  @override
+  String get patientSaver => 'Penabung Sabar';
+
+  @override
+  String get patientSaverDesc =>
+      'Melakukan investasi selama 3 bulan berturut-turut';
+
+  @override
+  String get last30Days => '30 Hari Terakhir';
+
+  @override
+  String get deleteGoal => 'Hapus Target';
+
+  @override
+  String get deleteGoalConfirm =>
+      'Apakah Anda yakin ingin menghapus target investasi ini? Tindakan ini tidak dapat dibatalkan.';
+
+  @override
+  String get goalDeleted => 'Target investasi berhasil dihapus';
+
+  @override
+  String get goalAdded => 'Target investasi berhasil ditambahkan!';
+
+  @override
+  String get goalUpdated => 'Target investasi berhasil diperbarui';
+
+  @override
+  String get addGoalTitle => 'Tambah Target Baru';
+
+  @override
+  String get editGoalTitle => 'Edit Target';
+
+  @override
+  String get goalName => 'Nama Target';
+
+  @override
+  String get goalTargetGram => 'Target Emas (Gram)';
+
+  @override
+  String get goalDescription => 'Deskripsi (Opsional)';
+
+  @override
+  String get goalTargetDate => 'Target Waktu (Tahunan)';
+
+  @override
+  String get saveGoal => 'Simpan Target';
 }

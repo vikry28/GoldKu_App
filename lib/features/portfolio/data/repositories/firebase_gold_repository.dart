@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../../../core/utils/currency_formatter.dart';
+import '../../../dashboard/domain/entities/gold_investment.dart';
 import '../../domain/repositories/gold_repository.dart';
 
 part 'firebase_gold_repository.g.dart';
@@ -200,7 +201,64 @@ class FirebaseGoldRepository implements GoldRepository {
         avgPurchasePrice: (data['avgPurchasePrice'] as num?)?.toDouble() ?? 0.0,
         lastProfit: (data['lastProfit'] as num?)?.toInt() ?? 0,
         currency: data['currency'] as String? ?? 'IDR',
+        digitalGold: (data['digitalGold'] as num?)?.toDouble(),
+        physicalGold: (data['physicalGold'] as num?)?.toDouble(),
+        realizedProfit: (data['realizedProfit'] as num?)?.toDouble(),
+        breakEvenPrice: (data['breakEvenPrice'] as num?)?.toDouble(),
+        todayProfit: (data['todayProfit'] as num?)?.toDouble(),
+        growthHistory: (data['growthHistory'] as List?)
+            ?.map((e) => Map<String, dynamic>.from(e))
+            .toList(),
       );
     });
+  }
+
+  @override
+  Future<void> addGoal(String userId, dynamic goal) async {
+    final g = goal as GoldGoal;
+    await _firestore.collection('users').doc(userId).collection('goals').add({
+      'title': g.title,
+      'description': g.description,
+      'targetGram': g.targetGram,
+      'currentGram': g.currentGram,
+      'category': g.category,
+      'targetDate': g.targetDate != null
+          ? Timestamp.fromDate(g.targetDate!)
+          : null,
+      'imageUrl': g.imageUrl,
+      'createdAt': FieldValue.serverTimestamp(),
+    });
+  }
+
+  @override
+  Future<void> updateGoal(String userId, dynamic goal) async {
+    final g = goal as GoldGoal;
+    await _firestore
+        .collection('users')
+        .doc(userId)
+        .collection('goals')
+        .doc(g.id)
+        .update({
+          'title': g.title,
+          'description': g.description,
+          'targetGram': g.targetGram,
+          'currentGram': g.currentGram,
+          'category': g.category,
+          'targetDate': g.targetDate != null
+              ? Timestamp.fromDate(g.targetDate!)
+              : null,
+          'imageUrl': g.imageUrl,
+          'updatedAt': FieldValue.serverTimestamp(),
+        });
+  }
+
+  @override
+  Future<void> deleteGoal(String userId, String goalId) async {
+    await _firestore
+        .collection('users')
+        .doc(userId)
+        .collection('goals')
+        .doc(goalId)
+        .delete();
   }
 }

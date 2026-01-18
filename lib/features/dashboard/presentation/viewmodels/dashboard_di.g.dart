@@ -165,7 +165,7 @@ final class DashboardRepositoryProvider
 }
 
 String _$dashboardRepositoryHash() =>
-    r'91702538b6899b9d5a924148456c31cf002065aa';
+    r'be56399dd143778d7a01201e7de722710edb8ecb';
 
 /// Get Gold Investment Use Case Provider
 

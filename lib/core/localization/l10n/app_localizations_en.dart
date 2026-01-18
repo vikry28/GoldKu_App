@@ -1016,4 +1016,190 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get downloadAppNow => 'Download the GoldKu app now!';
+
+  @override
+  String get verificationSuccessful => 'Verification Successful';
+
+  @override
+  String get emailNotVerifiedYet =>
+      'Email has not been verified yet. Please check your inbox.';
+
+  @override
+  String get emailVerificationResent => 'Verification email has been resent.';
+
+  @override
+  String get verifyYourEmail => 'Verify Your Email';
+
+  @override
+  String emailVerificationSentTo(Object email) {
+    return 'We have sent a verification link to\n$email';
+  }
+
+  @override
+  String get iHaveVerified => 'I Have Verified';
+
+  @override
+  String get resendEmail => 'Resend Email';
+
+  @override
+  String get sendingVerificationEmail => 'Sending verification email...';
+
+  @override
+  String failedToSendVerificationEmail(Object error) {
+    return 'Failed to send verification email: $error';
+  }
+
+  @override
+  String get authInvalidEmail => 'Invalid email address format.';
+
+  @override
+  String get authUserDisabled => 'This user account has been disabled.';
+
+  @override
+  String get authUserNotFound => 'No user found with this email.';
+
+  @override
+  String get authWrongPassword => 'Incorrect password.';
+
+  @override
+  String get authEmailAlreadyInUse =>
+      'Email is already in use by another account.';
+
+  @override
+  String get authWeakPassword => 'Password is too weak.';
+
+  @override
+  String get authOperationNotAllowed => 'Operation not allowed.';
+
+  @override
+  String get authTooManyRequests =>
+      'Too many requests. Please try again later.';
+
+  @override
+  String get authNetworkRequestFailed =>
+      'Network error. Please check your connection.';
+
+  @override
+  String get authInvalidVerificationCode => 'Invalid OTP code.';
+
+  @override
+  String get authInvalidVerificationId => 'Invalid verification ID.';
+
+  @override
+  String get authCredentialAlreadyInUse =>
+      'This credential is already associated with a different user account.';
+
+  @override
+  String authUnknownError(Object error) {
+    return 'An unknown authentication error occurred: $error';
+  }
+
+  @override
+  String get portfolioTrend => 'Portfolio Growth (30D)';
+
+  @override
+  String get detailedPlAnalysis => 'Detailed P/L Analysis';
+
+  @override
+  String get unrealizedPl => 'Unrealized P/L';
+
+  @override
+  String get realizedProfit => 'Realized Profit';
+
+  @override
+  String get breakEvenPoint => 'Break-Even Point (BEP)';
+
+  @override
+  String get investmentGoals => 'Investment Goals';
+
+  @override
+  String get addGoal => 'Add Goal';
+
+  @override
+  String get noActiveAlerts => 'No active alerts';
+
+  @override
+  String get notifyPriceExceeds => 'Notify when price exceeds';
+
+  @override
+  String get notifyPriceDrops => 'Notify when price drops below';
+
+  @override
+  String get achievements => 'Achievements';
+
+  @override
+  String get exportReport => 'Export Report';
+
+  @override
+  String get exportSuccess => 'Report exported successfully';
+
+  @override
+  String get target => 'Target';
+
+  @override
+  String get current => 'Current';
+
+  @override
+  String get estDate => 'Est. date';
+
+  @override
+  String get aboveBep => 'Above BEP';
+
+  @override
+  String get belowBep => 'Below BEP';
+
+  @override
+  String get digitalGold => 'Digital Gold';
+
+  @override
+  String get goldCollector => 'Gold Collector';
+
+  @override
+  String get goldCollectorDesc => 'Own more than 1 gram of gold';
+
+  @override
+  String get patientSaver => 'Patient Saver';
+
+  @override
+  String get patientSaverDesc => 'Invest for 3 consecutive months';
+
+  @override
+  String get last30Days => 'Last 30 Days';
+
+  @override
+  String get deleteGoal => 'Delete Goal';
+
+  @override
+  String get deleteGoalConfirm =>
+      'Are you sure you want to delete this investment goal? This action cannot be undone.';
+
+  @override
+  String get goalDeleted => 'Investment goal successfully deleted';
+
+  @override
+  String get goalAdded => 'Investment goal successfully added!';
+
+  @override
+  String get goalUpdated => 'Investment goal successfully updated';
+
+  @override
+  String get addGoalTitle => 'Add New Goal';
+
+  @override
+  String get editGoalTitle => 'Edit Goal';
+
+  @override
+  String get goalName => 'Goal Name';
+
+  @override
+  String get goalTargetGram => 'Gold Target (Gram)';
+
+  @override
+  String get goalDescription => 'Description (Optional)';
+
+  @override
+  String get goalTargetDate => 'Target Date (Yearly)';
+
+  @override
+  String get saveGoal => 'Save Goal';
 }

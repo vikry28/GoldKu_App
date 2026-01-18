@@ -2017,6 +2017,354 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Download the GoldKu app now!'**
   String get downloadAppNow;
+
+  /// No description provided for @verificationSuccessful.
+  ///
+  /// In en, this message translates to:
+  /// **'Verification Successful'**
+  String get verificationSuccessful;
+
+  /// No description provided for @emailNotVerifiedYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Email has not been verified yet. Please check your inbox.'**
+  String get emailNotVerifiedYet;
+
+  /// No description provided for @emailVerificationResent.
+  ///
+  /// In en, this message translates to:
+  /// **'Verification email has been resent.'**
+  String get emailVerificationResent;
+
+  /// No description provided for @verifyYourEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify Your Email'**
+  String get verifyYourEmail;
+
+  /// No description provided for @emailVerificationSentTo.
+  ///
+  /// In en, this message translates to:
+  /// **'We have sent a verification link to\n{email}'**
+  String emailVerificationSentTo(Object email);
+
+  /// No description provided for @iHaveVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'I Have Verified'**
+  String get iHaveVerified;
+
+  /// No description provided for @resendEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Resend Email'**
+  String get resendEmail;
+
+  /// No description provided for @sendingVerificationEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending verification email...'**
+  String get sendingVerificationEmail;
+
+  /// No description provided for @failedToSendVerificationEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to send verification email: {error}'**
+  String failedToSendVerificationEmail(Object error);
+
+  /// No description provided for @authInvalidEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid email address format.'**
+  String get authInvalidEmail;
+
+  /// No description provided for @authUserDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'This user account has been disabled.'**
+  String get authUserDisabled;
+
+  /// No description provided for @authUserNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No user found with this email.'**
+  String get authUserNotFound;
+
+  /// No description provided for @authWrongPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Incorrect password.'**
+  String get authWrongPassword;
+
+  /// No description provided for @authEmailAlreadyInUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Email is already in use by another account.'**
+  String get authEmailAlreadyInUse;
+
+  /// No description provided for @authWeakPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Password is too weak.'**
+  String get authWeakPassword;
+
+  /// No description provided for @authOperationNotAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Operation not allowed.'**
+  String get authOperationNotAllowed;
+
+  /// No description provided for @authTooManyRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many requests. Please try again later.'**
+  String get authTooManyRequests;
+
+  /// No description provided for @authNetworkRequestFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Network error. Please check your connection.'**
+  String get authNetworkRequestFailed;
+
+  /// No description provided for @authInvalidVerificationCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid OTP code.'**
+  String get authInvalidVerificationCode;
+
+  /// No description provided for @authInvalidVerificationId.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid verification ID.'**
+  String get authInvalidVerificationId;
+
+  /// No description provided for @authCredentialAlreadyInUse.
+  ///
+  /// In en, this message translates to:
+  /// **'This credential is already associated with a different user account.'**
+  String get authCredentialAlreadyInUse;
+
+  /// No description provided for @authUnknownError.
+  ///
+  /// In en, this message translates to:
+  /// **'An unknown authentication error occurred: {error}'**
+  String authUnknownError(Object error);
+
+  /// No description provided for @portfolioTrend.
+  ///
+  /// In en, this message translates to:
+  /// **'Portfolio Growth (30D)'**
+  String get portfolioTrend;
+
+  /// No description provided for @detailedPlAnalysis.
+  ///
+  /// In en, this message translates to:
+  /// **'Detailed P/L Analysis'**
+  String get detailedPlAnalysis;
+
+  /// No description provided for @unrealizedPl.
+  ///
+  /// In en, this message translates to:
+  /// **'Unrealized P/L'**
+  String get unrealizedPl;
+
+  /// No description provided for @realizedProfit.
+  ///
+  /// In en, this message translates to:
+  /// **'Realized Profit'**
+  String get realizedProfit;
+
+  /// No description provided for @breakEvenPoint.
+  ///
+  /// In en, this message translates to:
+  /// **'Break-Even Point (BEP)'**
+  String get breakEvenPoint;
+
+  /// No description provided for @investmentGoals.
+  ///
+  /// In en, this message translates to:
+  /// **'Investment Goals'**
+  String get investmentGoals;
+
+  /// No description provided for @addGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Goal'**
+  String get addGoal;
+
+  /// No description provided for @noActiveAlerts.
+  ///
+  /// In en, this message translates to:
+  /// **'No active alerts'**
+  String get noActiveAlerts;
+
+  /// No description provided for @notifyPriceExceeds.
+  ///
+  /// In en, this message translates to:
+  /// **'Notify when price exceeds'**
+  String get notifyPriceExceeds;
+
+  /// No description provided for @notifyPriceDrops.
+  ///
+  /// In en, this message translates to:
+  /// **'Notify when price drops below'**
+  String get notifyPriceDrops;
+
+  /// No description provided for @achievements.
+  ///
+  /// In en, this message translates to:
+  /// **'Achievements'**
+  String get achievements;
+
+  /// No description provided for @exportReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Export Report'**
+  String get exportReport;
+
+  /// No description provided for @exportSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Report exported successfully'**
+  String get exportSuccess;
+
+  /// No description provided for @target.
+  ///
+  /// In en, this message translates to:
+  /// **'Target'**
+  String get target;
+
+  /// No description provided for @current.
+  ///
+  /// In en, this message translates to:
+  /// **'Current'**
+  String get current;
+
+  /// No description provided for @estDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Est. date'**
+  String get estDate;
+
+  /// No description provided for @aboveBep.
+  ///
+  /// In en, this message translates to:
+  /// **'Above BEP'**
+  String get aboveBep;
+
+  /// No description provided for @belowBep.
+  ///
+  /// In en, this message translates to:
+  /// **'Below BEP'**
+  String get belowBep;
+
+  /// No description provided for @digitalGold.
+  ///
+  /// In en, this message translates to:
+  /// **'Digital Gold'**
+  String get digitalGold;
+
+  /// No description provided for @goldCollector.
+  ///
+  /// In en, this message translates to:
+  /// **'Gold Collector'**
+  String get goldCollector;
+
+  /// No description provided for @goldCollectorDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Own more than 1 gram of gold'**
+  String get goldCollectorDesc;
+
+  /// No description provided for @patientSaver.
+  ///
+  /// In en, this message translates to:
+  /// **'Patient Saver'**
+  String get patientSaver;
+
+  /// No description provided for @patientSaverDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Invest for 3 consecutive months'**
+  String get patientSaverDesc;
+
+  /// No description provided for @last30Days.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 30 Days'**
+  String get last30Days;
+
+  /// No description provided for @deleteGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Goal'**
+  String get deleteGoal;
+
+  /// No description provided for @deleteGoalConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to delete this investment goal? This action cannot be undone.'**
+  String get deleteGoalConfirm;
+
+  /// No description provided for @goalDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Investment goal successfully deleted'**
+  String get goalDeleted;
+
+  /// No description provided for @goalAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Investment goal successfully added!'**
+  String get goalAdded;
+
+  /// No description provided for @goalUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Investment goal successfully updated'**
+  String get goalUpdated;
+
+  /// No description provided for @addGoalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add New Goal'**
+  String get addGoalTitle;
+
+  /// No description provided for @editGoalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Goal'**
+  String get editGoalTitle;
+
+  /// No description provided for @goalName.
+  ///
+  /// In en, this message translates to:
+  /// **'Goal Name'**
+  String get goalName;
+
+  /// No description provided for @goalTargetGram.
+  ///
+  /// In en, this message translates to:
+  /// **'Gold Target (Gram)'**
+  String get goalTargetGram;
+
+  /// No description provided for @goalDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Description (Optional)'**
+  String get goalDescription;
+
+  /// No description provided for @goalTargetDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Target Date (Yearly)'**
+  String get goalTargetDate;
+
+  /// No description provided for @saveGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Save Goal'**
+  String get saveGoal;
 }
 
 class _AppLocalizationsDelegate

@@ -1,7 +1,8 @@
 import 'package:animate_do/animate_do.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:hugeicons/hugeicons.dart';
+import 'package:goldku_app/core/components/app_image.dart';
+import 'package:goldku_app/core/constants/app_assets.dart';
 import '../../../../../core/constants/app_colors.dart';
 
 class AuthLogo extends StatelessWidget {
@@ -22,10 +23,11 @@ class AuthLogo extends StatelessWidget {
               width: 2,
             ),
           ),
-          child: HugeIcon(
-            icon: HugeIcons.strokeRoundedGold,
-            size: 60.sp,
-            color: AppColors.primary,
+          child: AppImage(
+            imageUrl: AppAssets.logoTransfran,
+            width: 70.w,
+            height: 70.h,
+            fit: BoxFit.contain,
           ),
         ),
       ),
