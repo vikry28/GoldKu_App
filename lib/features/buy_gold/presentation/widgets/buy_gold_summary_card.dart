@@ -7,18 +7,16 @@ import '../../../../../core/localization/l10n/app_localizations.dart';
 
 class BuyGoldSummaryCard extends StatelessWidget {
   final bool isDark;
-  final bool isInRupiah;
-  final double amountVal;
-  final double currentPrice;
+  final double grams;
+  final double subtotal;
   final bool isBuyMode;
   final String currencyCode;
 
   const BuyGoldSummaryCard({
     super.key,
     required this.isDark,
-    required this.isInRupiah,
-    required this.amountVal,
-    required this.currentPrice,
+    required this.grams,
+    required this.subtotal,
     required this.currencyCode,
     this.isBuyMode = true,
   });
@@ -28,15 +26,7 @@ class BuyGoldSummaryCard extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final locale = Localizations.localeOf(context).languageCode;
 
-    double grams;
-    double price;
-    if (isInRupiah) {
-      price = amountVal;
-      grams = currentPrice > 0 ? price / currentPrice : 0;
-    } else {
-      grams = amountVal;
-      price = grams * currentPrice;
-    }
+    final price = subtotal;
 
     return Container(
       padding: EdgeInsets.all(22.w),

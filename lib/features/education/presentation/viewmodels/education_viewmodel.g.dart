@@ -9,54 +9,6 @@ part of 'education_viewmodel.dart';
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
 
-@ProviderFor(educationRepository)
-final educationRepositoryProvider = EducationRepositoryProvider._();
-
-final class EducationRepositoryProvider
-    extends
-        $FunctionalProvider<
-          EducationRepository,
-          EducationRepository,
-          EducationRepository
-        >
-    with $Provider<EducationRepository> {
-  EducationRepositoryProvider._()
-    : super(
-        from: null,
-        argument: null,
-        retry: null,
-        name: r'educationRepositoryProvider',
-        isAutoDispose: true,
-        dependencies: null,
-        $allTransitiveDependencies: null,
-      );
-
-  @override
-  String debugGetCreateSourceHash() => _$educationRepositoryHash();
-
-  @$internal
-  @override
-  $ProviderElement<EducationRepository> $createElement(
-    $ProviderPointer pointer,
-  ) => $ProviderElement(pointer);
-
-  @override
-  EducationRepository create(Ref ref) {
-    return educationRepository(ref);
-  }
-
-  /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(EducationRepository value) {
-    return $ProviderOverride(
-      origin: this,
-      providerOverride: $SyncValueProvider<EducationRepository>(value),
-    );
-  }
-}
-
-String _$educationRepositoryHash() =>
-    r'8d5717d0f90094a254b2fb98c0c3c272ffeec7f8';
-
 @ProviderFor(EducationCategoryNotifier)
 final educationCategoryProvider = EducationCategoryNotifierProvider._();
 
@@ -204,7 +156,7 @@ final class EducationArticlesStreamProvider
 }
 
 String _$educationArticlesStreamHash() =>
-    r'047b6ac114c6aba543e15bc135e0546b4883c847';
+    r'7dab281e18f1932cbf12752a8ad8312a5a5b0c1a';
 
 @ProviderFor(EducationViewModel)
 final educationViewModelProvider = EducationViewModelProvider._();

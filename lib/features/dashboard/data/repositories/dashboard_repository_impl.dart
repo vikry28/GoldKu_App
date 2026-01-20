@@ -108,16 +108,23 @@ class DashboardRepositoryImpl implements DashboardRepository {
               date = now;
             }
             return GoldPoint(
-              price: (e['price'] as num?)?.toDouble() ?? 0.0,
+              // Convert stored price to target currency
+              price: CurrencyFormatter.convert(
+                (e['price'] as num?)?.toDouble() ?? 0.0,
+                portfolio.currency,
+                targetCurrency,
+              ),
               date: date,
             );
           }).toList();
         } else {
           final random = math.Random(42);
+          // Revert to 30 days of fallback data with realistic prices
           growthHistory = List.generate(30, (i) {
             final date = now.subtract(Duration(days: 29 - i));
+            // Slight variation (within 2% range) around current gold price
             return GoldPoint(
-              price: goldPricePerGram * (0.95 + (random.nextDouble() * 0.1)),
+              price: goldPricePerGram * (0.98 + (random.nextDouble() * 0.04)),
               date: date,
             );
           });
@@ -177,8 +184,14 @@ class DashboardRepositoryImpl implements DashboardRepository {
           sellPrice: sellPrice,
           historicalPrices: growthHistory.map((e) => e.price).toList(),
           chartDataMap: {
-            '7D': growthHistory.skip(23).toList(),
-            '1M': growthHistory,
+            '7D': growthHistory.length >= 7
+                ? growthHistory.sublist(growthHistory.length - 7)
+                : growthHistory,
+            '1M': growthHistory.length >= 30
+                ? growthHistory.sublist(growthHistory.length - 30)
+                : growthHistory,
+            '3M': growthHistory, // Using 30d as fallback for 3M
+            '1Y': growthHistory, // Using 30d as fallback for 1Y
           },
           activities: transactions.map((t) {
             GoldActivityType type;
@@ -189,19 +202,27 @@ class DashboardRepositoryImpl implements DashboardRepository {
                 type = GoldActivityType.sell;
                 title = locale == 'id' ? 'Jual Emas' : 'Sell Gold';
                 break;
+              case 'top_up':
               case 'topup':
                 type = GoldActivityType.topUp;
-                title = locale == 'id' ? 'Top up Saldo' : 'Top up Balance';
+                title = locale == 'id' ? 'Top-up Saldo' : 'Top-up Balance';
                 break;
+              case 'withdrawal':
               case 'withdraw':
                 type = GoldActivityType.withdrawal;
                 title = locale == 'id' ? 'Tarik Saldo' : 'Withdrawal';
+                break;
+              case 'transfer':
+                type = GoldActivityType.transfer;
+                title = locale == 'id' ? 'Transfer' : 'Transfer';
                 break;
               default:
                 type = GoldActivityType.buy;
                 title = locale == 'id' ? 'Beli Emas' : 'Buy Gold';
             }
             return GoldActivity(
+              id: t.id,
+              formattedId: t.formattedId,
               title: title,
               date: t.timestamp,
               amountGram: (t.type.contains('buy') || t.type.contains('sell'))
@@ -212,7 +233,7 @@ class DashboardRepositoryImpl implements DashboardRepository {
                 t.currency,
                 targetCurrency,
               ),
-              isBuy: t.type.contains('buy') || t.type == 'topup',
+              isBuy: t.type.contains('buy') || t.type.contains('top'),
               type: type,
               currency: targetCurrency,
               status: GoldActivityStatus.success,

@@ -15,11 +15,14 @@ class BuyGoldState {
   final String currency;
   final List<PaymentMethod> paymentMethods;
   final List<BankAccount> bankAccounts;
+  final double grams;
+  final double subtotal;
+  final double adminFee;
+  final double total;
+  final String? lastTransactionId;
 
   bool get isBuy => selectedChartTab == 0;
   bool get isSell => selectedChartTab == 1;
-
-  double get totalAmount => double.tryParse(amount) ?? 0.0;
 
   BuyGoldState({
     this.isInRupiah = true,
@@ -35,6 +38,11 @@ class BuyGoldState {
     this.currency = 'IDR',
     this.paymentMethods = const [],
     this.bankAccounts = const [],
+    this.grams = 0,
+    this.subtotal = 0,
+    this.adminFee = 0,
+    this.total = 0,
+    this.lastTransactionId,
   });
 
   BuyGoldState copyWith({
@@ -51,6 +59,11 @@ class BuyGoldState {
     String? currency,
     List<PaymentMethod>? paymentMethods,
     List<BankAccount>? bankAccounts,
+    double? grams,
+    double? subtotal,
+    double? adminFee,
+    double? total,
+    String? lastTransactionId,
   }) {
     return BuyGoldState(
       isInRupiah: isInRupiah ?? this.isInRupiah,
@@ -68,6 +81,11 @@ class BuyGoldState {
       currency: currency ?? this.currency,
       paymentMethods: paymentMethods ?? this.paymentMethods,
       bankAccounts: bankAccounts ?? this.bankAccounts,
+      grams: grams ?? this.grams,
+      subtotal: subtotal ?? this.subtotal,
+      adminFee: adminFee ?? this.adminFee,
+      total: total ?? this.total,
+      lastTransactionId: lastTransactionId ?? this.lastTransactionId,
     );
   }
 }

@@ -7,6 +7,7 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/localization/l10n/app_localizations.dart';
 import '../../../../core/components/app_toast.dart';
 import '../../../../core/components/app_custom_bar.dart';
+import '../../../../core/components/export_report_sheet.dart';
 import '../state/transaction_state.dart';
 import '../viewmodels/portfolio_viewmodel.dart';
 import '../viewmodels/portfolio_ai_viewmodel.dart';
@@ -91,7 +92,19 @@ class PortfolioView extends ConsumerWidget {
               size: 22.sp,
             ),
             onPressed: () {
-              AppToast.show(context, l10n.exportSuccess, isError: false);
+              showModalBottomSheet(
+                context: context,
+                backgroundColor: Colors.transparent,
+                isScrollControlled: true,
+                builder: (context) => ExportReportSheet(
+                  onExport: (format) {
+                    ref
+                        .read(portfolioViewModelProvider.notifier)
+                        .exportReport(format);
+                    AppToast.show(context, l10n.exportSuccess, isSuccess: true);
+                  },
+                ),
+              );
             },
           ),
         ],

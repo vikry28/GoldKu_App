@@ -14,6 +14,8 @@ import '../../../../core/localization/l10n/app_localizations.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/utils/currency_formatter.dart';
 import '../../../account/presentation/viewmodels/account_view_model.dart';
+import '../../../../core/components/transaction_success_sheet.dart';
+import '../../../dashboard/domain/entities/gold_investment.dart';
 import '../../domain/entities/bank_account.dart';
 import '../viewmodels/wallet_viewmodel.dart';
 
@@ -88,8 +90,39 @@ class _WithdrawViewState extends ConsumerState<WithdrawView> {
               .read(walletViewModelProvider.notifier)
               .withdraw(amount, bankAccountId: _selectedBankId);
           if (!mounted) return;
-          AppToast.show(context, l10n.withdrawProcessMsg, isSuccess: true);
-          context.pop();
+
+          final walletState = ref.read(walletViewModelProvider);
+          final currencyCode = ref.read(accountViewModelProvider).currency;
+          final activity = GoldActivity(
+            id: walletState.lastTransactionId ?? '',
+            title: l10n.withdrawal,
+            date: DateTime.now(),
+            amountGram: 0,
+            totalPrice: amount,
+            isBuy: false,
+            type: GoldActivityType.withdrawal,
+            status: GoldActivityStatus.success,
+            currency: currencyCode,
+          );
+
+          showModalBottomSheet(
+            context: context,
+            isScrollControlled: true,
+            backgroundColor: Colors.transparent,
+            builder: (context) => TransactionSuccessSheet(
+              transaction: activity,
+              currencyCode: currencyCode,
+              onViewDetail: () {
+                context.pop(); // Close sheet
+                context.pop(); // Close WithdrawView
+                context.push('/transaction-history');
+              },
+              onBackToHome: () {
+                context.pop(); // Close sheet
+                context.pop(); // Close WithdrawView
+              },
+            ),
+          );
         } catch (e) {
           AppToast.show(context, e.toString(), isError: true);
         }

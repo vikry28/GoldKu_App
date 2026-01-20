@@ -1,9 +1,15 @@
+import 'package:flutter/material.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import '../../../../core/utils/logger.dart';
 import '../../domain/entities/user_entity.dart';
 import '../../domain/repositories/auth_repository.dart';
 import '../../domain/usecases/auth_usecases.dart';
 import '../../data/repositories/firebase_auth_repository.dart';
+import '../../../account/domain/entities/notification_entity.dart';
+import '../../../account/presentation/viewmodels/account_di.dart';
+import '../../../account/presentation/viewmodels/account_view_model.dart';
+import '../../../../core/localization/l10n/app_localizations.dart';
 
 part 'auth_viewmodel.g.dart';
 
@@ -34,6 +40,17 @@ class AuthViewModel extends _$AuthViewModel {
 
     return repository.authStateChanges.asyncMap((user) async {
       if (user == null) return null;
+
+      // Update FCM Token on login/refresh
+      try {
+        final token = await FirebaseMessaging.instance.getToken();
+        if (token != null) {
+          await repository.updateFcmToken(token);
+        }
+      } catch (e) {
+        AppLogger.error("Failed to update FCM token on login", e);
+      }
+
       final fullProfile = await repository.getUserProfile(user.id);
       return fullProfile ?? user;
     });
@@ -205,6 +222,24 @@ class AuthViewModel extends _$AuthViewModel {
       if (success && currentUser != null) {
         final updatedUser = await _repository.getUserProfile(currentUser.id);
         state = AsyncValue.data(updatedUser ?? currentUser);
+
+        // Add Notification
+        final localeCode = ref
+            .read(accountViewModelProvider)
+            .locale
+            .languageCode;
+        final appL10n = await AppLocalizations.delegate.load(
+          Locale(localeCode),
+        );
+
+        await ref
+            .read(addNotificationUseCaseProvider)
+            .execute(
+              currentUser.id,
+              title: appL10n.notifFaceVerifiedTitle,
+              body: appL10n.notifFaceVerifiedBody,
+              type: NotificationType.security,
+            );
       } else {
         state = AsyncValue.data(currentUser);
       }

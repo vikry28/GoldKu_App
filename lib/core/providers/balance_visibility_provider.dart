@@ -5,7 +5,7 @@ part 'balance_visibility_provider.g.dart';
 @Riverpod(keepAlive: true)
 class BalanceVisibility extends _$BalanceVisibility {
   @override
-  bool build() => true;
+  bool build() => false;
 
   void toggle() => state = !state;
 }

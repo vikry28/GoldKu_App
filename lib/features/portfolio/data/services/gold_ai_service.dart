@@ -6,11 +6,16 @@ part 'gold_ai_service.g.dart';
 
 @riverpod
 GoldAiService goldAiService(Ref ref) {
+  // Note: Use '10.0.2.2' for Android Emulator to access localhost
+  // Use '127.0.0.1' for iOS Simulator or Desktop
+  const baseUrl = 'http://10.0.2.2:8000';
+
   final dio = Dio(
     BaseOptions(
-      baseUrl: 'http://127.0.0.1:8000',
-      connectTimeout: const Duration(seconds: 5),
-      receiveTimeout: const Duration(seconds: 5),
+      baseUrl: baseUrl,
+      connectTimeout: const Duration(seconds: 10),
+      receiveTimeout: const Duration(seconds: 10),
+      headers: {'Content-Type': 'application/json'},
     ),
   );
   return GoldAiService(dio);
@@ -24,6 +29,7 @@ class GoldAiService {
     required double currentPrice,
     required double avgBuyPrice,
     required double totalGrams,
+    List<double>? history,
   }) async {
     try {
       final response = await _dio.post(
@@ -32,23 +38,25 @@ class GoldAiService {
           'current_price': currentPrice,
           'avg_buy_price': avgBuyPrice,
           'total_grams': totalGrams,
+          if (history != null) 'history': history,
         },
       );
 
       final data = response.data;
       return AiInsight(
-        recommendation: data['recommendation'],
-        confidenceScore: (data['confidence_score'] as num).toDouble(),
-        reasoning: data['reasoning'],
-        trendAnalysis: data['trend_analysis'],
-        predictionPrice: (data['prediction_price'] as num).toDouble(),
+        recommendation: data['recommendation'] ?? 'Hold',
+        confidenceScore: (data['confidence_score'] as num?)?.toDouble() ?? 0.0,
+        reasoning: data['reasoning'] ?? '',
+        trendAnalysis: data['trend_analysis'] ?? 'Stable',
+        predictionPrice:
+            (data['prediction_price'] as num?)?.toDouble() ?? currentPrice,
       );
     } catch (e) {
       // Fallback to mock if backend is down
       return AiInsight(
         recommendation: 'Hold',
         confidenceScore: 0.5,
-        reasoning: 'Layanan AI sedang tidak tersedia. Gunakan insting Anda.',
+        reasoning: 'Layanan AI sedang tidak tersedia atau dalam mode offline.',
         trendAnalysis: 'Neutral',
         predictionPrice: currentPrice,
       );

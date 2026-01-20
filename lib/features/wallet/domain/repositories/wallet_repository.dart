@@ -3,7 +3,7 @@ import '../entities/bank_account.dart';
 
 abstract class WalletRepository {
   Future<List<PaymentMethod>> getPaymentMethods();
-  Future<void> topUp(
+  Future<String> topUp(
     int amount,
     String paymentMethodId, {
     String currency = 'IDR',
@@ -12,15 +12,15 @@ abstract class WalletRepository {
   Future<int> getBalance();
   Stream<int> watchBalance(String userId);
   Future<List<BankAccount>> getBankAccounts();
-  Future<void> addBankAccount(BankAccount account);
+  Future<String> addBankAccount(BankAccount account);
   Future<void> verifyBankAccount(String accountId);
-  Future<void> withdraw(
+  Future<String> withdraw(
     int amount,
     String paymentMethodId,
     String accountNumber, {
     String currency = 'IDR',
   });
-  Future<void> transfer(
+  Future<String> transfer(
     int amount,
     String destinationUser, {
     String currency = 'IDR',

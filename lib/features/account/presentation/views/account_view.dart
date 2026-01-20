@@ -163,7 +163,7 @@ class AccountView extends ConsumerWidget {
                           AccountSettingsItem(
                             icon: HugeIcons.strokeRoundedNotification03,
                             title: l10n.notifications,
-                            onTap: () => context.push('/notifications'),
+                            onTap: () => context.push('/notification-settings'),
                           ),
                         ],
                       ),

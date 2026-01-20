@@ -1,7 +1,12 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:goldku_app/core/services/permission_service.dart';
+import 'package:open_filex/open_filex.dart';
+import 'package:goldku_app/core/utils/currency_formatter.dart';
 import '../../../dashboard/domain/entities/gold_investment.dart';
 import '../../../dashboard/presentation/viewmodels/dashboard_viewmodel.dart';
+import '../../../account/presentation/viewmodels/account_view_model.dart';
 import '../state/transaction_state.dart';
+import 'portfolio_di.dart';
 
 part 'transaction_history_viewmodel.g.dart';
 
@@ -58,6 +63,93 @@ class TransactionHistoryViewModel extends _$TransactionHistoryViewModel {
 
   Future<void> refresh() async {
     await ref.read(dashboardViewModelProvider.notifier).refresh();
+  }
+
+  Future<String?> exportTransactionReport(String format) async {
+    final granted = await PermissionService.requestStoragePermission();
+    if (!granted) return null;
+
+    final activities = state.activities;
+    final accountState = ref.read(accountViewModelProvider);
+    final targetCurrency = accountState.currency;
+    final locale = accountState.locale.languageCode;
+
+    // Calculate Summary correctly
+    final totalTransactions = activities.length;
+
+    // Total gold: sum(buys) - sum(sells)
+    final totalGold = activities.fold<double>(0, (sum, item) {
+      if (item.type == GoldActivityType.buy) return sum + item.amountGram;
+      if (item.type == GoldActivityType.sell) return sum - item.amountGram;
+      return sum;
+    });
+
+    // Total Net Investment: sum(buys_in_target) - sum(sells_in_target)
+    final totalNetInvestment = activities.fold<double>(0, (sum, item) {
+      // Convert transaction price to user's preferred currency for accurate summing
+      final normalizedPrice = CurrencyFormatter.convert(
+        item.totalPrice,
+        item.currency,
+        targetCurrency,
+      );
+
+      if (item.type == GoldActivityType.buy) return sum + normalizedPrice;
+      if (item.type == GoldActivityType.sell) return sum - normalizedPrice;
+      return sum;
+    });
+
+    final summary = {
+      'Total Transactions': totalTransactions.toString(),
+      'Current Gold Balance': '${totalGold.toStringAsFixed(3)} gr',
+      'Net Investment Value': CurrencyFormatter.format(
+        totalNetInvestment,
+        locale: locale,
+        currencyCode: targetCurrency,
+      ),
+      'Preferred Currency': targetCurrency,
+    };
+
+    final headers = [
+      'Date',
+      'Type',
+      'Gold (gr)',
+      'Total Price',
+      'Status',
+      'Description',
+    ];
+    final rows = activities.map((activity) {
+      return [
+        activity.date.toString().split(' ')[0],
+        activity.type.name.toUpperCase(),
+        activity.amountGram.toStringAsFixed(3),
+        CurrencyFormatter.format(
+          activity.totalPrice,
+          locale: locale,
+          currencyCode: activity.currency,
+        ),
+        activity.status.name.toUpperCase(),
+        activity.title,
+      ];
+    }).toList();
+
+    final fileName =
+        'GoldKu_Activity_Report_${DateTime.now().millisecondsSinceEpoch}';
+
+    final useCase = ref.read(exportReportUseCaseProvider);
+    final path = await useCase.execute(
+      format: format,
+      fileName: fileName,
+      headers: headers,
+      rows: rows,
+      title: 'Detailed Gold Investment Activity',
+      sheetName: 'Transaction_History',
+      summary: summary,
+    );
+
+    if (path != null) {
+      await OpenFilex.open(path);
+    }
+    return path;
   }
 }
 

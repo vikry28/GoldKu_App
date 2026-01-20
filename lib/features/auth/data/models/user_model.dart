@@ -16,6 +16,7 @@ class UserModel extends UserEntity {
     this.createdAt,
     super.isFaceVerified = false,
     super.isEmailVerified = false,
+    super.fcmToken,
   });
 
   @override
@@ -56,6 +57,7 @@ class UserModel extends UserEntity {
           : null,
       isFaceVerified: json['isFaceVerified'] as bool? ?? false,
       isEmailVerified: json['isEmailVerified'] as bool? ?? false,
+      fcmToken: json['fcmToken'] as String?,
     );
   }
 
@@ -71,6 +73,7 @@ class UserModel extends UserEntity {
       'createdAt': createdAt?.toIso8601String(),
       'isFaceVerified': isFaceVerified,
       'isEmailVerified': isEmailVerified,
+      'fcmToken': fcmToken,
     };
   }
 
@@ -97,6 +100,7 @@ class UserModel extends UserEntity {
       createdAt: createdAt ?? this.createdAt,
       isFaceVerified: isFaceVerified ?? this.isFaceVerified,
       isEmailVerified: isEmailVerified ?? this.isEmailVerified,
+      fcmToken: fcmToken ?? fcmToken,
     );
   }
 }

@@ -1,17 +1,11 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../domain/entities/education_article.dart';
-import '../../domain/repositories/education_repository.dart';
-import '../../data/repositories/firebase_education_repository.dart';
 import '../../data/datasources/education_dummy_data.dart';
 import '../../../account/presentation/viewmodels/account_view_model.dart';
 import '../state/education_state.dart';
+import 'education_di.dart';
 
 part 'education_viewmodel.g.dart';
-
-@riverpod
-EducationRepository educationRepository(Ref ref) {
-  return FirebaseEducationRepository();
-}
 
 @riverpod
 class EducationCategoryNotifier extends _$EducationCategoryNotifier {
@@ -29,7 +23,7 @@ class EducationSearchNotifier extends _$EducationSearchNotifier {
 
 @riverpod
 Stream<List<EducationArticle>> educationArticlesStream(Ref ref) {
-  return ref.watch(educationRepositoryProvider).watchArticles();
+  return ref.watch(watchArticlesUseCaseProvider).execute();
 }
 
 @riverpod

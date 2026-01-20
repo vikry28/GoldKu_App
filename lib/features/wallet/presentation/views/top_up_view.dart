@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
-import 'package:hugeicons/hugeicons.dart';
 import '../../../../core/components/app_custom_bar.dart';
 import '../../../../core/components/app_button.dart';
 import '../../../../core/components/numeric_currency_field.dart';
@@ -15,6 +14,8 @@ import '../../../../core/utils/currency_formatter.dart';
 import '../../../../core/localization/l10n/app_localizations.dart';
 import '../viewmodels/wallet_viewmodel.dart';
 import '../../../account/presentation/viewmodels/account_view_model.dart';
+import '../../../../core/components/transaction_success_sheet.dart';
+import '../../../dashboard/domain/entities/gold_investment.dart';
 
 class TopUpView extends ConsumerStatefulWidget {
   const TopUpView({super.key});
@@ -115,55 +116,38 @@ class _TopUpViewState extends ConsumerState<TopUpView> {
 
   void _showSuccessDialog() {
     final l10n = AppLocalizations.of(context)!;
-    showDialog(
+    final currencyCode = ref.read(accountViewModelProvider).currency;
+
+    final walletState = ref.read(walletViewModelProvider);
+
+    final activity = GoldActivity(
+      id: walletState.lastTransactionId ?? '',
+      title: l10n.topUpBalance,
+      date: DateTime.now(),
+      amountGram: 0, // Top up doesn't involve grams directly in current model
+      totalPrice: _amountValue,
+      isBuy: true,
+      type: GoldActivityType.topUp,
+      status: GoldActivityStatus.success,
+      currency: currencyCode,
+    );
+
+    showModalBottomSheet(
       context: context,
-      barrierDismissible: false,
-      builder: (context) => Dialog(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20.r),
-        ),
-        child: Padding(
-          padding: EdgeInsets.all(24.w),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                padding: EdgeInsets.all(16.w),
-                decoration: BoxDecoration(
-                  color: Colors.green.withValues(alpha: 0.1),
-                  shape: BoxShape.circle,
-                ),
-                child: HugeIcon(
-                  icon: HugeIcons.strokeRoundedCheckmarkCircle02,
-                  color: Colors.green,
-                  size: 48.sp,
-                ),
-              ),
-              SizedBox(height: 16.h),
-              Text(
-                l10n.transactionSuccess,
-                style: AppTextStyles.bodyLarge.copyWith(
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              SizedBox(height: 8.h),
-              Text(
-                l10n.transactionSuccessDesc,
-                textAlign: TextAlign.center,
-                style: AppTextStyles.bodyMedium,
-              ),
-              SizedBox(height: 24.h),
-              AppButton(
-                text: 'OK',
-                height: 44.h,
-                onPressed: () {
-                  context.pop();
-                  if (context.canPop()) context.pop();
-                },
-              ),
-            ],
-          ),
-        ),
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) => TransactionSuccessSheet(
+        transaction: activity,
+        currencyCode: currencyCode,
+        onViewDetail: () {
+          context.pop(); // Close sheet
+          context.pop(); // Close TopUpView
+          context.push('/transaction-history');
+        },
+        onBackToHome: () {
+          context.pop(); // Close sheet
+          context.pop(); // Close TopUpView
+        },
       ),
     );
   }

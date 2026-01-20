@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:intl/intl.dart';
 import '../../../../../core/constants/app_colors.dart';
 import '../../../../../core/theme/app_text_styles.dart';
 import '../../../../../core/utils/currency_formatter.dart';
@@ -31,7 +32,23 @@ class BuyGoldPriceHeader extends StatelessWidget {
     final title = selectedChartTab == 0
         ? l10n.buyGoldCurrentPrice
         : l10n.sellGold;
-    const percent = 0.85;
+
+    // Calculate dynamic percentage change from chart data
+    final points = data.chartDataMap['7D'] ?? [];
+    double percentDiff = 0.0;
+    bool isPositive = true;
+
+    if (points.isNotEmpty) {
+      final first = points.first.price;
+      final last = points.last.price;
+
+      // Adjust based on buy/sell tab
+      final adjFirst = selectedChartTab == 0 ? first * 1.015 : first * 0.985;
+      final adjLast = selectedChartTab == 0 ? last * 1.015 : last * 0.985;
+
+      percentDiff = ((adjLast - adjFirst) / adjFirst) * 100;
+      isPositive = percentDiff >= 0;
+    }
 
     return Container(
       width: double.infinity,
@@ -67,17 +84,23 @@ class BuyGoldPriceHeader extends StatelessWidget {
               Container(
                 padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFE8F5E9),
+                  color: (isPositive ? Colors.green : Colors.red).withValues(
+                    alpha: 0.1,
+                  ),
                   borderRadius: BorderRadius.circular(12.r),
                 ),
                 child: Row(
                   children: [
-                    Icon(Icons.trending_up, color: Colors.green, size: 14.sp),
+                    Icon(
+                      isPositive ? Icons.trending_up : Icons.trending_down,
+                      color: isPositive ? Colors.green : Colors.red,
+                      size: 14.sp,
+                    ),
                     SizedBox(width: 4.w),
                     Text(
-                      '+$percent%',
+                      '${isPositive ? '+' : ''}${percentDiff.toStringAsFixed(2)}%',
                       style: TextStyle(
-                        color: Colors.green,
+                        color: isPositive ? Colors.green : Colors.red,
                         fontSize: 11.sp,
                         fontWeight: FontWeight.bold,
                       ),
@@ -116,7 +139,7 @@ class BuyGoldPriceHeader extends StatelessWidget {
           ),
           SizedBox(height: 6.h),
           Text(
-            l10n.buyGoldPriceUpdate('10:45'),
+            l10n.buyGoldPriceUpdate(DateFormat('HH:mm').format(DateTime.now())),
             style: AppTextStyles.bodyExtraSmall.copyWith(color: Colors.grey),
           ),
         ],

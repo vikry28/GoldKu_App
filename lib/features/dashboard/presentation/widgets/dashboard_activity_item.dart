@@ -55,6 +55,12 @@ class DashboardActivityItem extends StatelessWidget {
         bgColor = const Color(0xFFFFEBEE);
         prefix = '';
         break;
+      case GoldActivityType.transfer:
+        icon = HugeIcons.strokeRoundedMoneySend02;
+        color = const Color(0xFF9C27B0);
+        bgColor = const Color(0xFFF3E5F5);
+        prefix = '-';
+        break;
     }
 
     String statusText;

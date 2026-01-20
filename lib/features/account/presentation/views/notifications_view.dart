@@ -145,6 +145,48 @@ class NotificationsView extends ConsumerWidget {
                     },
                   ),
                 ),
+                AccountSettingsItem(
+                  icon: HugeIcons.strokeRoundedBookOpen01,
+                  title: 'Education & News',
+                  trailing: Switch.adaptive(
+                    value:
+                        ref.watch(
+                          notificationsViewModelProvider,
+                        )['education'] ??
+                        true,
+                    activeTrackColor: AppColors.primary,
+                    onChanged: (val) {
+                      ref
+                          .read(notificationsViewModelProvider.notifier)
+                          .toggleNotification('education');
+                      AppToast.show(
+                        context,
+                        l10n.settingsUpdated,
+                        isSuccess: true,
+                      );
+                    },
+                  ),
+                ),
+                AccountSettingsItem(
+                  icon: HugeIcons.strokeRoundedTicket01,
+                  title: 'Promotions & Offers',
+                  trailing: Switch.adaptive(
+                    value:
+                        ref.watch(notificationsViewModelProvider)['promo'] ??
+                        true,
+                    activeTrackColor: AppColors.primary,
+                    onChanged: (val) {
+                      ref
+                          .read(notificationsViewModelProvider.notifier)
+                          .toggleNotification('promo');
+                      AppToast.show(
+                        context,
+                        l10n.settingsUpdated,
+                        isSuccess: true,
+                      );
+                    },
+                  ),
+                ),
               ],
             ),
           ],

@@ -60,28 +60,18 @@ class _BuyGoldInputSectionState extends ConsumerState<BuyGoldInputSection> {
     final l10n = AppLocalizations.of(context)!;
     final locale = Localizations.localeOf(context).languageCode;
     final currencyCode = ref.watch(accountViewModelProvider).currency;
-    final localeStr = Localizations.localeOf(context).toString();
 
-    // Logic for conversion removed from View and simplified
-    final notifier = ref.read(buyGoldViewModelProvider.notifier);
-    final amountVal = notifier.parseAmount(
-      widget.amount,
-      widget.isInRupiah,
-      currencyCode,
-      localeStr,
-    );
+    final buyState = ref.watch(buyGoldViewModelProvider);
 
     String conversionText = '';
     if (widget.isInRupiah) {
-      final grams = widget.price > 0 ? amountVal / widget.price : 0.0;
       conversionText = l10n.equivalentTo(
-        CurrencyFormatter.toGram(grams, locale: locale),
+        CurrencyFormatter.toGram(buyState.grams, locale: locale),
       );
     } else {
-      final fiat = amountVal * widget.price;
       conversionText = l10n.equivalentInRupiah(
         CurrencyFormatter.format(
-          fiat,
+          buyState.subtotal,
           locale: locale,
           currencyCode: currencyCode,
         ),

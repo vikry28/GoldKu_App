@@ -42,7 +42,7 @@ final class NotificationsViewModelProvider
 }
 
 String _$notificationsViewModelHash() =>
-    r'44fb71ed02788430c841c791359aaee778ce3d68';
+    r'3f145d9e6ec026362226cdd226fc503b4ce356f7';
 
 abstract class _$NotificationsViewModel extends $Notifier<Map<String, bool>> {
   Map<String, bool> build();

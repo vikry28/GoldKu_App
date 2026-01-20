@@ -70,7 +70,7 @@ class AccountViewModel extends _$AccountViewModel {
     }
 
     try {
-      var user = await ref.read(accountRepositoryProvider).getUserProfile(uid);
+      var user = await ref.read(getUserProfileUseCaseProvider).execute(uid);
 
       // Fallback if Firestore document doesn't exist yet
       if (user == null) {

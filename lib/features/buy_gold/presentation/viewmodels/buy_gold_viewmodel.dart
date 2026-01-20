@@ -1,14 +1,16 @@
+import 'package:flutter/material.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../../../core/utils/currency_formatter.dart';
-import '../../../../core/providers/price_provider.dart';
-import '../../../../core/providers/currency_provider.dart';
 import '../state/buy_gold_state.dart';
 import '../../domain/entities/gold_purchase.dart';
 import '../../domain/entities/gold_sale.dart';
+import '../../../account/domain/entities/notification_entity.dart';
+import '../../../account/presentation/viewmodels/account_di.dart';
 import '../../../account/presentation/viewmodels/account_view_model.dart';
 import '../../../dashboard/presentation/viewmodels/dashboard_viewmodel.dart';
 import 'buy_gold_di.dart';
-import '../../../wallet/data/repositories/wallet_repository_impl.dart';
+import '../../../wallet/presentation/viewmodels/wallet_di.dart';
+import '../../../../core/localization/l10n/app_localizations.dart';
 
 part 'buy_gold_viewmodel.g.dart';
 
@@ -18,9 +20,6 @@ part 'buy_gold_viewmodel.g.dart';
 class BuyGoldViewModel extends _$BuyGoldViewModel {
   @override
   BuyGoldState build() {
-    // Watch real-time gold price
-    final goldPriceAsync = ref.watch(liveGoldPriceProvider);
-    final exchangeRate = ref.watch(currencyProvider);
     final account = ref.watch(accountViewModelProvider);
 
     // Initial load
@@ -29,40 +28,40 @@ class BuyGoldViewModel extends _$BuyGoldViewModel {
       loadBankAccounts();
     });
 
-    // Calculate current prices
-    double currentPrice = 0;
-    double buyPrice = 0;
-    double sellPrice = 0;
+    // Handle real-time price updates WITHOUT resetting the entire state
+    ref.listen(dashboardViewModelProvider, (previous, next) {
+      next.whenData((data) {
+        state = state.copyWith(
+          currentPrice: data.investment.currentGoldPrice,
+          buyPrice: data.investment.buyPrice,
+          sellPrice: data.investment.sellPrice,
+        );
+        _updateCalculations();
+      });
+    });
 
-    if (goldPriceAsync.hasValue) {
-      final xauUsd = goldPriceAsync.value!;
-      final pricePerGramUsd = xauUsd / 31.1035;
-      final priceInTargetCurrency = pricePerGramUsd * exchangeRate;
-
-      currentPrice = priceInTargetCurrency;
-      buyPrice = priceInTargetCurrency * 1.015; // 1.5% markup
-      sellPrice = priceInTargetCurrency * 0.985; // 1.5% markdown
-    }
+    // Get initial data if available
+    final dashboardData = ref.read(dashboardViewModelProvider).asData?.value;
 
     return BuyGoldState(
-      currentPrice: currentPrice,
-      buyPrice: buyPrice,
-      sellPrice: sellPrice,
+      currentPrice: dashboardData?.investment.currentGoldPrice ?? 0,
+      buyPrice: dashboardData?.investment.buyPrice ?? 0,
+      sellPrice: dashboardData?.investment.sellPrice ?? 0,
       currency: account.currency,
     );
   }
 
   Future<void> loadBankAccounts() async {
     try {
-      final accounts = await ref
-          .read(walletRepositoryProvider)
-          .getBankAccounts();
+      final accounts = await ref.read(getBankAccountsUseCaseProvider).execute();
       final verified = accounts.where((a) => a.isVerified).toList();
       state = state.copyWith(
         bankAccounts: verified,
         selectedBankAccountId: verified.isNotEmpty ? verified.first.id : null,
       );
     } catch (e) {
+      // Localized error is better handled in UI via state, but we can set a fallback or use L10n if we have context.
+      // Since ViewModel doesn't have build context easily, we'll keep it simple for now or load L10n via delegate.
       state = state.copyWith(errorMessage: 'Failed to load bank accounts');
     }
   }
@@ -74,8 +73,8 @@ class BuyGoldViewModel extends _$BuyGoldViewModel {
   Future<void> loadPaymentMethods() async {
     try {
       final methods = await ref
-          .read(walletRepositoryProvider)
-          .getPaymentMethods();
+          .read(getPaymentMethodsUseCaseProvider)
+          .execute();
       state = state.copyWith(paymentMethods: methods);
     } catch (e) {
       // Handle error cleanly
@@ -85,18 +84,99 @@ class BuyGoldViewModel extends _$BuyGoldViewModel {
 
   void setAmount(String amount) {
     state = state.copyWith(amount: amount, errorMessage: null);
+    _updateCalculations();
   }
 
-  void toggleUnit() {
+  void _updateCalculations() {
+    final account = ref.read(accountViewModelProvider);
+    final locale = account.locale.languageCode;
+    final currency = account.currency;
+
+    final amountInput = parseAmount(
+      state.amount,
+      state.isInRupiah,
+      currency,
+      locale,
+    );
+
+    if (amountInput <= 0) {
+      state = state.copyWith(grams: 0, subtotal: 0, total: 0, adminFee: 0);
+      return;
+    }
+
+    final pricePerGram = state.isBuy ? state.buyPrice : state.sellPrice;
+
+    double grams;
+    double subtotal;
+    if (state.isInRupiah) {
+      subtotal = amountInput;
+      grams = pricePerGram > 0 ? subtotal / pricePerGram : 0;
+    } else {
+      grams = amountInput;
+      subtotal = grams * pricePerGram;
+    }
+
+    // Admin Fee (Matching GoldConfirmationViewModel logic)
+    const double adminFee = 0;
+    final total = state.isBuy ? subtotal + adminFee : subtotal - adminFee;
+
     state = state.copyWith(
-      isInRupiah: !state.isInRupiah,
-      amount: '',
-      errorMessage: null,
+      grams: grams,
+      subtotal: subtotal,
+      adminFee: adminFee,
+      total: total,
     );
   }
 
+  void toggleUnit() {
+    final previousGrams = state.grams;
+    final previousSubtotal = state.subtotal;
+    final wasInRupiah = state.isInRupiah;
+    final account = ref.read(accountViewModelProvider);
+    final currency = account.currency;
+
+    String newAmount = '';
+    if (wasInRupiah) {
+      // Rupiah/Dollar -> Gram
+      if (previousGrams > 0) {
+        newAmount = previousGrams.toStringAsFixed(4);
+        // Clean trailing zeros for better UX
+        if (newAmount.contains('.')) {
+          newAmount = newAmount
+              .replaceAll(RegExp(r'0*$'), '')
+              .replaceAll(RegExp(r'\.$'), '');
+        }
+      }
+    } else {
+      // Gram -> Rupiah/Dollar
+      if (previousSubtotal > 0) {
+        if (currency == 'IDR') {
+          newAmount = previousSubtotal.round().toString();
+        } else {
+          newAmount = previousSubtotal.toStringAsFixed(2);
+        }
+      }
+    }
+
+    state = state.copyWith(
+      isInRupiah: !state.isInRupiah,
+      amount: newAmount,
+      errorMessage: null,
+    );
+    _updateCalculations();
+  }
+
   void setChartTab(int index) {
+    if (index == 1) {
+      // Switching to Sell: Use 'wallet' as default disbursement if not set
+      if (state.selectedPaymentMethod.isEmpty ||
+          (state.selectedPaymentMethod != 'wallet' &&
+              state.selectedPaymentMethod != 'bank')) {
+        state = state.copyWith(selectedPaymentMethod: 'wallet');
+      }
+    }
     state = state.copyWith(selectedChartTab: index);
+    _updateCalculations();
   }
 
   void setPaymentMethod(String method) {
@@ -118,35 +198,15 @@ class BuyGoldViewModel extends _$BuyGoldViewModel {
 
   Future<void> submitTransaction({required String userId}) async {
     final account = ref.read(accountViewModelProvider);
-    final locale = account.locale.languageCode;
     final currency = account.currency;
 
-    final amountInput = parseAmount(
-      state.amount,
-      state.isInRupiah,
-      currency,
-      locale,
-    );
-
-    if (amountInput <= 0) {
+    if (state.total <= 0) {
       state = state.copyWith(errorMessage: 'Invalid amount');
       return;
     }
 
-    // Determine which price to use
-    final pricePerGram = state.selectedChartTab == 0
-        ? state.buyPrice
-        : state.sellPrice;
-
-    double grams;
-    double totalPrice;
-    if (state.isInRupiah) {
-      totalPrice = amountInput;
-      grams = pricePerGram > 0 ? totalPrice / pricePerGram : 0;
-    } else {
-      grams = amountInput;
-      totalPrice = grams * pricePerGram;
-    }
+    final grams = state.grams;
+    final totalPrice = state.total;
 
     // Sell validation
     if (state.selectedChartTab != 0) {
@@ -206,11 +266,39 @@ class BuyGoldViewModel extends _$BuyGoldViewModel {
           paymentMethodId: state.selectedPaymentMethod,
           currency: 'IDR', // Always store as IDR
         );
-        await useCase.executePurchase(purchase);
+        final txId = await useCase.executePurchase(purchase);
+
+        // Add Notification
+        final localeCode = ref
+            .read(accountViewModelProvider)
+            .locale
+            .languageCode;
+        final appL10n = await AppLocalizations.delegate.load(
+          Locale(localeCode),
+        );
+
+        await ref
+            .read(addNotificationUseCaseProvider)
+            .execute(
+              userId,
+              title: appL10n.notifBuyGoldTitle,
+              body: appL10n.notifBuyGoldBody(
+                grams.toStringAsFixed(4),
+                CurrencyFormatter.format(
+                  totalPrice,
+                  locale: localeCode,
+                  currencyCode: currency,
+                ),
+              ),
+              type: NotificationType.transaction,
+              data: {'transactionId': txId, 'type': 'buy'},
+            );
+
         state = state.copyWith(
           isLoading: false,
           errorMessage: null,
           amount: '', // Clear amount after success
+          lastTransactionId: txId,
         );
       } else {
         // Sell
@@ -223,11 +311,39 @@ class BuyGoldViewModel extends _$BuyGoldViewModel {
           bankAccountId: state.selectedBankAccountId,
           currency: 'IDR',
         );
-        await useCase.executeSale(sale);
+        final txId = await useCase.executeSale(sale);
+
+        // Add Notification
+        final localeCode = ref
+            .read(accountViewModelProvider)
+            .locale
+            .languageCode;
+        final appL10n = await AppLocalizations.delegate.load(
+          Locale(localeCode),
+        );
+
+        await ref
+            .read(addNotificationUseCaseProvider)
+            .execute(
+              userId,
+              title: appL10n.notifSellGoldTitle,
+              body: appL10n.notifSellGoldBody(
+                grams.toStringAsFixed(4),
+                CurrencyFormatter.format(
+                  totalPrice,
+                  locale: localeCode,
+                  currencyCode: currency,
+                ),
+              ),
+              type: NotificationType.transaction,
+              data: {'transactionId': txId, 'type': 'sell'},
+            );
+
         state = state.copyWith(
           isLoading: false,
           errorMessage: null,
           amount: '', // Clear amount after success
+          lastTransactionId: txId,
         );
       }
 

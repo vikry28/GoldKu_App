@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:hugeicons/hugeicons.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/localization/l10n/app_localizations.dart';
+import '../../../../core/components/app_toast.dart';
 import '../../../../core/components/app_custom_bar.dart';
+import '../../../../core/components/export_report_sheet.dart';
 import '../viewmodels/transaction_history_viewmodel.dart';
 import '../widgets/transaction_history_search_bar.dart';
 
@@ -68,6 +71,30 @@ class _TransactionHistoryViewState extends ConsumerState<TransactionHistoryView>
         title: l10n.transactionHistory,
         isDark: isDark,
         showBackButton: true,
+        actions: [
+          IconButton(
+            icon: HugeIcon(
+              icon: HugeIcons.strokeRoundedPackage01,
+              color: isDark ? Colors.white : Colors.black,
+              size: 22.sp,
+            ),
+            onPressed: () {
+              showModalBottomSheet(
+                context: context,
+                backgroundColor: Colors.transparent,
+                isScrollControlled: true,
+                builder: (context) => ExportReportSheet(
+                  onExport: (format) {
+                    ref
+                        .read(transactionHistoryViewModelProvider.notifier)
+                        .exportTransactionReport(format);
+                    AppToast.show(context, l10n.exportSuccess, isSuccess: true);
+                  },
+                ),
+              );
+            },
+          ),
+        ],
       ),
       body: RefreshIndicator(
         onRefresh: () async =>

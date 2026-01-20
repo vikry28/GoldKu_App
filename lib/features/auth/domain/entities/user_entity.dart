@@ -9,6 +9,7 @@ class UserEntity {
   final DateTime? createdAt;
   final bool isFaceVerified;
   final bool isEmailVerified;
+  final String? fcmToken;
 
   const UserEntity({
     required this.id,
@@ -21,5 +22,6 @@ class UserEntity {
     this.createdAt,
     this.isFaceVerified = false,
     this.isEmailVerified = false,
+    this.fcmToken,
   });
 }

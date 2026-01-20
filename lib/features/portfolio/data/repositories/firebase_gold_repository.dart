@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import '../../../../core/utils/transaction_id_generator.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../../../core/utils/currency_formatter.dart';
 import '../../../dashboard/domain/entities/gold_investment.dart';
@@ -26,6 +27,10 @@ class FirebaseGoldRepository implements GoldRepository {
     // 1. Add Transaction
     final transactionRef = _firestore.collection('transactions').doc();
     batch.set(transactionRef, {
+      'id': transactionRef.id,
+      'formattedId': TransactionIdGenerator.generate(
+        TransactionIdGenerator.getPrefixFromType('buy_gold'),
+      ),
       'userId': userId,
       'type': 'buy_gold',
       'amount': amount,
@@ -97,6 +102,10 @@ class FirebaseGoldRepository implements GoldRepository {
     // 1. Add Transaction
     final transactionRef = _firestore.collection('transactions').doc();
     batch.set(transactionRef, {
+      'id': transactionRef.id,
+      'formattedId': TransactionIdGenerator.generate(
+        TransactionIdGenerator.getPrefixFromType('sell_gold'),
+      ),
       'userId': userId,
       'type': 'sell_gold',
       'amount': amount,
@@ -177,6 +186,7 @@ class FirebaseGoldRepository implements GoldRepository {
 
             return TransactionEntity(
               id: doc.id,
+              formattedId: data['formattedId'] as String?,
               userId: data['userId'] ?? '',
               type: data['type'] ?? '',
               amount: amount,

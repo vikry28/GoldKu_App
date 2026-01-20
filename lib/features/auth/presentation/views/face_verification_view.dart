@@ -10,6 +10,7 @@ import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/localization/l10n/app_localizations.dart';
 import '../../../../core/components/app_toast.dart';
 import '../viewmodels/auth_viewmodel.dart';
+import '../../../../core/services/permission_service.dart';
 
 class FaceVerificationView extends ConsumerStatefulWidget {
   final Map<String, dynamic>? extra;
@@ -32,6 +33,19 @@ class _FaceVerificationViewState extends ConsumerState<FaceVerificationView> {
   }
 
   Future<void> _initializeCamera() async {
+    final granted = await PermissionService.requestCameraPermission();
+    if (!granted) {
+      if (mounted) {
+        AppToast.show(
+          context,
+          'Camera permission is required for face verification',
+          isError: true,
+        );
+        context.pop();
+      }
+      return;
+    }
+
     final cameras = await availableCameras();
     final frontCamera = cameras.firstWhere(
       (camera) => camera.lensDirection == CameraLensDirection.front,

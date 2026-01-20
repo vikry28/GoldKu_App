@@ -1,5 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import '../../domain/models/education_article.dart';
+import '../models/education_article.dart';
 
 class EducationRepository {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;

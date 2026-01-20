@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import '../../../../core/utils/transaction_id_generator.dart';
 import '../../../../core/utils/currency_formatter.dart';
 import '../../domain/entities/gold_purchase.dart';
 import '../../domain/entities/gold_sale.dart';
@@ -12,7 +13,7 @@ class BuyGoldRepositoryImpl implements BuyGoldRepository {
   BuyGoldRepositoryImpl(this._firestore);
 
   @override
-  Future<void> executePurchase(GoldPurchase purchase) async {
+  Future<String> executePurchase(GoldPurchase purchase) async {
     final model = GoldPurchaseModel.fromEntity(purchase);
     final portfolioDoc = _firestore
         .collection('portfolios')
@@ -39,6 +40,10 @@ class BuyGoldRepositoryImpl implements BuyGoldRepository {
       }
 
       final txData = model.toJson()..remove('timestamp');
+      txData['id'] = transactionDoc.id;
+      txData['formattedId'] = TransactionIdGenerator.generate(
+        TransactionIdGenerator.getPrefixFromType('buy_gold'),
+      );
       txData['timestamp'] = FieldValue.serverTimestamp();
       transaction.set(transactionDoc, txData);
 
@@ -79,10 +84,11 @@ class BuyGoldRepositoryImpl implements BuyGoldRepository {
         });
       }
     });
+    return transactionDoc.id;
   }
 
   @override
-  Future<void> executeSale(GoldSale sale) async {
+  Future<String> executeSale(GoldSale sale) async {
     final model = GoldSaleModel.fromEntity(sale);
     final portfolioDoc = _firestore.collection('portfolios').doc(sale.userId);
     final walletDoc = _firestore.collection('wallets').doc(sale.userId);
@@ -106,6 +112,10 @@ class BuyGoldRepositoryImpl implements BuyGoldRepository {
       });
 
       final txData = model.toJson()..remove('timestamp');
+      txData['id'] = transactionDoc.id;
+      txData['formattedId'] = TransactionIdGenerator.generate(
+        TransactionIdGenerator.getPrefixFromType('sell_gold'),
+      );
       txData['timestamp'] = FieldValue.serverTimestamp();
       transaction.set(transactionDoc, txData);
 
@@ -122,5 +132,6 @@ class BuyGoldRepositoryImpl implements BuyGoldRepository {
         });
       }
     });
+    return transactionDoc.id;
   }
 }

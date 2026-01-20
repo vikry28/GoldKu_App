@@ -54,6 +54,12 @@ class TransactionHistoryCard extends StatelessWidget {
         bgColor = const Color(0xFFFFEBEE);
         prefix = '';
         break;
+      case GoldActivityType.transfer:
+        iconData = HugeIcons.strokeRoundedMoneySend02;
+        color = const Color(0xFF9C27B0);
+        bgColor = const Color(0xFFF3E5F5);
+        prefix = '-';
+        break;
     }
 
     String statusText;
@@ -117,6 +123,16 @@ class TransactionHistoryCard extends StatelessWidget {
                   ),
                 ),
                 SizedBox(height: 4.h),
+                Text(
+                  activity.formattedId,
+                  style: TextStyle(
+                    color: color.withValues(alpha: 0.8),
+                    fontSize: 10.sp,
+                    fontWeight: FontWeight.bold,
+                    letterSpacing: 0.5,
+                  ),
+                ),
+                SizedBox(height: 2.h),
                 Row(
                   children: [
                     Text(

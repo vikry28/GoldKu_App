@@ -58,7 +58,7 @@ final class WatchIsLikedProvider
   }
 }
 
-String _$watchIsLikedHash() => r'6004bdeb3376b18b5ef3957e589326be5be1f88e';
+String _$watchIsLikedHash() => r'fb69f96a098d85ed12cb7cbbb738ffc55be1493b';
 
 final class WatchIsLikedFamily extends $Family
     with $FunctionalFamilyOverride<Stream<bool>, String> {
@@ -127,7 +127,7 @@ final class WatchIsSavedProvider
   }
 }
 
-String _$watchIsSavedHash() => r'01439034e4ca65c256a6fb943fb9adaafc0b5bde';
+String _$watchIsSavedHash() => r'5bdc387b1c95239616cf3a55f318bea71b94a91f';
 
 final class WatchIsSavedFamily extends $Family
     with $FunctionalFamilyOverride<Stream<bool>, String> {
@@ -204,7 +204,7 @@ final class EducationActionViewModelProvider
 }
 
 String _$educationActionViewModelHash() =>
-    r'52a0352336d56685acae94447d9fe151753bd2c3';
+    r'51f5adf96a192ef4b368d8b73d497d08836c5c56';
 
 final class EducationActionViewModelFamily extends $Family
     with

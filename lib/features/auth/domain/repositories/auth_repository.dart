@@ -35,4 +35,5 @@ abstract class AuthRepository {
   Future<void> deleteAccount();
   Future<void> sendEmailVerification();
   Future<bool> checkEmailVerified();
+  Future<void> updateFcmToken(String token);
 }

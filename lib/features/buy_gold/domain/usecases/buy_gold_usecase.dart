@@ -11,7 +11,7 @@ class BuyGoldUseCase {
   static const double minLimitIDR = 5000;
   static const double minLimitUSD = 0.5; // Example: $0.5 for USD
 
-  Future<void> executePurchase(GoldPurchase purchase) async {
+  Future<String> executePurchase(GoldPurchase purchase) async {
     // Limits are in IDR since totalPrice is now IDR integer
     if (purchase.totalPrice < minLimitIDR) {
       throw Exception('Minimum purchase is Rp 5.000');
@@ -19,7 +19,7 @@ class BuyGoldUseCase {
     return _repository.executePurchase(purchase);
   }
 
-  Future<void> executeSale(GoldSale sale) async {
+  Future<String> executeSale(GoldSale sale) async {
     if (sale.totalPrice < minLimitIDR) {
       throw Exception('Minimum sale is Rp 5.000');
     }

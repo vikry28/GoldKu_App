@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import '../../../../core/utils/transaction_id_generator.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../models/payment_method.dart';
@@ -156,7 +157,7 @@ class WalletRepositoryImpl implements WalletRepository {
   }
 
   @override
-  Future<void> topUp(
+  Future<String> topUp(
     int amount,
     String paymentMethodId, {
     String currency = 'IDR',
@@ -184,6 +185,9 @@ class WalletRepositoryImpl implements WalletRepository {
       final txRef = _firestore.collection('transactions').doc();
       batch.set(txRef, {
         'id': txRef.id,
+        'formattedId': TransactionIdGenerator.generate(
+          TransactionIdGenerator.getPrefixFromType('topup'),
+        ),
         'userId': user.uid,
         'title': 'Top Up',
         'type': 'topup', // Lowercase matched
@@ -200,6 +204,7 @@ class WalletRepositoryImpl implements WalletRepository {
 
       await batch.commit();
       AppLogger.info('Top-up successful');
+      return txRef.id;
     } catch (e, stack) {
       AppLogger.error('Top-up failed', e, stack);
       rethrow;
@@ -305,21 +310,32 @@ class WalletRepositoryImpl implements WalletRepository {
   }
 
   @override
-  Future<void> addBankAccount(dynamic account) async {
+  Future<String> addBankAccount(BankAccount account) async {
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) throw Exception('User not logged in');
 
     try {
-      if (account is BankAccount) {
-        final model = BankAccountModel.fromEntity(account);
-        await _firestore
-            .collection('users')
-            .doc(user.uid)
-            .collection('bank_accounts')
-            .doc(model.id)
-            .set(model.toJson());
-        AppLogger.info('Bank account added to Firestore: ${account.bankName}');
-      }
+      final docRef = _firestore
+          .collection('users')
+          .doc(user.uid)
+          .collection('bank_accounts')
+          .doc();
+
+      final model = BankAccountModel(
+        id: docRef.id,
+        bankName: account.bankName,
+        accountNumber: account.accountNumber,
+        ownerName: account.ownerName,
+        isVerified: account.isVerified,
+        addedAt: account.addedAt,
+        verifiedAt: account.verifiedAt,
+        verificationRequestedAt: account.verificationRequestedAt,
+        verificationDueAt: account.verificationDueAt,
+      );
+
+      await docRef.set(model.toJson());
+      AppLogger.info('Bank account added to Firestore: ${account.bankName}');
+      return docRef.id;
     } catch (e) {
       AppLogger.error('Error adding bank account: $e');
       rethrow;
@@ -358,7 +374,7 @@ class WalletRepositoryImpl implements WalletRepository {
   }
 
   @override
-  Future<void> withdraw(
+  Future<String> withdraw(
     int amount,
     String paymentMethodId,
     String accountNumber, {
@@ -384,6 +400,9 @@ class WalletRepositoryImpl implements WalletRepository {
       final txRef = _firestore.collection('transactions').doc();
       batch.set(txRef, {
         'id': txRef.id,
+        'formattedId': TransactionIdGenerator.generate(
+          TransactionIdGenerator.getPrefixFromType('withdrawal'),
+        ),
         'userId': user.uid,
         'title': 'Withdrawal',
         'type': 'withdrawal',
@@ -404,6 +423,7 @@ class WalletRepositoryImpl implements WalletRepository {
       AppLogger.info(
         'Withdrawal success: $amount to $paymentMethodId - $accountNumber',
       );
+      return txRef.id;
     } catch (e, stack) {
       AppLogger.error('Withdrawal failed', e, stack);
       rethrow;
@@ -411,7 +431,7 @@ class WalletRepositoryImpl implements WalletRepository {
   }
 
   @override
-  Future<void> transfer(
+  Future<String> transfer(
     int amount,
     String destinationUser, {
     String currency = 'IDR',
@@ -422,6 +442,7 @@ class WalletRepositoryImpl implements WalletRepository {
       await Future.delayed(const Duration(seconds: 1));
       // Not implemented strictly as it needs destination user lookup
       AppLogger.info('Transfer: $amount to $destinationUser');
+      return 'mock_tx_id';
     } catch (e) {
       rethrow;
     }

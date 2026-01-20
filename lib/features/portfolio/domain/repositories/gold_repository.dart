@@ -22,6 +22,7 @@ abstract class GoldRepository {
 
 class TransactionEntity {
   final String id;
+  final String? formattedId;
   final String userId;
   final String type; // 'buy' or 'sell'
   final double amount;
@@ -31,6 +32,7 @@ class TransactionEntity {
 
   TransactionEntity({
     required this.id,
+    this.formattedId,
     required this.userId,
     required this.type,
     required this.amount,

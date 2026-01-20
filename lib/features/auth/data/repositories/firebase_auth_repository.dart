@@ -319,4 +319,14 @@ class FirebaseAuthRepository implements AuthRepository {
     }
     return false;
   }
+
+  @override
+  Future<void> updateFcmToken(String token) async {
+    final user = _auth.currentUser;
+    if (user != null) {
+      await FirebaseFirestore.instance.collection('users').doc(user.uid).update(
+        {'fcmToken': token, 'lastTokenUpdate': FieldValue.serverTimestamp()},
+      );
+    }
+  }
 }

@@ -1,7 +1,12 @@
+import 'package:flutter/material.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../../dashboard/domain/entities/gold_investment.dart';
 import '../../data/repositories/firebase_gold_repository.dart';
 import '../../../auth/presentation/viewmodels/auth_viewmodel.dart';
+import '../../../account/domain/entities/notification_entity.dart';
+import '../../../account/presentation/viewmodels/account_di.dart';
+import '../../../account/presentation/viewmodels/account_view_model.dart';
+import '../../../../core/localization/l10n/app_localizations.dart';
 
 part 'goals_viewmodel.g.dart';
 
@@ -82,6 +87,33 @@ class GoalsViewModel extends _$GoalsViewModel {
       );
 
       await repo.updateGoal(user.id, goal);
+
+      // Add Notification if goal is reached or progress is significant
+      final progress = currentGram / targetGram;
+      final localeCode = ref.read(accountViewModelProvider).locale.languageCode;
+      final appL10n = await AppLocalizations.delegate.load(Locale(localeCode));
+
+      if (progress >= 1.0) {
+        await ref
+            .read(addNotificationUseCaseProvider)
+            .execute(
+              user.id,
+              title: appL10n.notifGoalReachedTitle,
+              body: appL10n.notifGoalReachedBody(targetGram, title),
+              type: NotificationType.education,
+            );
+      } else if (progress >= 0.5 && progress < 0.6) {
+        // Just reached 50%
+        await ref
+            .read(addNotificationUseCaseProvider)
+            .execute(
+              user.id,
+              title: appL10n.notifGoalHalfwayTitle,
+              body: appL10n.notifGoalHalfwayBody(title),
+              type: NotificationType.education,
+            );
+      }
+
       state = const AsyncValue.data(null);
     } catch (e, st) {
       state = AsyncValue.error(e, st);

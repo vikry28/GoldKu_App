@@ -28,6 +28,7 @@ import 'main_scaffold.dart';
 import '../../features/account/presentation/views/edit_profile_view.dart';
 import '../../features/account/presentation/views/security_view.dart';
 import '../../features/account/presentation/views/notifications_view.dart';
+import '../../features/account/presentation/views/notification_inbox_view.dart';
 import '../../features/account/presentation/views/help_center_view.dart';
 import '../../features/account/presentation/views/about_us_view.dart';
 
@@ -37,6 +38,7 @@ import '../../features/portfolio/presentation/views/goal_detail_view.dart';
 import '../../features/portfolio/presentation/views/add_goal_view.dart';
 import '../../features/portfolio/presentation/views/edit_goal_view.dart';
 import '../../features/dashboard/domain/entities/gold_investment.dart';
+import '../../features/buy_gold/presentation/views/gold_confirmation_view.dart';
 
 final appRouterProvider = Provider<GoRouter>((ref) {
   final authStateNotifier = ValueNotifier<AsyncValue<UserEntity?>>(
@@ -159,6 +161,13 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: '/buy-gold',
         name: 'buy-gold',
         builder: (context, state) => const BuyGoldView(),
+        routes: [
+          GoRoute(
+            path: 'confirm',
+            name: 'gold-confirm',
+            builder: (context, state) => const GoldConfirmationView(),
+          ),
+        ],
       ),
       GoRoute(
         path: '/portfolio/add-goal',
@@ -202,9 +211,14 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => const SecurityView(),
       ),
       GoRoute(
+        path: '/notification-settings',
+        name: 'notification-settings',
+        builder: (context, state) => const NotificationsView(),
+      ),
+      GoRoute(
         path: '/notifications',
         name: 'notifications',
-        builder: (context, state) => const NotificationsView(),
+        builder: (context, state) => const NotificationInboxView(),
       ),
       GoRoute(
         path: '/help-center',

@@ -41,7 +41,7 @@ final class BalanceVisibilityProvider
   }
 }
 
-String _$balanceVisibilityHash() => r'eb69762b5a0bccc0202074737602594a181e89f4';
+String _$balanceVisibilityHash() => r'c98fd0b043b5c510a9f40661c49d59d2b28a7cc4';
 
 abstract class _$BalanceVisibility extends $Notifier<bool> {
   bool build();

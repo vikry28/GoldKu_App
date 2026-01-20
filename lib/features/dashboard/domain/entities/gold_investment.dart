@@ -1,4 +1,4 @@
-enum GoldActivityType { buy, sell, topUp, withdrawal }
+enum GoldActivityType { buy, sell, topUp, withdrawal, transfer }
 
 enum GoldActivityStatus { success, pending, failed, cancelled }
 
@@ -181,6 +181,8 @@ class GoldInvestment {
 }
 
 class GoldActivity {
+  final String id;
+  final String? _formattedId;
   final String title;
   final DateTime date;
   final double amountGram;
@@ -191,6 +193,8 @@ class GoldActivity {
   final String currency;
 
   GoldActivity({
+    this.id = '',
+    String? formattedId,
     required this.title,
     required this.date,
     required this.amountGram,
@@ -199,5 +203,25 @@ class GoldActivity {
     this.type = GoldActivityType.buy,
     this.status = GoldActivityStatus.success,
     this.currency = 'IDR',
-  });
+  }) : _formattedId = formattedId;
+
+  String get formattedId {
+    if (_formattedId != null && _formattedId.isNotEmpty) return _formattedId;
+
+    final prefix = switch (type) {
+      GoldActivityType.buy => 'BUY',
+      GoldActivityType.sell => 'SELL',
+      GoldActivityType.topUp => 'TOP',
+      GoldActivityType.withdrawal => 'WD',
+      GoldActivityType.transfer => 'TRF',
+    };
+
+    // Use a portion of the id if available, otherwise use timestamp
+    final suffix = id.length > 8 ? id.substring(0, 8).toUpperCase() : id;
+    final fallbackSuffix = id.isEmpty
+        ? date.millisecondsSinceEpoch.toString().substring(7)
+        : suffix.toUpperCase();
+
+    return '#GK-$prefix-$fallbackSuffix';
+  }
 }

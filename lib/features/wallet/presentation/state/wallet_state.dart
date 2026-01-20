@@ -7,6 +7,7 @@ class WalletState {
   final String? error;
   final List<PaymentMethod> paymentMethods;
   final List<BankAccount> bankAccounts;
+  final String? lastTransactionId;
 
   const WalletState({
     this.balance = 500000,
@@ -14,6 +15,7 @@ class WalletState {
     this.error,
     this.paymentMethods = const [],
     this.bankAccounts = const [],
+    this.lastTransactionId,
   });
 
   WalletState copyWith({
@@ -22,6 +24,7 @@ class WalletState {
     String? error,
     List<PaymentMethod>? paymentMethods,
     List<BankAccount>? bankAccounts,
+    String? lastTransactionId,
   }) {
     return WalletState(
       balance: balance ?? this.balance,
@@ -29,6 +32,7 @@ class WalletState {
       error: error,
       paymentMethods: paymentMethods ?? this.paymentMethods,
       bankAccounts: bankAccounts ?? this.bankAccounts,
+      lastTransactionId: lastTransactionId ?? this.lastTransactionId,
     );
   }
 }

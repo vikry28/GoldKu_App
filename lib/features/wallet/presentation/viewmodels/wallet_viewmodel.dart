@@ -1,10 +1,15 @@
-import 'package:goldku_app/features/wallet/data/repositories/wallet_repository_impl.dart';
+import 'package:flutter/material.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:goldku_app/features/wallet/domain/entities/bank_account.dart';
 import 'package:goldku_app/core/utils/currency_formatter.dart';
-import 'package:goldku_app/features/account/presentation/viewmodels/account_view_model.dart';
+import '../../../account/domain/entities/notification_entity.dart';
+import '../../../account/presentation/viewmodels/account_di.dart';
+import '../../../account/presentation/viewmodels/account_view_model.dart';
 import '../state/wallet_state.dart';
 import '../providers/wallet_providers.dart';
+import 'wallet_di.dart';
+import '../../../auth/presentation/viewmodels/auth_viewmodel.dart';
+import '../../../../core/localization/l10n/app_localizations.dart';
 
 part 'wallet_viewmodel.g.dart';
 
@@ -31,15 +36,22 @@ class WalletViewModel extends _$WalletViewModel {
   }
 
   Future<void> fetchPaymentMethods() async {
+    // Check if provider is still mounted
+    if (!ref.mounted) return;
+
     // Avoid double fetching if already populated
     if (state.paymentMethods.isNotEmpty) return;
 
     state = state.copyWith(isLoading: true);
     try {
-      final repo = ref.read(walletRepositoryProvider);
-      final methods = await repo.getPaymentMethods();
+      final useCase = ref.read(getPaymentMethodsUseCaseProvider);
+      final methods = await useCase.execute();
+
+      // Check if still mounted after async operation
+      if (!ref.mounted) return;
       state = state.copyWith(isLoading: false, paymentMethods: methods);
     } catch (e) {
+      if (!ref.mounted) return;
       state = state.copyWith(isLoading: false, error: e.toString());
     }
   }
@@ -54,45 +66,101 @@ class WalletViewModel extends _$WalletViewModel {
           ? amount.round()
           : CurrencyFormatter.convert(amount, currency, 'IDR').round();
 
-      final repo = ref.read(walletRepositoryProvider);
-      await repo.topUp(idrAmount, paymentMethodId, currency: 'IDR');
+      final useCase = ref.read(topUpWalletUseCaseProvider);
+      final txId = await useCase.execute(idrAmount, paymentMethodId);
+
+      // Add Notification
+      final user = ref.read(authViewModelProvider).asData?.value;
+      if (user != null) {
+        // We need context for L10n, but in ViewModel we use the bridge or pass it.
+        // For notifications stored in DB, we typically store the template or use the current app locale.
+        final locale = ref.read(accountViewModelProvider).locale.languageCode;
+        final appL10n = await AppLocalizations.delegate.load(Locale(locale));
+
+        await ref
+            .read(addNotificationUseCaseProvider)
+            .execute(
+              user.id,
+              title: appL10n.notifTopupTitle,
+              body: appL10n.notifTopupBody(
+                CurrencyFormatter.format(
+                  amount,
+                  locale: locale,
+                  currencyCode: currency,
+                ),
+              ),
+              type: NotificationType.transaction,
+              data: {'transactionId': txId, 'type': 'top-up'},
+            );
+      }
+
+      // Check if still mounted after async operation
+      if (!ref.mounted) return;
       // Balance update is handled by stream listener
-      state = state.copyWith(isLoading: false);
+      state = state.copyWith(isLoading: false, lastTransactionId: txId);
     } catch (e) {
+      if (!ref.mounted) return;
       state = state.copyWith(isLoading: false, error: e.toString());
     }
   }
 
   Future<void> fetchBankAccounts() async {
     try {
-      final repo = ref.read(walletRepositoryProvider);
-      final accounts = await repo.getBankAccounts();
+      final useCase = ref.read(getBankAccountsUseCaseProvider);
+      final accounts = await useCase.execute();
+
+      // Check if still mounted after async operation
+      if (!ref.mounted) return;
       state = state.copyWith(bankAccounts: accounts.cast<BankAccount>());
     } catch (_) {
-      // Slient fail for initial fetch or handle appropriately
+      // Silent fail for initial fetch or handle appropriately
     }
   }
 
-  Future<void> addBankAccount(dynamic account) async {
+  Future<String?> addBankAccount(BankAccount account) async {
     state = state.copyWith(isLoading: true, error: null);
     try {
-      final repo = ref.read(walletRepositoryProvider);
-      await repo.addBankAccount(account);
+      final useCase = ref.read(addBankAccountUseCaseProvider);
+      final id = await useCase.execute(account);
       await fetchBankAccounts();
+
+      if (!ref.mounted) return id;
       state = state.copyWith(isLoading: false);
+      return id;
     } catch (e) {
+      if (!ref.mounted) return null;
       state = state.copyWith(isLoading: false, error: e.toString());
+      return null;
     }
   }
 
   Future<void> verifyBankAccount(String accountId) async {
     state = state.copyWith(isLoading: true, error: null);
     try {
-      final repo = ref.read(walletRepositoryProvider);
-      await repo.verifyBankAccount(accountId);
+      final useCase = ref.read(verifyBankAccountUseCaseProvider);
+      await useCase.execute(accountId);
       await fetchBankAccounts();
+
+      if (!ref.mounted) return;
       state = state.copyWith(isLoading: false);
+
+      // Add Notification
+      final user = ref.read(authViewModelProvider).asData?.value;
+      if (user != null) {
+        final locale = ref.read(accountViewModelProvider).locale.languageCode;
+        final appL10n = await AppLocalizations.delegate.load(Locale(locale));
+
+        await ref
+            .read(addNotificationUseCaseProvider)
+            .execute(
+              user.id,
+              title: appL10n.notifBankLinkedTitle,
+              body: appL10n.notifBankLinkedBody,
+              type: NotificationType.security,
+            );
+      }
     } catch (e) {
+      if (!ref.mounted) return;
       state = state.copyWith(isLoading: false, error: e.toString());
     }
   }
@@ -111,10 +179,37 @@ class WalletViewModel extends _$WalletViewModel {
           ? amount.round()
           : CurrencyFormatter.convert(amount, currency, 'IDR').round();
 
-      final repo = ref.read(walletRepositoryProvider);
-      await repo.transfer(idrAmount, destination, currency: 'IDR');
-      state = state.copyWith(isLoading: false);
+      final useCase = ref.read(transferWalletUseCaseProvider);
+      final txId = await useCase.execute(idrAmount, destination);
+
+      // Add Notification
+      final user = ref.read(authViewModelProvider).asData?.value;
+      if (user != null) {
+        final locale = ref.read(accountViewModelProvider).locale.languageCode;
+        final appL10n = await AppLocalizations.delegate.load(Locale(locale));
+
+        await ref
+            .read(addNotificationUseCaseProvider)
+            .execute(
+              user.id,
+              title: appL10n.notifTransferTitle,
+              body: appL10n.notifTransferBody(
+                CurrencyFormatter.format(
+                  amount,
+                  locale: locale,
+                  currencyCode: currency,
+                ),
+                destination,
+              ),
+              type: NotificationType.transaction,
+              data: {'transactionId': txId, 'type': 'transfer'},
+            );
+      }
+
+      if (!ref.mounted) return;
+      state = state.copyWith(isLoading: false, lastTransactionId: txId);
     } catch (e) {
+      if (!ref.mounted) return;
       state = state.copyWith(isLoading: false, error: e.toString());
     }
   }
@@ -149,15 +244,41 @@ class WalletViewModel extends _$WalletViewModel {
           ? amount.round()
           : CurrencyFormatter.convert(amount, currency, 'IDR').round();
 
-      final repo = ref.read(walletRepositoryProvider);
-      await repo.withdraw(
+      final useCase = ref.read(withdrawWalletUseCaseProvider);
+      final txId = await useCase.execute(
         idrAmount,
         acct.bankName,
         acct.accountNumber,
-        currency: 'IDR',
       );
-      state = state.copyWith(isLoading: false);
+
+      // Add Notification
+      final user = ref.read(authViewModelProvider).asData?.value;
+      if (user != null) {
+        final locale = ref.read(accountViewModelProvider).locale.languageCode;
+        final appL10n = await AppLocalizations.delegate.load(Locale(locale));
+
+        await ref
+            .read(addNotificationUseCaseProvider)
+            .execute(
+              user.id,
+              title: appL10n.notifWithdrawTitle,
+              body: appL10n.notifWithdrawBody(
+                CurrencyFormatter.format(
+                  amount,
+                  locale: locale,
+                  currencyCode: currency,
+                ),
+                acct.bankName,
+              ),
+              type: NotificationType.transaction,
+              data: {'transactionId': txId, 'type': 'withdrawal'},
+            );
+      }
+
+      if (!ref.mounted) return;
+      state = state.copyWith(isLoading: false, lastTransactionId: txId);
     } catch (e) {
+      if (!ref.mounted) return;
       state = state.copyWith(isLoading: false, error: e.toString());
     }
   }

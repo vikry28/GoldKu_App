@@ -41,7 +41,7 @@ final class GoalsViewModelProvider
   }
 }
 
-String _$goalsViewModelHash() => r'54038dd40ddbbd95a99486042865d16388103b20';
+String _$goalsViewModelHash() => r'423e94efbdafc04354b86d3b036d503972cb449d';
 
 abstract class _$GoalsViewModel extends $Notifier<AsyncValue<void>> {
   AsyncValue<void> build();

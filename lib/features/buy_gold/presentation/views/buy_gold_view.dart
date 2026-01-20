@@ -17,8 +17,8 @@ import '../widgets/buy_gold_summary_card.dart';
 import '../widgets/sell_gold_disbursement_method.dart';
 import '../widgets/buy_gold_input_card.dart';
 import '../../../account/presentation/viewmodels/account_view_model.dart';
-import '../../../auth/presentation/viewmodels/auth_viewmodel.dart';
 import '../../../dashboard/presentation/viewmodels/dashboard_viewmodel.dart';
+import '../widgets/buy_gold_chart_section.dart';
 
 class BuyGoldView extends ConsumerStatefulWidget {
   const BuyGoldView({super.key});
@@ -31,11 +31,9 @@ class _BuyGoldViewState extends ConsumerState<BuyGoldView> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final locale = Localizations.localeOf(context).languageCode;
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     final buyState = ref.watch(buyGoldViewModelProvider);
-    final user = ref.watch(authViewModelProvider).asData?.value;
     final currencyCode = ref.watch(accountViewModelProvider).currency;
     final dashboardData = ref.watch(dashboardViewModelProvider).asData?.value;
 
@@ -53,8 +51,8 @@ class _BuyGoldViewState extends ConsumerState<BuyGoldView> {
 
     final investment = dashboardData.investment;
     final currentPrice = buyState.isBuy
-        ? investment.buyPrice
-        : investment.sellPrice;
+        ? buyState.buyPrice
+        : buyState.sellPrice;
 
     return Scaffold(
       backgroundColor: isDark ? AppColors.backgroundDark : AppColors.background,
@@ -72,6 +70,15 @@ class _BuyGoldViewState extends ConsumerState<BuyGoldView> {
               data: investment,
               selectedChartTab: buyState.selectedChartTab,
               currencyCode: currencyCode,
+            ),
+            SizedBox(height: 16.h),
+            FadeInUp(
+              duration: const Duration(milliseconds: 600),
+              child: BuyGoldChartSection(
+                isDark: isDark,
+                data: investment,
+                selectedChartTab: buyState.selectedChartTab,
+              ),
             ),
             SizedBox(height: 32.h),
             BuyGoldTypeSelector(isDark: isDark, isBuy: buyState.isBuy),
@@ -120,9 +127,8 @@ class _BuyGoldViewState extends ConsumerState<BuyGoldView> {
             BuyGoldSummaryCard(
               isDark: isDark,
               isBuyMode: buyState.isBuy,
-              amountVal: double.tryParse(buyState.amount) ?? 0,
-              isInRupiah: buyState.isInRupiah,
-              currentPrice: currentPrice,
+              grams: buyState.grams,
+              subtotal: buyState.subtotal,
               currencyCode: currencyCode,
             ),
             SizedBox(height: 48.h),
@@ -143,13 +149,7 @@ class _BuyGoldViewState extends ConsumerState<BuyGoldView> {
                   onPressed:
                       (double.tryParse(buyState.amount) ?? 0) > 0 &&
                           !buyState.isLoading
-                      ? () => _confirmTransaction(
-                          context,
-                          ref,
-                          user?.id ?? '',
-                          currentPrice,
-                          locale,
-                        )
+                      ? () => _confirmTransaction(context)
                       : null,
                   child: buyState.isLoading
                       ? const SizedBox(
@@ -178,73 +178,7 @@ class _BuyGoldViewState extends ConsumerState<BuyGoldView> {
     );
   }
 
-  void _confirmTransaction(
-    BuildContext context,
-    WidgetRef ref,
-    String userId,
-    double price,
-    String locale,
-  ) {
-    final l10n = AppLocalizations.of(context)!;
-    final buyState = ref.read(buyGoldViewModelProvider);
-
-    // Initial validation
-    if (buyState.isBuy && buyState.selectedPaymentMethod.isEmpty) {
-      AppToast.show(context, l10n.selectPaymentMethod, isError: true);
-      return;
-    }
-
-    if (buyState.isSell &&
-        buyState.selectedPaymentMethod == 'bank' &&
-        buyState.selectedBankAccountId == null) {
-      AppToast.show(context, l10n.selectVerifiedBankError, isError: true);
-      return;
-    }
-
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(24.r),
-        ),
-        title: Text(buyState.isBuy ? l10n.confirmPurchase : l10n.confirmTitle),
-        content: Text(
-          buyState.isBuy
-              ? l10n
-                    .confirmBody // Using generic confirm body since specific message is missing
-              : l10n.confirmBody,
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text(l10n.cancel),
-          ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.primary,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12.r),
-              ),
-            ),
-            onPressed: () async {
-              Navigator.pop(context);
-              await ref
-                  .read(buyGoldViewModelProvider.notifier)
-                  .submitTransaction(userId: userId);
-
-              // Only navigate back if no error occurred
-              final newState = ref.read(buyGoldViewModelProvider);
-              if (newState.errorMessage == null) {
-                if (context.mounted) {
-                  AppToast.show(context, l10n.transactionSuccess);
-                  context.pop();
-                }
-              }
-            },
-            child: Text(l10n.yes, style: const TextStyle(color: Colors.white)),
-          ),
-        ],
-      ),
-    );
+  void _confirmTransaction(BuildContext context) {
+    context.push('/buy-gold/confirm');
   }
 }
