@@ -1202,4 +1202,235 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get saveGoal => 'Save Goal';
+
+  @override
+  String get paymentSuccessful => 'Payment Successful!';
+
+  @override
+  String get paymentPending => 'Payment Pending';
+
+  @override
+  String get paymentFailed => 'Payment Failed';
+
+  @override
+  String get paymentCancelled => 'Payment Cancelled';
+
+  @override
+  String get goldPurchaseSuccessDescription =>
+      'Thank you, your gold has been successfully added to your investment portfolio.';
+
+  @override
+  String get goldSellSuccessDescription =>
+      'Your gold has been successfully sold. Funds will be transferred to your account.';
+
+  @override
+  String get topUpSuccessDescription =>
+      'Your balance has been successfully topped up and is ready to use.';
+
+  @override
+  String get withdrawalSuccessDescription =>
+      'Withdrawal request has been submitted. Funds will be transferred to your bank account.';
+
+  @override
+  String get transferSuccessDescription =>
+      'Your transfer has been successfully sent to the recipient.';
+
+  @override
+  String get paymentPendingDescription =>
+      'Your payment is being processed. We will notify you once it\'s completed.';
+
+  @override
+  String get paymentFailedDescription =>
+      'Payment could not be processed. Please try again or contact support.';
+
+  @override
+  String get paymentCancelledDescription =>
+      'This transaction has been cancelled. No charges were made.';
+
+  @override
+  String get transactionSummary => 'TRANSACTION SUMMARY';
+
+  @override
+  String get pricePerGram => 'Price Per Gram';
+
+  @override
+  String get transactionNumber => 'Transaction Number';
+
+  @override
+  String get totalPayment => 'Total Payment';
+
+  @override
+  String get viewTransactionDetail => 'View Transaction Detail';
+
+  @override
+  String get backToHome => 'Back to Home';
+
+  @override
+  String get checkStatus => 'Check Status';
+
+  @override
+  String get tryAgain => 'Try Again';
+
+  @override
+  String get unitPrice => 'Unit Price';
+
+  @override
+  String get totalReceived => 'Total Received';
+
+  @override
+  String get confirmSale => 'Confirm Sale';
+
+  @override
+  String get confirmPurchaseButton => 'Confirm Purchase';
+
+  @override
+  String equivalentWith(Object amount) {
+    return 'Equivalent with $amount';
+  }
+
+  @override
+  String get yourGoldBalance => 'Your Gold Balance';
+
+  @override
+  String get currentGoldBalance => 'Current Gold Balance';
+
+  @override
+  String get disbursementAccount => 'Disbursement Account';
+
+  @override
+  String get purchaseAmount => 'Purchase Amount';
+
+  @override
+  String get saleAmount => 'Sale Amount';
+
+  @override
+  String get metodePembayaran => 'Payment Method';
+
+  @override
+  String get transactionDate => 'Transaction Date';
+
+  @override
+  String get transactionType => 'Transaction Type';
+
+  @override
+  String get statusLabel => 'Status';
+
+  @override
+  String get markAllAsRead => 'Mark all as read';
+
+  @override
+  String get noNotifications => 'No Notifications Yet';
+
+  @override
+  String get noNotificationsDesc =>
+      'We\'ll notify you when something important happens.';
+
+  @override
+  String get justNow => 'Just now';
+
+  @override
+  String minutesAgo(Object count) {
+    return '${count}m ago';
+  }
+
+  @override
+  String hoursAgo(Object count) {
+    return '${count}h ago';
+  }
+
+  @override
+  String daysAgo(Object count) {
+    return '${count}d ago';
+  }
+
+  @override
+  String get notifTopupTitle => 'Top-up Successful!';
+
+  @override
+  String notifTopupBody(Object amount) {
+    return 'You have successfully topped up $amount';
+  }
+
+  @override
+  String get notifTransferTitle => 'Transfer Successful!';
+
+  @override
+  String notifTransferBody(Object amount, Object destination) {
+    return 'You have successfully sent $amount to $destination';
+  }
+
+  @override
+  String get notifWithdrawTitle => 'Withdrawal Processing';
+
+  @override
+  String notifWithdrawBody(Object amount, Object bank) {
+    return 'Your withdrawal of $amount to $bank is being processed';
+  }
+
+  @override
+  String get notifBankLinkedTitle => 'Bank Account Linked';
+
+  @override
+  String get notifBankLinkedBody =>
+      'Your bank account has been successfully verified';
+
+  @override
+  String get notifBuyGoldTitle => 'Gold Purchase Successful!';
+
+  @override
+  String notifBuyGoldBody(Object grams, Object total) {
+    return 'You just bought $grams gr of gold for $total';
+  }
+
+  @override
+  String get notifSellGoldTitle => 'Gold Sale Successful!';
+
+  @override
+  String notifSellGoldBody(Object grams, Object total) {
+    return 'You just sold $grams gr of gold for $total';
+  }
+
+  @override
+  String get notifFaceVerifiedTitle => 'Face Verification Successful';
+
+  @override
+  String get notifFaceVerifiedBody =>
+      'Your account is now fully verified. Happy investing!';
+
+  @override
+  String notifPriceAlertTitle(Object emoji) {
+    return 'Gold Price Alert $emoji';
+  }
+
+  @override
+  String notifPriceAlertBody(Object direction, Object percent, Object price) {
+    return 'Gold price is currently $direction $percent%. Current price: $price';
+  }
+
+  @override
+  String get notifDailyUpdateTitle => 'Today\\\'s Price Update ☀️';
+
+  @override
+  String notifDailyUpdateBody(Object price) {
+    return 'Good morning! Gold price today opened at $price. Time to save?';
+  }
+
+  @override
+  String get notifAiInsightTitle => 'AI Investment Recommendation 🤖';
+
+  @override
+  String get notifGoalReachedTitle => 'Target Reached! 🎉';
+
+  @override
+  String notifGoalReachedBody(Object target, Object title) {
+    return 'Congratulations! Your goal \\\"$title\\\" has reached the target of $target gr.';
+  }
+
+  @override
+  String get notifGoalHalfwayTitle => '50% Target Reached! 💪';
+
+  @override
+  String notifGoalHalfwayBody(Object title) {
+    return 'Great job! You are halfway to achieving your goal \\\"$title\\\".';
+  }
 }

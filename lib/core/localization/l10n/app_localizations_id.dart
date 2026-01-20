@@ -1207,4 +1207,235 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get saveGoal => 'Simpan Target';
+
+  @override
+  String get paymentSuccessful => 'Pembayaran Berhasil!';
+
+  @override
+  String get paymentPending => 'Pembayaran Menunggu';
+
+  @override
+  String get paymentFailed => 'Pembayaran Gagal';
+
+  @override
+  String get paymentCancelled => 'Pembayaran Dibatalkan';
+
+  @override
+  String get goldPurchaseSuccessDescription =>
+      'Terima kasih, emas Anda telah berhasil ditambahkan ke portofolio investasi Anda.';
+
+  @override
+  String get goldSellSuccessDescription =>
+      'Emas Anda telah berhasil dijual. Dana akan ditransfer ke akun Anda.';
+
+  @override
+  String get topUpSuccessDescription =>
+      'Saldo Anda telah berhasil diisi ulang dan siap digunakan.';
+
+  @override
+  String get withdrawalSuccessDescription =>
+      'Permintaan penarikan telah diajukan. Dana akan ditransfer ke rekening bank Anda.';
+
+  @override
+  String get transferSuccessDescription =>
+      'Transfer Anda telah sukses dikirim ke penerima.';
+
+  @override
+  String get paymentPendingDescription =>
+      'Pembayaran Anda sedang diproses. Kami akan memberi tahu Anda setelah selesai.';
+
+  @override
+  String get paymentFailedDescription =>
+      'Pembayaran tidak dapat diproses. Silakan coba lagi atau hubungi dukungan.';
+
+  @override
+  String get paymentCancelledDescription =>
+      'Transaksi ini telah dibatalkan. Tidak ada biaya yang dikenakan.';
+
+  @override
+  String get transactionSummary => 'RINGKASAN TRANSAKSI';
+
+  @override
+  String get pricePerGram => 'Harga Per Gram';
+
+  @override
+  String get transactionNumber => 'No. Transaksi';
+
+  @override
+  String get totalPayment => 'Total Bayar';
+
+  @override
+  String get viewTransactionDetail => 'Lihat Detail Transaksi';
+
+  @override
+  String get backToHome => 'Kembali ke Beranda';
+
+  @override
+  String get checkStatus => 'Cek Status';
+
+  @override
+  String get tryAgain => 'Coba Lagi';
+
+  @override
+  String get unitPrice => 'Harga Unit';
+
+  @override
+  String get totalReceived => 'Total Diterima';
+
+  @override
+  String get confirmSale => 'Konfirmasi Penjualan';
+
+  @override
+  String get confirmPurchaseButton => 'Konfirmasi Pembelian';
+
+  @override
+  String equivalentWith(Object amount) {
+    return 'Setara dengan $amount';
+  }
+
+  @override
+  String get yourGoldBalance => 'Saldo Emas Anda';
+
+  @override
+  String get currentGoldBalance => 'Saldo Emas Saat Ini';
+
+  @override
+  String get disbursementAccount => 'Rekening Pencairan';
+
+  @override
+  String get purchaseAmount => 'Jumlah Pembelian';
+
+  @override
+  String get saleAmount => 'Jumlah Penjualan';
+
+  @override
+  String get metodePembayaran => 'Metode Pembayaran';
+
+  @override
+  String get transactionDate => 'Tanggal Transaksi';
+
+  @override
+  String get transactionType => 'Jenis Transaksi';
+
+  @override
+  String get statusLabel => 'Status';
+
+  @override
+  String get markAllAsRead => 'Tandai semua dibaca';
+
+  @override
+  String get noNotifications => 'Belum Ada Notifikasi';
+
+  @override
+  String get noNotificationsDesc =>
+      'Kami akan memberi tahu Anda jika ada aktivitas penting.';
+
+  @override
+  String get justNow => 'Baru saja';
+
+  @override
+  String minutesAgo(Object count) {
+    return '${count}mnt lalu';
+  }
+
+  @override
+  String hoursAgo(Object count) {
+    return '${count}jam lalu';
+  }
+
+  @override
+  String daysAgo(Object count) {
+    return '${count}hari lalu';
+  }
+
+  @override
+  String get notifTopupTitle => 'Top-up Berhasil!';
+
+  @override
+  String notifTopupBody(Object amount) {
+    return 'Anda telah berhasil melakukan top-up sebesar $amount';
+  }
+
+  @override
+  String get notifTransferTitle => 'Transfer Berhasil!';
+
+  @override
+  String notifTransferBody(Object amount, Object destination) {
+    return 'Anda telah berhasil mengirim $amount ke $destination';
+  }
+
+  @override
+  String get notifWithdrawTitle => 'Penarikan Diproses';
+
+  @override
+  String notifWithdrawBody(Object amount, Object bank) {
+    return 'Penarikan dana sebesar $amount ke $bank sedang diproses';
+  }
+
+  @override
+  String get notifBankLinkedTitle => 'Rekening Bank Terhubung';
+
+  @override
+  String get notifBankLinkedBody =>
+      'Rekening bank Anda telah berhasil diverifikasi';
+
+  @override
+  String get notifBuyGoldTitle => 'Pembelian Emas Berhasil!';
+
+  @override
+  String notifBuyGoldBody(Object grams, Object total) {
+    return 'Anda baru saja membeli $grams gr emas senilai $total';
+  }
+
+  @override
+  String get notifSellGoldTitle => 'Penjualan Emas Berhasil!';
+
+  @override
+  String notifSellGoldBody(Object grams, Object total) {
+    return 'Anda baru saja menjual $grams gr emas senilai $total';
+  }
+
+  @override
+  String get notifFaceVerifiedTitle => 'Verifikasi Wajah Berhasil';
+
+  @override
+  String get notifFaceVerifiedBody =>
+      'Akun Anda kini telah terverifikasi penuh. Selamat bertransaksi!';
+
+  @override
+  String notifPriceAlertTitle(Object emoji) {
+    return 'Alert Harga Emas $emoji';
+  }
+
+  @override
+  String notifPriceAlertBody(Object direction, Object percent, Object price) {
+    return 'Harga emas sedang $direction $percent%. Harga saat ini: $price';
+  }
+
+  @override
+  String get notifDailyUpdateTitle => 'Update Harga Hari Ini ☀️';
+
+  @override
+  String notifDailyUpdateBody(Object price) {
+    return 'Selamat pagi! Harga emas hari ini dibuka pada $price. Waktunya menabung?';
+  }
+
+  @override
+  String get notifAiInsightTitle => 'Rekomendasi Investasi AI 🤖';
+
+  @override
+  String get notifGoalReachedTitle => 'Target Tercapai! 🎉';
+
+  @override
+  String notifGoalReachedBody(Object target, Object title) {
+    return 'Selamat! Target \\\"$title\\\" Anda telah mencapai $target gr.';
+  }
+
+  @override
+  String get notifGoalHalfwayTitle => '50% Target Tercapai! 💪';
+
+  @override
+  String notifGoalHalfwayBody(Object title) {
+    return 'Bagus! Anda sudah setengah jalan mencapai target \\\"$title\\\".';
+  }
 }

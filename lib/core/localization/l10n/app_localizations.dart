@@ -2365,6 +2365,390 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Save Goal'**
   String get saveGoal;
+
+  /// No description provided for @paymentSuccessful.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment Successful!'**
+  String get paymentSuccessful;
+
+  /// No description provided for @paymentPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment Pending'**
+  String get paymentPending;
+
+  /// No description provided for @paymentFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment Failed'**
+  String get paymentFailed;
+
+  /// No description provided for @paymentCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment Cancelled'**
+  String get paymentCancelled;
+
+  /// No description provided for @goldPurchaseSuccessDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you, your gold has been successfully added to your investment portfolio.'**
+  String get goldPurchaseSuccessDescription;
+
+  /// No description provided for @goldSellSuccessDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Your gold has been successfully sold. Funds will be transferred to your account.'**
+  String get goldSellSuccessDescription;
+
+  /// No description provided for @topUpSuccessDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Your balance has been successfully topped up and is ready to use.'**
+  String get topUpSuccessDescription;
+
+  /// No description provided for @withdrawalSuccessDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdrawal request has been submitted. Funds will be transferred to your bank account.'**
+  String get withdrawalSuccessDescription;
+
+  /// No description provided for @transferSuccessDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Your transfer has been successfully sent to the recipient.'**
+  String get transferSuccessDescription;
+
+  /// No description provided for @paymentPendingDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Your payment is being processed. We will notify you once it\'s completed.'**
+  String get paymentPendingDescription;
+
+  /// No description provided for @paymentFailedDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment could not be processed. Please try again or contact support.'**
+  String get paymentFailedDescription;
+
+  /// No description provided for @paymentCancelledDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'This transaction has been cancelled. No charges were made.'**
+  String get paymentCancelledDescription;
+
+  /// No description provided for @transactionSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'TRANSACTION SUMMARY'**
+  String get transactionSummary;
+
+  /// No description provided for @pricePerGram.
+  ///
+  /// In en, this message translates to:
+  /// **'Price Per Gram'**
+  String get pricePerGram;
+
+  /// No description provided for @transactionNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Transaction Number'**
+  String get transactionNumber;
+
+  /// No description provided for @totalPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Total Payment'**
+  String get totalPayment;
+
+  /// No description provided for @viewTransactionDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'View Transaction Detail'**
+  String get viewTransactionDetail;
+
+  /// No description provided for @backToHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to Home'**
+  String get backToHome;
+
+  /// No description provided for @checkStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Check Status'**
+  String get checkStatus;
+
+  /// No description provided for @tryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Try Again'**
+  String get tryAgain;
+
+  /// No description provided for @unitPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Unit Price'**
+  String get unitPrice;
+
+  /// No description provided for @totalReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Total Received'**
+  String get totalReceived;
+
+  /// No description provided for @confirmSale.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm Sale'**
+  String get confirmSale;
+
+  /// No description provided for @confirmPurchaseButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm Purchase'**
+  String get confirmPurchaseButton;
+
+  /// No description provided for @equivalentWith.
+  ///
+  /// In en, this message translates to:
+  /// **'Equivalent with {amount}'**
+  String equivalentWith(Object amount);
+
+  /// No description provided for @yourGoldBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Gold Balance'**
+  String get yourGoldBalance;
+
+  /// No description provided for @currentGoldBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Current Gold Balance'**
+  String get currentGoldBalance;
+
+  /// No description provided for @disbursementAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Disbursement Account'**
+  String get disbursementAccount;
+
+  /// No description provided for @purchaseAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchase Amount'**
+  String get purchaseAmount;
+
+  /// No description provided for @saleAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Sale Amount'**
+  String get saleAmount;
+
+  /// No description provided for @metodePembayaran.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment Method'**
+  String get metodePembayaran;
+
+  /// No description provided for @transactionDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Transaction Date'**
+  String get transactionDate;
+
+  /// No description provided for @transactionType.
+  ///
+  /// In en, this message translates to:
+  /// **'Transaction Type'**
+  String get transactionType;
+
+  /// No description provided for @statusLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get statusLabel;
+
+  /// No description provided for @markAllAsRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark all as read'**
+  String get markAllAsRead;
+
+  /// No description provided for @noNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'No Notifications Yet'**
+  String get noNotifications;
+
+  /// No description provided for @noNotificationsDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'We\'ll notify you when something important happens.'**
+  String get noNotificationsDesc;
+
+  /// No description provided for @justNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Just now'**
+  String get justNow;
+
+  /// No description provided for @minutesAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{count}m ago'**
+  String minutesAgo(Object count);
+
+  /// No description provided for @hoursAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{count}h ago'**
+  String hoursAgo(Object count);
+
+  /// No description provided for @daysAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{count}d ago'**
+  String daysAgo(Object count);
+
+  /// No description provided for @notifTopupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Top-up Successful!'**
+  String get notifTopupTitle;
+
+  /// No description provided for @notifTopupBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You have successfully topped up {amount}'**
+  String notifTopupBody(Object amount);
+
+  /// No description provided for @notifTransferTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer Successful!'**
+  String get notifTransferTitle;
+
+  /// No description provided for @notifTransferBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You have successfully sent {amount} to {destination}'**
+  String notifTransferBody(Object amount, Object destination);
+
+  /// No description provided for @notifWithdrawTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdrawal Processing'**
+  String get notifWithdrawTitle;
+
+  /// No description provided for @notifWithdrawBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your withdrawal of {amount} to {bank} is being processed'**
+  String notifWithdrawBody(Object amount, Object bank);
+
+  /// No description provided for @notifBankLinkedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank Account Linked'**
+  String get notifBankLinkedTitle;
+
+  /// No description provided for @notifBankLinkedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your bank account has been successfully verified'**
+  String get notifBankLinkedBody;
+
+  /// No description provided for @notifBuyGoldTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Gold Purchase Successful!'**
+  String get notifBuyGoldTitle;
+
+  /// No description provided for @notifBuyGoldBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You just bought {grams} gr of gold for {total}'**
+  String notifBuyGoldBody(Object grams, Object total);
+
+  /// No description provided for @notifSellGoldTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Gold Sale Successful!'**
+  String get notifSellGoldTitle;
+
+  /// No description provided for @notifSellGoldBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You just sold {grams} gr of gold for {total}'**
+  String notifSellGoldBody(Object grams, Object total);
+
+  /// No description provided for @notifFaceVerifiedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Face Verification Successful'**
+  String get notifFaceVerifiedTitle;
+
+  /// No description provided for @notifFaceVerifiedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account is now fully verified. Happy investing!'**
+  String get notifFaceVerifiedBody;
+
+  /// No description provided for @notifPriceAlertTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Gold Price Alert {emoji}'**
+  String notifPriceAlertTitle(Object emoji);
+
+  /// No description provided for @notifPriceAlertBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Gold price is currently {direction} {percent}%. Current price: {price}'**
+  String notifPriceAlertBody(Object direction, Object percent, Object price);
+
+  /// No description provided for @notifDailyUpdateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\\\'s Price Update ☀️'**
+  String get notifDailyUpdateTitle;
+
+  /// No description provided for @notifDailyUpdateBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Good morning! Gold price today opened at {price}. Time to save?'**
+  String notifDailyUpdateBody(Object price);
+
+  /// No description provided for @notifAiInsightTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'AI Investment Recommendation 🤖'**
+  String get notifAiInsightTitle;
+
+  /// No description provided for @notifGoalReachedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Target Reached! 🎉'**
+  String get notifGoalReachedTitle;
+
+  /// No description provided for @notifGoalReachedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Congratulations! Your goal \\\"{title}\\\" has reached the target of {target} gr.'**
+  String notifGoalReachedBody(Object target, Object title);
+
+  /// No description provided for @notifGoalHalfwayTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'50% Target Reached! 💪'**
+  String get notifGoalHalfwayTitle;
+
+  /// No description provided for @notifGoalHalfwayBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Great job! You are halfway to achieving your goal \\\"{title}\\\".'**
+  String notifGoalHalfwayBody(Object title);
 }
 
 class _AppLocalizationsDelegate
