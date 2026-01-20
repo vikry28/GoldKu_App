@@ -52,7 +52,7 @@ final class PortfolioAiViewModelProvider
 }
 
 String _$portfolioAiViewModelHash() =>
-    r'6a176b004e91b22f812356fb674ec7d622d82f15';
+    r'571bd053331a4f5be5231f46d45ef26fb43b2e1a';
 
 final class PortfolioAiViewModelFamily extends $Family
     with

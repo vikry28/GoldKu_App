@@ -22,7 +22,7 @@ class PortfolioAiViewModel extends _$PortfolioAiViewModel {
     final service = ref.watch(goldAiServiceProvider);
 
     // Get historical prices from Dashboard to provide better AI context
-    final dashboardState = ref.read(dashboardViewModelProvider).asData?.value;
+    final dashboardState = ref.watch(dashboardViewModelProvider).asData?.value;
     final history = dashboardState?.investment.historicalPrices;
 
     final insight = await service.analyzeMarket(
@@ -33,16 +33,21 @@ class PortfolioAiViewModel extends _$PortfolioAiViewModel {
     );
 
     // Add Notification for AI Recommendation
-    final user = ref.read(authViewModelProvider).asData?.value;
+    final user = ref.watch(authViewModelProvider).asData?.value;
     if (user != null) {
       final localeCode = ref.read(accountViewModelProvider).locale.languageCode;
-      final appL10n = await AppLocalizations.delegate.load(Locale(localeCode));
+      AppLocalizations? appL10n;
+      try {
+        appL10n = await AppLocalizations.delegate.load(Locale(localeCode));
+      } catch (_) {}
+
+      final title = appL10n?.notifAiInsightTitle ?? 'AI Market Insight';
 
       ref
           .read(addNotificationUseCaseProvider)
           .execute(
             user.id,
-            title: appL10n.notifAiInsightTitle,
+            title: title,
             body: insight.recommendation,
             type: NotificationType.education,
             data: {'type': 'ai_insight'},

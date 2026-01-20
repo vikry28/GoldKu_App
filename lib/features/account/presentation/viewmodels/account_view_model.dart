@@ -38,7 +38,7 @@ class AccountViewModel extends _$AccountViewModel {
     );
 
     // Fetch device info
-    _fetchDeviceInfo();
+    Future.microtask(() => _fetchDeviceInfo());
 
     // Listen to Auth changes to fetch user profile when logged in
     ref.listen(authViewModelProvider, (previous, next) {

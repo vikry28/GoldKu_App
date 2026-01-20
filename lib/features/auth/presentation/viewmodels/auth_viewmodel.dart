@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:firebase_messaging/firebase_messaging.dart';
 import '../../../../core/utils/logger.dart';
 import '../../domain/entities/user_entity.dart';
 import '../../domain/repositories/auth_repository.dart';
@@ -10,6 +9,7 @@ import '../../../account/domain/entities/notification_entity.dart';
 import '../../../account/presentation/viewmodels/account_di.dart';
 import '../../../account/presentation/viewmodels/account_view_model.dart';
 import '../../../../core/localization/l10n/app_localizations.dart';
+import '../../../../core/providers/firebase_providers.dart';
 
 part 'auth_viewmodel.g.dart';
 
@@ -43,7 +43,8 @@ class AuthViewModel extends _$AuthViewModel {
 
       // Update FCM Token on login/refresh
       try {
-        final token = await FirebaseMessaging.instance.getToken();
+        final messaging = ref.read(firebaseMessagingProvider);
+        final token = await messaging.getToken();
         if (token != null) {
           await repository.updateFcmToken(token);
         }

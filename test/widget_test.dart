@@ -1,29 +1,63 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:goldku_app/app.dart';
+import 'package:goldku_app/core/storage/local_storage.dart';
+import 'package:goldku_app/features/auth/presentation/viewmodels/auth_viewmodel.dart';
+import 'package:goldku_app/features/auth/domain/entities/user_entity.dart';
+import 'package:goldku_app/features/account/presentation/viewmodels/account_view_model.dart';
+import 'package:goldku_app/features/account/presentation/state/account_state.dart';
+import 'package:goldku_app/core/router/app_router.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
+  testWidgets('App smoke test', (WidgetTester tester) async {
+    // Initialize LocalStorage for testing
+    SharedPreferences.setMockInitialValues({});
+    await LocalStorage.init();
+
     // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          authViewModelProvider.overrideWith(() => FakeAuthViewModel()),
+          accountViewModelProvider.overrideWith(() => FakeAccountViewModel()),
+          // Override router to avoid FirebaseAnalytics
+          appRouterProvider.overrideWithValue(
+            GoRouter(
+              initialLocation: '/',
+              routes: [
+                GoRoute(
+                  path: '/',
+                  builder: (context, state) =>
+                      const Scaffold(body: Text('Home')),
+                ),
+              ],
+            ),
+          ),
+        ],
+        child: const MyApp(),
+      ),
+    );
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
-
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
-
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    // Basic check that the app starts
+    expect(find.byType(MyApp), findsOneWidget);
   });
+}
+
+class FakeAuthViewModel extends AuthViewModel {
+  @override
+  Stream<UserEntity?> build() => Stream.value(null);
+}
+
+class FakeAccountViewModel extends AccountViewModel {
+  @override
+  AccountState build() {
+    return AccountState(
+      locale: const Locale('en'),
+      themeMode: ThemeMode.light,
+      currency: 'USD',
+    );
+  }
 }
