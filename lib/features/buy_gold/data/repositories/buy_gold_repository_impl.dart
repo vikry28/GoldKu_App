@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import '../../../../core/utils/exceptions.dart';
 import '../../../../core/utils/transaction_id_generator.dart';
 import '../../../../core/utils/currency_formatter.dart';
 import '../../domain/entities/gold_purchase.dart';
@@ -12,8 +13,29 @@ class BuyGoldRepositoryImpl implements BuyGoldRepository {
 
   BuyGoldRepositoryImpl(this._firestore);
 
+  Future<void> _checkTransactionLimit(String userId) async {
+    final now = DateTime.now();
+    final startOfDay = DateTime(now.year, now.month, now.day);
+    final endOfDay = startOfDay.add(const Duration(days: 1));
+
+    final querySnapshot = await _firestore
+        .collection('transactions')
+        .where('userId', isEqualTo: userId)
+        .where('type', whereIn: ['buy_gold', 'sell_gold'])
+        .where('timestamp', isGreaterThanOrEqualTo: startOfDay)
+        .where('timestamp', isLessThan: endOfDay)
+        .get();
+
+    if (querySnapshot.docs.length >= 20) {
+      throw TransactionLimitException(
+        'Daily transaction limit reached (max 20 transactions per day)',
+      );
+    }
+  }
+
   @override
   Future<String> executePurchase(GoldPurchase purchase) async {
+    await _checkTransactionLimit(purchase.userId);
     final model = GoldPurchaseModel.fromEntity(purchase);
     final portfolioDoc = _firestore
         .collection('portfolios')
@@ -22,19 +44,19 @@ class BuyGoldRepositoryImpl implements BuyGoldRepository {
     final transactionDoc = _firestore.collection('transactions').doc();
 
     await _firestore.runTransaction((transaction) async {
-      final walletSnap = purchase.paymentMethodId == 'wallet'
-          ? await transaction.get(walletDoc)
-          : null;
+      final isInstant = purchase.paymentMethodId == 'wallet';
+      final walletSnap = isInstant ? await transaction.get(walletDoc) : null;
       final portfolioSnap = await transaction.get(portfolioDoc);
 
-      if (purchase.paymentMethodId == 'wallet') {
+      if (isInstant) {
         final currentBal =
             (walletSnap?.data()?['balance'] as num?)?.toInt() ?? 0;
         if (currentBal < purchase.totalPrice) {
           throw Exception('Insufficient wallet balance');
         }
+
         transaction.update(walletDoc, {
-          'balance': currentBal - purchase.totalPrice,
+          'balance': FieldValue.increment(-purchase.totalPrice),
           'lastUpdate': FieldValue.serverTimestamp(),
         });
       }
@@ -45,43 +67,46 @@ class BuyGoldRepositoryImpl implements BuyGoldRepository {
         TransactionIdGenerator.getPrefixFromType('buy_gold'),
       );
       txData['timestamp'] = FieldValue.serverTimestamp();
+      txData['status'] = isInstant ? 'success' : 'pending';
       transaction.set(transactionDoc, txData);
 
-      if (!portfolioSnap.exists) {
-        transaction.set(portfolioDoc, {
-          'userId': purchase.userId,
-          'totalGold': purchase.amountGrams,
-          'avgPurchasePrice': purchase.totalPrice / purchase.amountGrams,
-          'currency': purchase.currency,
-          'lastProfit': 0,
-          'lastUpdate': FieldValue.serverTimestamp(),
-        });
-      } else {
-        final data = portfolioSnap.data()!;
-        final currentGram = (data['totalGold'] as num?)?.toDouble() ?? 0.0;
-        double currentAvg =
-            (data['avgPurchasePrice'] as num?)?.toDouble() ?? 0.0;
-        final currentCurrency = data['currency'] as String? ?? 'IDR';
+      // CRITICAL: Only update portfolio if payment is successful (wallet)
+      if (isInstant) {
+        if (!portfolioSnap.exists) {
+          transaction.set(portfolioDoc, {
+            'userId': purchase.userId,
+            'totalGold': purchase.amountGrams,
+            'avgPurchasePrice': purchase.totalPrice / purchase.amountGrams,
+            'currency': purchase.currency,
+            'lastProfit': 0,
+            'lastUpdate': FieldValue.serverTimestamp(),
+          });
+        } else {
+          final data = portfolioSnap.data()!;
+          final currentGram = (data['totalGold'] as num?)?.toDouble() ?? 0.0;
+          double currentAvg =
+              (data['avgPurchasePrice'] as num?)?.toDouble() ?? 0.0;
+          final currentCurrency = data['currency'] as String? ?? 'IDR';
 
-        // Convert current average to the new purchase currency if they differ
-        if (currentCurrency != purchase.currency) {
-          currentAvg = CurrencyFormatter.convert(
-            currentAvg,
-            currentCurrency,
-            purchase.currency,
-          );
+          if (currentCurrency != purchase.currency) {
+            currentAvg = CurrencyFormatter.convert(
+              currentAvg,
+              currentCurrency,
+              purchase.currency,
+            );
+          }
+
+          final newGram = currentGram + purchase.amountGrams;
+          final newAvg =
+              ((currentGram * currentAvg) + purchase.totalPrice) / newGram;
+
+          transaction.update(portfolioDoc, {
+            'totalGold': newGram,
+            'avgPurchasePrice': newAvg,
+            'currency': purchase.currency,
+            'lastUpdate': FieldValue.serverTimestamp(),
+          });
         }
-
-        final newGram = currentGram + purchase.amountGrams;
-        final newAvg =
-            ((currentGram * currentAvg) + purchase.totalPrice) / newGram;
-
-        transaction.update(portfolioDoc, {
-          'totalGold': newGram,
-          'avgPurchasePrice': newAvg,
-          'currency': purchase.currency,
-          'lastUpdate': FieldValue.serverTimestamp(),
-        });
       }
     });
     return transactionDoc.id;
@@ -89,6 +114,7 @@ class BuyGoldRepositoryImpl implements BuyGoldRepository {
 
   @override
   Future<String> executeSale(GoldSale sale) async {
+    await _checkTransactionLimit(sale.userId);
     final model = GoldSaleModel.fromEntity(sale);
     final portfolioDoc = _firestore.collection('portfolios').doc(sale.userId);
     final walletDoc = _firestore.collection('wallets').doc(sale.userId);
@@ -111,25 +137,29 @@ class BuyGoldRepositoryImpl implements BuyGoldRepository {
         'lastUpdate': FieldValue.serverTimestamp(),
       });
 
+      final isInstant = sale.paymentMethodId == 'wallet';
       final txData = model.toJson()..remove('timestamp');
       txData['id'] = transactionDoc.id;
       txData['formattedId'] = TransactionIdGenerator.generate(
         TransactionIdGenerator.getPrefixFromType('sell_gold'),
       );
       txData['timestamp'] = FieldValue.serverTimestamp();
+      txData['status'] = isInstant ? 'success' : 'pending';
       transaction.set(transactionDoc, txData);
 
-      if (walletSnap.exists) {
-        transaction.update(walletDoc, {
-          'balance': FieldValue.increment(sale.totalPrice),
-          'lastUpdate': FieldValue.serverTimestamp(),
-        });
-      } else {
-        transaction.set(walletDoc, {
-          'userId': sale.userId,
-          'balance': sale.totalPrice,
-          'lastUpdate': FieldValue.serverTimestamp(),
-        });
+      if (isInstant) {
+        if (walletSnap.exists) {
+          transaction.update(walletDoc, {
+            'balance': FieldValue.increment(sale.totalPrice),
+            'lastUpdate': FieldValue.serverTimestamp(),
+          });
+        } else {
+          transaction.set(walletDoc, {
+            'userId': sale.userId,
+            'balance': sale.totalPrice,
+            'lastUpdate': FieldValue.serverTimestamp(),
+          });
+        }
       }
     });
     return transactionDoc.id;

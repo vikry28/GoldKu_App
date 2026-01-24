@@ -1435,6 +1435,26 @@ class AppLocalizationsId extends AppLocalizations {
   String get notifGoalHalfwayTitle => '50% Target Tercapai! 💪';
 
   @override
+  String get errorDailyLimitReached =>
+      'Batas transaksi harian tercapai (maksimal 20 transaksi per hari)';
+
+  @override
+  String get cancelTransaction => 'Batal Transaksi';
+
+  @override
+  String get cancelTransactionConfirm =>
+      'Apakah Anda yakin ingin membatalkan transaksi ini?';
+
+  @override
+  String get transactionCancelled => 'Transaksi berhasil dibatalkan';
+
+  @override
+  String get transactionCancelFailed => 'Gagal membatalkan transaksi';
+
+  @override
+  String get back => 'Kembali';
+
+  @override
   String notifGoalHalfwayBody(Object title) {
     return 'Bagus! Anda sudah setengah jalan mencapai target \\\"$title\\\".';
   }

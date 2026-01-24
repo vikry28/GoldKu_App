@@ -1430,6 +1430,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notifGoalHalfwayTitle => '50% Target Reached! 💪';
 
   @override
+  String get errorDailyLimitReached =>
+      'Daily transaction limit reached (max 20 transactions per day)';
+
+  @override
+  String get cancelTransaction => 'Cancel';
+
+  @override
+  String get cancelTransactionConfirm =>
+      'Are you sure you want to cancel this transaction?';
+
+  @override
+  String get transactionCancelled => 'Transaction successfully cancelled';
+
+  @override
+  String get transactionCancelFailed => 'Failed to cancel transaction';
+
+  @override
+  String get back => 'Back';
+
+  @override
   String notifGoalHalfwayBody(Object title) {
     return 'Great job! You are halfway to achieving your goal \\\"$title\\\".';
   }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/utils/error_handler.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../../dashboard/domain/entities/gold_investment.dart';
 import '../../data/repositories/firebase_gold_repository.dart';
@@ -43,7 +44,7 @@ class GoalsViewModel extends _$GoalsViewModel {
       await repo.addGoal(user.id, goal);
       state = const AsyncValue.data(null);
     } catch (e, st) {
-      state = AsyncValue.error(e, st);
+      state = AsyncValue.error(UIErrorHandler.map(e), st);
     }
   }
 
@@ -57,7 +58,7 @@ class GoalsViewModel extends _$GoalsViewModel {
       await repo.deleteGoal(user.id, goalId);
       state = const AsyncValue.data(null);
     } catch (e, st) {
-      state = AsyncValue.error(e, st);
+      state = AsyncValue.error(UIErrorHandler.map(e), st);
     }
   }
 
@@ -116,7 +117,7 @@ class GoalsViewModel extends _$GoalsViewModel {
 
       state = const AsyncValue.data(null);
     } catch (e, st) {
-      state = AsyncValue.error(e, st);
+      state = AsyncValue.error(UIErrorHandler.map(e), st);
     }
   }
 }

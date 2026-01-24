@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:hugeicons/hugeicons.dart';
 import 'package:intl/intl.dart';
@@ -6,8 +7,11 @@ import '../../../../core/localization/l10n/app_localizations.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/utils/currency_formatter.dart';
 import '../../../dashboard/domain/entities/gold_investment.dart';
+import '../viewmodels/transaction_history_viewmodel.dart';
+import '../../../../core/components/app_toast.dart';
+import '../../../../core/components/app_confirm_dialog.dart';
 
-class TransactionHistoryCard extends StatelessWidget {
+class TransactionHistoryCard extends ConsumerWidget {
   final GoldActivity activity;
   final bool isDark;
   final String currencyCode;
@@ -20,7 +24,7 @@ class TransactionHistoryCard extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final locale = Localizations.localeOf(context).languageCode;
     final l10n = AppLocalizations.of(context)!;
 
@@ -99,104 +103,186 @@ class TransactionHistoryCard extends StatelessWidget {
                 ),
               ],
       ),
-      child: Row(
+      child: Column(
         children: [
-          Container(
-            padding: EdgeInsets.all(12.w),
-            decoration: BoxDecoration(
-              color: isDark ? color.withValues(alpha: 0.15) : bgColor,
-              borderRadius: BorderRadius.circular(16.r),
-            ),
-            child: HugeIcon(icon: iconData, color: color, size: 24.sp),
-          ),
-          SizedBox(width: 16.w),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(
-                  activity.title,
-                  style: TextStyle(
-                    color: isDark ? Colors.white : Colors.black,
-                    fontWeight: FontWeight.w800,
-                    fontSize: 15.sp,
+                // Icon Section
+                Container(
+                  padding: EdgeInsets.all(15.w),
+                  decoration: BoxDecoration(
+                    color: isDark ? color.withValues(alpha: 0.15) : bgColor,
+                    borderRadius: BorderRadius.circular(16.r),
+                  ),
+                  child: Center(
+                    child: HugeIcon(icon: iconData, color: color, size: 24.sp),
                   ),
                 ),
-                SizedBox(height: 4.h),
-                Text(
-                  activity.formattedId,
-                  style: TextStyle(
-                    color: color.withValues(alpha: 0.8),
-                    fontSize: 10.sp,
-                    fontWeight: FontWeight.bold,
-                    letterSpacing: 0.5,
-                  ),
-                ),
-                SizedBox(height: 2.h),
-                Row(
-                  children: [
-                    Text(
-                      DateFormat('dd MMM yyyy, HH:mm').format(activity.date),
-                      style: TextStyle(
-                        color: const Color(0xFF9EA3AE),
-                        fontSize: 11.sp,
+                SizedBox(width: 16.w),
+                // Middle Content Section
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        activity.title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: isDark ? Colors.white : Colors.black,
+                          fontWeight: FontWeight.w800,
+                          fontSize: 14.sp,
+                        ),
                       ),
-                    ),
-                    SizedBox(width: 8.w),
+                      SizedBox(height: 4.h),
+                      Text(
+                        activity.formattedId,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: color.withValues(alpha: 0.8),
+                          fontSize: 9.sp,
+                          fontWeight: FontWeight.bold,
+                          letterSpacing: 0.5,
+                        ),
+                      ),
+                      SizedBox(height: 6.h),
+                      Text(
+                        DateFormat('dd MMM yyyy, HH:mm').format(activity.date),
+                        style: TextStyle(
+                          color: const Color(0xFF9EA3AE),
+                          fontSize: 10.sp,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                SizedBox(width: 12.w),
+                // Right Side Section (Status & Amount)
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
                     Container(
                       padding: EdgeInsets.symmetric(
-                        horizontal: 6.w,
-                        vertical: 2.h,
+                        horizontal: 8.w,
+                        vertical: 4.h,
                       ),
                       decoration: BoxDecoration(
-                        color: statusColor.withValues(alpha: 0.1),
-                        borderRadius: BorderRadius.circular(4.r),
+                        color: statusColor.withValues(alpha: 0.15),
+                        borderRadius: BorderRadius.circular(8.r),
                       ),
                       child: Text(
                         statusText,
                         style: TextStyle(
                           color: statusColor,
-                          fontSize: 8.sp,
-                          fontWeight: FontWeight.w700,
+                          fontSize: 9.sp,
+                          fontWeight: FontWeight.w800,
                         ),
                       ),
+                    ),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        if (activity.type == GoldActivityType.buy ||
+                            activity.type == GoldActivityType.sell) ...[
+                          Text(
+                            '$prefix${CurrencyFormatter.toGram(activity.amountGram, locale: locale)}',
+                            style: TextStyle(
+                              color: color,
+                              fontWeight: FontWeight.w900,
+                              fontSize: 12.sp,
+                            ),
+                          ),
+                          SizedBox(height: 2.h),
+                        ],
+                        Text(
+                          CurrencyFormatter.format(
+                            activity.totalPrice,
+                            locale: locale,
+                            currencyCode: currencyCode,
+                            fromCurrency: activity.currency,
+                          ),
+                          style: TextStyle(
+                            color: isDark ? Colors.white70 : Colors.black87,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 12.sp,
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),
               ],
             ),
           ),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              if (activity.type == GoldActivityType.buy ||
-                  activity.type == GoldActivityType.sell)
-                Text(
-                  '$prefix${CurrencyFormatter.toGram(activity.amountGram, locale: locale)}',
+          if (activity.status == GoldActivityStatus.pending) ...[
+            SizedBox(height: 12.h),
+            Divider(
+              height: 1.h,
+              color: isDark
+                  ? Colors.white12
+                  : Colors.black.withValues(alpha: 0.05),
+            ),
+            SizedBox(height: 12.h),
+            SizedBox(
+              width: double.infinity,
+              child: TextButton(
+                onPressed: () => _onCancelTransaction(context, ref, l10n),
+                style: TextButton.styleFrom(
+                  backgroundColor: Colors.red.withValues(alpha: 0.1),
+                  foregroundColor: Colors.red,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12.r),
+                    side: const BorderSide(color: Colors.red, width: 0.5),
+                  ),
+                  padding: EdgeInsets.symmetric(vertical: 8.h),
+                ),
+                child: Text(
+                  l10n.cancelTransaction,
                   style: TextStyle(
-                    color: color,
-                    fontWeight: FontWeight.w900,
-                    fontSize: 13.sp,
+                    fontSize: 12.sp,
+                    fontWeight: FontWeight.bold,
                   ),
                 ),
-              SizedBox(height: 4.h),
-              Text(
-                CurrencyFormatter.format(
-                  activity.totalPrice,
-                  locale: locale,
-                  currencyCode: currencyCode,
-                  fromCurrency: activity.currency,
-                ),
-                style: TextStyle(
-                  color: isDark ? Colors.white70 : Colors.black87,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 13.sp,
-                ),
               ),
-            ],
-          ),
+            ),
+          ],
         ],
       ),
+    );
+  }
+
+  void _onCancelTransaction(
+    BuildContext context,
+    WidgetRef ref,
+    AppLocalizations l10n,
+  ) {
+    AppConfirmDialog.show(
+      context,
+      title: l10n.cancelTransaction,
+      message: l10n.cancelTransactionConfirm,
+      confirmText: l10n.cancelTransaction,
+      cancelText: l10n.back,
+      isDangerous: true,
+      onConfirm: () async {
+        try {
+          await ref
+              .read(transactionHistoryViewModelProvider.notifier)
+              .cancelTransaction(activity.id);
+
+          if (context.mounted) {
+            AppToast.show(context, l10n.transactionCancelled, isSuccess: true);
+          }
+        } catch (e) {
+          if (context.mounted) {
+            AppToast.show(context, '${l10n.transactionCancelFailed}: $e');
+          }
+        }
+      },
     );
   }
 }

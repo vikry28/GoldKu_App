@@ -2,10 +2,16 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:goldku_app/core/localization/l10n/app_localizations.dart';
 
+import '../../../../core/utils/logger.dart';
+
 class AuthErrorMapper {
   static String getMessage(Object error, BuildContext context) {
+    // Log for debugging
+    AppLogger.error('Auth Error: $error');
+
+    final l10n = AppLocalizations.of(context);
     if (error is FirebaseAuthException) {
-      final l10n = AppLocalizations.of(context)!;
+      if (l10n == null) return error.message ?? 'Auth Error';
       switch (error.code) {
         case 'invalid-email':
           return l10n.authInvalidEmail;
@@ -35,6 +41,6 @@ class AuthErrorMapper {
           return l10n.authUnknownError(error.code);
       }
     }
-    return error.toString();
+    return l10n?.errorTitle ?? 'Authentication failed. Please try again.';
   }
 }

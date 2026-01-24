@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import '../../../../core/utils/exceptions.dart';
 import '../../../../core/utils/currency_formatter.dart';
 import '../state/buy_gold_state.dart';
 import '../../domain/entities/gold_purchase.dart';
@@ -11,6 +12,7 @@ import '../../../dashboard/presentation/viewmodels/dashboard_viewmodel.dart';
 import 'buy_gold_di.dart';
 import '../../../wallet/presentation/viewmodels/wallet_di.dart';
 import '../../../../core/localization/l10n/app_localizations.dart';
+import '../../../../core/utils/error_handler.dart';
 
 part 'buy_gold_viewmodel.g.dart';
 
@@ -349,10 +351,18 @@ class BuyGoldViewModel extends _$BuyGoldViewModel {
 
       // Refresh dashboard to show updated portfolio
       await ref.read(dashboardViewModelProvider.notifier).refresh();
+      // ignore: unused_catch_clause
+    } on TransactionLimitException catch (e) {
+      final localeCode = ref.read(accountViewModelProvider).locale.languageCode;
+      final appL10n = await AppLocalizations.delegate.load(Locale(localeCode));
+      state = state.copyWith(
+        isLoading: false,
+        errorMessage: appL10n.errorDailyLimitReached,
+      );
     } catch (e) {
       state = state.copyWith(
         isLoading: false,
-        errorMessage: 'Transaction failed: ${e.toString()}',
+        errorMessage: UIErrorHandler.map(e),
       );
     }
   }

@@ -26,6 +26,7 @@ class _TransactionHistoryViewState extends ConsumerState<TransactionHistoryView>
     with SingleTickerProviderStateMixin {
   late TabController _tabController;
   final TextEditingController _searchController = TextEditingController();
+  final ScrollController _scrollController = ScrollController();
 
   @override
   void initState() {
@@ -46,17 +47,29 @@ class _TransactionHistoryViewState extends ConsumerState<TransactionHistoryView>
       }
     });
 
+    _scrollController.addListener(_onScroll);
+
     // Handle initial state if needed
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      final query = ref.read(transactionHistoryViewModelProvider).searchQuery;
+      final query =
+          ref.read(transactionHistoryViewModelProvider).value?.searchQuery ??
+          '';
       _searchController.text = query;
     });
+  }
+
+  void _onScroll() {
+    if (_scrollController.position.pixels >=
+        _scrollController.position.maxScrollExtent - 200.h) {
+      ref.read(transactionHistoryViewModelProvider.notifier).loadMore();
+    }
   }
 
   @override
   void dispose() {
     _tabController.dispose();
     _searchController.dispose();
+    _scrollController.dispose();
     super.dispose();
   }
 
@@ -100,6 +113,7 @@ class _TransactionHistoryViewState extends ConsumerState<TransactionHistoryView>
         onRefresh: () async =>
             ref.read(transactionHistoryViewModelProvider.notifier).refresh(),
         child: CustomScrollView(
+          controller: _scrollController,
           physics: const AlwaysScrollableScrollPhysics(),
           slivers: [
             SliverToBoxAdapter(

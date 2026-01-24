@@ -1,15 +1,22 @@
 import 'dart:math';
 
 class TransactionIdGenerator {
-  /// Generates a human-readable transaction ID with a prefix and a random number
-  /// Examples: #GK-293849, #GK-SELL-382910, etc.
+  /// Generates a human-readable transaction ID with a prefix, timestamp fragment, and random number
+  /// Examples: #GK-BUY-240123-38291074, etc.
   static String generate(String prefix) {
+    final now = DateTime.now();
+    final timestampFragment =
+        '${now.year.toString().substring(2)}'
+        '${now.month.toString().padLeft(2, '0')}'
+        '${now.day.toString().padLeft(2, '0')}';
+
     final random = Random();
-    final number = 100000 + random.nextInt(900000); // 6-digit random number
-    return '#$prefix-$number';
+    // 8-digit random number to significantly reduce collision risk
+    final number = 10000000 + random.nextInt(90000000);
+
+    return '#$prefix-$timestampFragment-$number';
   }
 
-  /// Maps internal transaction types to display prefixes
   static String getPrefixFromType(String type) {
     switch (type.toLowerCase()) {
       case 'buy':
@@ -23,6 +30,8 @@ class TransactionIdGenerator {
       case 'withdrawal':
         return 'GK-WD';
       case 'transfer':
+      case 'transfer_in':
+      case 'transfer_out':
         return 'GK-TRF';
       default:
         return 'GK';

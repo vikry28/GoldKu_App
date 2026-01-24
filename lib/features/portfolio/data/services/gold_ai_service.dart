@@ -29,6 +29,7 @@ class GoldAiService {
     required double currentPrice,
     required double avgBuyPrice,
     required double totalGrams,
+    required String language,
     List<double>? history,
   }) async {
     try {
@@ -38,6 +39,7 @@ class GoldAiService {
           'current_price': currentPrice,
           'avg_buy_price': avgBuyPrice,
           'total_grams': totalGrams,
+          'language': language,
           if (history != null) 'history': history,
         },
       );

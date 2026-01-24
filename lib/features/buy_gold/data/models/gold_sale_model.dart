@@ -17,10 +17,11 @@ class GoldSaleModel extends GoldSale {
       'amount': amountGrams,
       'price': totalPrice,
       'timestamp': timestamp.toIso8601String(),
-      'type': 'sell',
+      'type': 'sell_gold',
       'currency': currency,
       'paymentMethodId': paymentMethodId,
       'bankAccountId': bankAccountId,
+      'status': 'success',
     };
   }
 

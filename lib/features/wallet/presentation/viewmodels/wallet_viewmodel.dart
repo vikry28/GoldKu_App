@@ -10,6 +10,7 @@ import '../providers/wallet_providers.dart';
 import 'wallet_di.dart';
 import '../../../auth/presentation/viewmodels/auth_viewmodel.dart';
 import '../../../../core/localization/l10n/app_localizations.dart';
+import '../../../../core/utils/error_handler.dart';
 
 part 'wallet_viewmodel.g.dart';
 
@@ -52,7 +53,7 @@ class WalletViewModel extends _$WalletViewModel {
       state = state.copyWith(isLoading: false, paymentMethods: methods);
     } catch (e) {
       if (!ref.mounted) return;
-      state = state.copyWith(isLoading: false, error: e.toString());
+      state = state.copyWith(isLoading: false, error: UIErrorHandler.map(e));
     }
   }
 
@@ -100,7 +101,7 @@ class WalletViewModel extends _$WalletViewModel {
       state = state.copyWith(isLoading: false, lastTransactionId: txId);
     } catch (e) {
       if (!ref.mounted) return;
-      state = state.copyWith(isLoading: false, error: e.toString());
+      state = state.copyWith(isLoading: false, error: UIErrorHandler.map(e));
     }
   }
 
@@ -129,7 +130,7 @@ class WalletViewModel extends _$WalletViewModel {
       return id;
     } catch (e) {
       if (!ref.mounted) return null;
-      state = state.copyWith(isLoading: false, error: e.toString());
+      state = state.copyWith(isLoading: false, error: UIErrorHandler.map(e));
       return null;
     }
   }
@@ -161,7 +162,7 @@ class WalletViewModel extends _$WalletViewModel {
       }
     } catch (e) {
       if (!ref.mounted) return;
-      state = state.copyWith(isLoading: false, error: e.toString());
+      state = state.copyWith(isLoading: false, error: UIErrorHandler.map(e));
     }
   }
 
@@ -210,7 +211,7 @@ class WalletViewModel extends _$WalletViewModel {
       state = state.copyWith(isLoading: false, lastTransactionId: txId);
     } catch (e) {
       if (!ref.mounted) return;
-      state = state.copyWith(isLoading: false, error: e.toString());
+      state = state.copyWith(isLoading: false, error: UIErrorHandler.map(e));
     }
   }
 
@@ -279,7 +280,7 @@ class WalletViewModel extends _$WalletViewModel {
       state = state.copyWith(isLoading: false, lastTransactionId: txId);
     } catch (e) {
       if (!ref.mounted) return;
-      state = state.copyWith(isLoading: false, error: e.toString());
+      state = state.copyWith(isLoading: false, error: UIErrorHandler.map(e));
     }
   }
 }

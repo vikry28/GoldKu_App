@@ -487,6 +487,57 @@ final class WatchNotificationsUseCaseProvider
 String _$watchNotificationsUseCaseHash() =>
     r'c5e3c48d8cb88438ca12cb57d400bbe664961b59';
 
+@ProviderFor(getNotificationsPaginatedUseCase)
+final getNotificationsPaginatedUseCaseProvider =
+    GetNotificationsPaginatedUseCaseProvider._();
+
+final class GetNotificationsPaginatedUseCaseProvider
+    extends
+        $FunctionalProvider<
+          GetNotificationsPaginatedUseCase,
+          GetNotificationsPaginatedUseCase,
+          GetNotificationsPaginatedUseCase
+        >
+    with $Provider<GetNotificationsPaginatedUseCase> {
+  GetNotificationsPaginatedUseCaseProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'getNotificationsPaginatedUseCaseProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$getNotificationsPaginatedUseCaseHash();
+
+  @$internal
+  @override
+  $ProviderElement<GetNotificationsPaginatedUseCase> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  GetNotificationsPaginatedUseCase create(Ref ref) {
+    return getNotificationsPaginatedUseCase(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(GetNotificationsPaginatedUseCase value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<GetNotificationsPaginatedUseCase>(
+        value,
+      ),
+    );
+  }
+}
+
+String _$getNotificationsPaginatedUseCaseHash() =>
+    r'bf9ee750906a50dd681f5c61ec1a76f3dc39f17a';
+
 @ProviderFor(markAsReadUseCase)
 final markAsReadUseCaseProvider = MarkAsReadUseCaseProvider._();
 

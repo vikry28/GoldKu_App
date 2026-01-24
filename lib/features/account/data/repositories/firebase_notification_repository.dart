@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import '../../../../core/utils/pagination_result.dart';
 import '../../domain/entities/notification_entity.dart';
 import '../../domain/repositories/notification_repository.dart';
 import '../models/notification_model.dart';
@@ -16,12 +17,45 @@ class FirebaseNotificationRepository implements NotificationRepository {
         .doc(userId)
         .collection('notifications')
         .orderBy('timestamp', descending: true)
+        .limit(20) // Keep stream lightweight
         .snapshots()
         .map((snapshot) {
           return snapshot.docs.map((doc) {
             return NotificationModel.fromJson(doc.data(), doc.id);
           }).toList();
         });
+  }
+
+  @override
+  Future<PaginationResult<NotificationEntity>> getNotificationsPaginated(
+    String userId, {
+    int limit = 20,
+    Object? lastDocument,
+  }) async {
+    Query query = _firestore
+        .collection('users')
+        .doc(userId)
+        .collection('notifications')
+        .orderBy('timestamp', descending: true)
+        .limit(limit);
+
+    if (lastDocument != null && lastDocument is DocumentSnapshot) {
+      query = query.startAfterDocument(lastDocument);
+    }
+
+    final snapshot = await query.get();
+    final items = snapshot.docs.map((doc) {
+      return NotificationModel.fromJson(
+        doc.data() as Map<String, dynamic>,
+        doc.id,
+      );
+    }).toList();
+
+    return PaginationResult(
+      items: items,
+      lastDocument: snapshot.docs.isNotEmpty ? snapshot.docs.last : null,
+      hasMore: items.length == limit,
+    );
   }
 
   @override

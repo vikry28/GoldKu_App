@@ -444,5 +444,11 @@
   "notifGoalReachedTitle": "Target Reached! 🎉",
   "notifGoalReachedBody": "Congratulations! Your goal \\\"{title}\\\" has reached the target of {target} gr.",
   "notifGoalHalfwayTitle": "50% Target Reached! 💪",
+  "errorDailyLimitReached": "Daily transaction limit reached (max 20 transactions per day)",
+  "cancelTransaction": "Cancel",
+  "cancelTransactionConfirm": "Are you sure you want to cancel this transaction?",
+  "transactionCancelled": "Transaction successfully cancelled",
+  "transactionCancelFailed": "Failed to cancel transaction",
+  "back": "Back",
   "notifGoalHalfwayBody": "Great job! You are halfway to achieving your goal \\\"{title}\\\"."
 }

@@ -32,6 +32,7 @@ class AnalysisRequest(BaseModel):
     avg_buy_price: float
     total_grams: float
     history: Optional[List[float]] = None
+    language: str = "id"
 
 class TrainingData(BaseModel):
     prices: List[float]
@@ -80,6 +81,7 @@ async def train(data: TrainingData):
 async def analyze(request: AnalysisRequest):
     current = request.current_price
     avg = request.avg_buy_price
+    lang = request.language.lower()
     
     # ML Prediction
     model = load_model()
@@ -105,6 +107,7 @@ async def analyze(request: AnalysisRequest):
     confidence = 0.70
 
     if gemini_model:
+        lang_str = "Indonesian" if lang == "id" else "English"
         prompt = f"""
         Analyze gold investment for a user.
         Current Gold Price: {current}
@@ -113,9 +116,11 @@ async def analyze(request: AnalysisRequest):
         Predicted Price (from ML): {predicted_price}
         Profit/Loss: {gain_loss:.2%}
         
+        Language Requirement: Provide the reasoning in {lang_str}.
+        
         Provide:
         1. Recommendation (Buy, Sell, Hold, or Strong Buy)
-        2. Short reasoning in Indonesian (max 2 sentences)
+        2. Short reasoning in {lang_str} (max 2 sentences)
         3. Confidence score (0.0 to 1.0)
         4. Trend Analysis (Bullish, Bearish, or Sideways)
         
@@ -134,12 +139,33 @@ async def analyze(request: AnalysisRequest):
             
             ai_data = json.loads(text.strip())
             recommendation = ai_data.get("recommendation", recommendation)
-            reasoning = ai_data.get("reasoning", "Analisis pasar berdasarkan pergerakan harga terkini.")
+            reasoning = ai_data.get("reasoning", "Analisis pasar berdasarkan pergerakan harga terkini." if lang == "id" else "Market analysis based on current price movements.")
             confidence = ai_data.get("confidence", confidence)
             trend = ai_data.get("trend", trend)
         except Exception as e:
-            # Fallback reasoning logic from previous main.py
+            # Fallback reasoning logic
             print(f"Gemini error: {e}")
+            if lang == "id":
+                if gain_loss < -0.05:
+                    recommendation = "Strong Buy"
+                    reasoning = "Harga di bawah rata-rata beli Anda. Saat tepat untuk melakukan Dollar Cost Averaging."
+                elif gain_loss > 0.15:
+                    recommendation = "Sell"
+                    reasoning = "Keuntungan cukup tinggi. Pertimbangkan untuk merealisasikan profit sebagian."
+                else:
+                    reasoning = "Tren pasar menunjukkan stabilitas. Tetap pantau pergerakan harga harian."
+            else:
+                if gain_loss < -0.05:
+                    recommendation = "Strong Buy"
+                    reasoning = "Price is below your average buy. Good time for Dollar Cost Averaging."
+                elif gain_loss > 0.15:
+                    recommendation = "Sell"
+                    reasoning = "Profit is quite high. Consider taking some profit."
+                else:
+                    reasoning = "Market trend shows stability. Keep monitoring daily price movements."
+    else:
+        # Simple Logic Fallback
+        if lang == "id":
             if gain_loss < -0.05:
                 recommendation = "Strong Buy"
                 reasoning = "Harga di bawah rata-rata beli Anda. Saat tepat untuk melakukan Dollar Cost Averaging."
@@ -148,16 +174,15 @@ async def analyze(request: AnalysisRequest):
                 reasoning = "Keuntungan cukup tinggi. Pertimbangkan untuk merealisasikan profit sebagian."
             else:
                 reasoning = "Tren pasar menunjukkan stabilitas. Tetap pantau pergerakan harga harian."
-    else:
-        # Simple Logic Fallback
-        if gain_loss < -0.05:
-            recommendation = "Strong Buy"
-            reasoning = "Harga di bawah rata-rata beli Anda. Saat tepat untuk melakukan Dollar Cost Averaging."
-        elif gain_loss > 0.15:
-            recommendation = "Sell"
-            reasoning = "Keuntungan cukup tinggi. Pertimbangkan untuk merealisasikan profit sebagian."
         else:
-            reasoning = "Tren pasar menunjukkan stabilitas. Tetap pantau pergerakan harga harian."
+            if gain_loss < -0.05:
+                recommendation = "Strong Buy"
+                reasoning = "Price is below your average buy. Good time for Dollar Cost Averaging."
+            elif gain_loss > 0.15:
+                recommendation = "Sell"
+                reasoning = "Profit is quite high. Consider taking some profit."
+            else:
+                reasoning = "Market trend shows stability. Keep monitoring daily price movements."
 
     return {
         "recommendation": recommendation,

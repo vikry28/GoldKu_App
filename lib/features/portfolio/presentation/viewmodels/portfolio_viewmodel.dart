@@ -1,6 +1,7 @@
 import 'package:goldku_app/core/services/permission_service.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:open_filex/open_filex.dart';
+import '../../../../core/utils/error_handler.dart';
 import 'package:goldku_app/core/utils/currency_formatter.dart';
 import '../../../../features/dashboard/presentation/viewmodels/dashboard_viewmodel.dart';
 import '../../../../features/dashboard/domain/entities/gold_investment.dart';
@@ -129,9 +130,14 @@ class PortfolioViewModel extends _$PortfolioViewModel {
       summary: summary,
     );
 
-    if (path != null) {
-      await OpenFilex.open(path);
+    try {
+      if (path != null) {
+        await OpenFilex.open(path);
+      }
+      return path;
+    } catch (e) {
+      UIErrorHandler.map(e);
+      return null;
     }
-    return path;
   }
 }

@@ -1,5 +1,23 @@
+import '../../../../core/utils/pagination_result.dart';
 import '../entities/notification_entity.dart';
 import '../repositories/notification_repository.dart';
+
+class GetNotificationsPaginatedUseCase {
+  final NotificationRepository repository;
+  GetNotificationsPaginatedUseCase(this.repository);
+
+  Future<PaginationResult<NotificationEntity>> execute(
+    String userId, {
+    int limit = 20,
+    Object? lastDocument,
+  }) {
+    return repository.getNotificationsPaginated(
+      userId,
+      limit: limit,
+      lastDocument: lastDocument,
+    );
+  }
+}
 
 class WatchNotificationsUseCase {
   final NotificationRepository repository;

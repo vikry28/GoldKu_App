@@ -15,7 +15,7 @@ final notificationInboxViewModelProvider =
 
 final class NotificationInboxViewModelProvider
     extends
-        $StreamNotifierProvider<
+        $AsyncNotifierProvider<
           NotificationInboxViewModel,
           List<NotificationEntity>
         > {
@@ -39,11 +39,11 @@ final class NotificationInboxViewModelProvider
 }
 
 String _$notificationInboxViewModelHash() =>
-    r'1de993fb1c0fb36889793ace61752e6f795808ed';
+    r'50d66260b2afc6db34370ed170cd6c8e712df6a5';
 
 abstract class _$NotificationInboxViewModel
-    extends $StreamNotifier<List<NotificationEntity>> {
-  Stream<List<NotificationEntity>> build();
+    extends $AsyncNotifier<List<NotificationEntity>> {
+  FutureOr<List<NotificationEntity>> build();
   @$mustCallSuper
   @override
   void runBuild() {

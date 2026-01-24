@@ -150,7 +150,7 @@ class WalletRepositoryImpl implements WalletRepository {
         description: 'Visa, Mastercard, JCB',
         type: PaymentType.creditCard,
         iconPath: 'assets/images/payment/credit_card.png',
-        adminFee: 2.9, // percentage
+        adminFee: 2.9,
         isActive: true,
       ),
     ];
@@ -168,41 +168,42 @@ class WalletRepositoryImpl implements WalletRepository {
     try {
       AppLogger.info('Processing top-up: $amount via $paymentMethodId');
 
-      // Simulate payment gateway delay
       await Future.delayed(const Duration(seconds: 1));
 
-      final batch = _firestore.batch();
-
-      // 1. Update Balance in wallets/{uid}
       final balanceRef = _firestore.collection('wallets').doc(user.uid);
-
-      batch.set(balanceRef, {
-        'balance': FieldValue.increment(amount),
-        'lastUpdate': FieldValue.serverTimestamp(),
-      }, SetOptions(merge: true));
-
-      // 2. Add Transaction Record
       final txRef = _firestore.collection('transactions').doc();
-      batch.set(txRef, {
-        'id': txRef.id,
-        'formattedId': TransactionIdGenerator.generate(
-          TransactionIdGenerator.getPrefixFromType('topup'),
-        ),
-        'userId': user.uid,
-        'title': 'Top Up',
-        'type': 'topup', // Lowercase matched
-        'amount': amount,
-        'price': amount, // 1:1 for IDR
-        'totalPrice': amount,
-        'gram': 0,
-        'method': paymentMethodId,
-        'status': 'success',
-        'currency': currency,
-        'timestamp': FieldValue.serverTimestamp(), // Metched field
-        'description': 'Top Up via $paymentMethodId',
+
+      await _firestore.runTransaction((transaction) async {
+        // External payments should be pending
+        final isInstant = paymentMethodId == 'wallet';
+
+        if (isInstant) {
+          transaction.set(balanceRef, {
+            'balance': FieldValue.increment(amount),
+            'lastUpdate': FieldValue.serverTimestamp(),
+          }, SetOptions(merge: true));
+        }
+
+        transaction.set(txRef, {
+          'id': txRef.id,
+          'formattedId': TransactionIdGenerator.generate(
+            TransactionIdGenerator.getPrefixFromType('topup'),
+          ),
+          'userId': user.uid,
+          'title': 'Top Up',
+          'type': 'topup',
+          'amount': amount,
+          'price': amount,
+          'totalPrice': amount,
+          'gram': 0,
+          'method': paymentMethodId,
+          'status': isInstant ? 'success' : 'pending',
+          'currency': currency,
+          'timestamp': FieldValue.serverTimestamp(),
+          'description': 'Top Up via $paymentMethodId',
+        });
       });
 
-      await batch.commit();
       AppLogger.info('Top-up successful');
       return txRef.id;
     } catch (e, stack) {
@@ -217,17 +218,39 @@ class WalletRepositoryImpl implements WalletRepository {
     if (user == null) throw Exception('User not logged in');
 
     try {
-      // Check sufficiency handled by UI/ViewModel usually, but good to verify here
-      // For now, optimistic update via decrement
-
       final balanceRef = _firestore.collection('wallets').doc(user.uid);
+      final txRef = _firestore.collection('transactions').doc();
 
-      await balanceRef.update({
-        'balance': FieldValue.increment(-amount),
-        'lastUpdate': FieldValue.serverTimestamp(),
+      await _firestore.runTransaction((transaction) async {
+        final walletSnap = await transaction.get(balanceRef);
+        final currentBalance =
+            (walletSnap.data()?['balance'] as num?)?.toInt() ?? 0;
+
+        if (currentBalance < amount) {
+          throw Exception('Insufficient balance');
+        }
+
+        transaction.update(balanceRef, {
+          'balance': FieldValue.increment(-amount),
+          'lastUpdate': FieldValue.serverTimestamp(),
+        });
+
+        transaction.set(txRef, {
+          'id': txRef.id,
+          'formattedId': TransactionIdGenerator.generate('PAY'),
+          'userId': user.uid,
+          'title': 'Payment',
+          'type': 'payment',
+          'amount': amount,
+          'price': amount,
+          'totalPrice': amount,
+          'status': 'success',
+          'timestamp': FieldValue.serverTimestamp(),
+          'description': 'Payment via balance',
+        });
       });
 
-      AppLogger.info('Payment with balance: $amount');
+      AppLogger.info('Payment with balance successful: $amount');
     } catch (e, stack) {
       AppLogger.error('Payment with balance failed', e, stack);
       rethrow;
@@ -260,7 +283,6 @@ class WalletRepositoryImpl implements WalletRepository {
       if (snapshot.exists) {
         return (snapshot.data()?['balance'] as num?)?.toInt() ?? 0;
       }
-      // Initialize if missing? No, read-only stream.
       return 0;
     });
   }
@@ -363,7 +385,7 @@ class WalletRepositoryImpl implements WalletRepository {
       await docRef.update({
         'verificationRequestedAt': now,
         'verificationDueAt': due,
-        'isVerified': false, // Still false until due
+        'isVerified': false,
       });
 
       AppLogger.info('Verification requested in Firestore: $accountId');
@@ -386,39 +408,55 @@ class WalletRepositoryImpl implements WalletRepository {
     try {
       AppLogger.info('Processing withdrawal: $amount');
 
-      final batch = _firestore.batch();
-
-      // 1. Decrement Balance
       final balanceRef = _firestore.collection('wallets').doc(user.uid);
-
-      batch.update(balanceRef, {
-        'balance': FieldValue.increment(-amount),
-        'lastUpdate': FieldValue.serverTimestamp(),
-      });
-
-      // 2. Add Transaction Record
       final txRef = _firestore.collection('transactions').doc();
-      batch.set(txRef, {
-        'id': txRef.id,
-        'formattedId': TransactionIdGenerator.generate(
-          TransactionIdGenerator.getPrefixFromType('withdrawal'),
-        ),
-        'userId': user.uid,
-        'title': 'Withdrawal',
-        'type': 'withdrawal',
-        'amount': amount,
-        'price': amount,
-        'totalPrice': amount,
-        'gram': 0,
-        'method': paymentMethodId,
-        'accountNumber': accountNumber,
-        'status': 'success',
-        'currency': currency,
-        'timestamp': FieldValue.serverTimestamp(), // Match GoldRepository
-        'description': 'Withdrawal to $paymentMethodId ($accountNumber)',
-      });
 
-      await batch.commit();
+      await _firestore.runTransaction((transaction) async {
+        // 1. Read and validate current balance
+        final walletSnap = await transaction.get(balanceRef);
+
+        if (!walletSnap.exists) {
+          throw Exception('Wallet not found');
+        }
+
+        final currentBalance =
+            (walletSnap.data()?['balance'] as num?)?.toInt() ?? 0;
+
+        if (currentBalance < amount) {
+          throw Exception(
+            'Insufficient balance. Available: $currentBalance, Required: $amount',
+          );
+        }
+
+        AppLogger.info(
+          'Withdrawal validation passed. Balance: $currentBalance, Withdrawing: $amount',
+        );
+
+        transaction.update(balanceRef, {
+          'balance': FieldValue.increment(-amount),
+          'lastUpdate': FieldValue.serverTimestamp(),
+        });
+
+        transaction.set(txRef, {
+          'id': txRef.id,
+          'formattedId': TransactionIdGenerator.generate(
+            TransactionIdGenerator.getPrefixFromType('withdrawal'),
+          ),
+          'userId': user.uid,
+          'title': 'Withdrawal',
+          'type': 'withdrawal',
+          'amount': amount,
+          'price': amount,
+          'totalPrice': amount,
+          'gram': 0,
+          'method': paymentMethodId,
+          'accountNumber': accountNumber,
+          'status': 'pending',
+          'currency': currency,
+          'timestamp': FieldValue.serverTimestamp(), // Match GoldRepository
+          'description': 'Withdrawal to $paymentMethodId ($accountNumber)',
+        });
+      });
 
       AppLogger.info(
         'Withdrawal success: $amount to $paymentMethodId - $accountNumber',
@@ -436,14 +474,198 @@ class WalletRepositoryImpl implements WalletRepository {
     String destinationUser, {
     String currency = 'IDR',
   }) async {
-    // Implement similar to withdraw/topUp if needed
-    // Leaving basic logs for now or implement if requested
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) throw Exception('User not logged in');
+
     try {
-      await Future.delayed(const Duration(seconds: 1));
-      // Not implemented strictly as it needs destination user lookup
-      AppLogger.info('Transfer: $amount to $destinationUser');
-      return 'mock_tx_id';
-    } catch (e) {
+      AppLogger.info('Processing transfer: $amount to $destinationUser');
+
+      final senderWalletRef = _firestore.collection('wallets').doc(user.uid);
+      final destWalletRef = _firestore
+          .collection('wallets')
+          .doc(destinationUser);
+      final senderTxRef = _firestore.collection('transactions').doc();
+      final destTxRef = _firestore.collection('transactions').doc();
+
+      await _firestore.runTransaction((transaction) async {
+        // 1. Read sender wallet
+        final senderSnap = await transaction.get(senderWalletRef);
+
+        if (!senderSnap.exists) {
+          throw Exception('Sender wallet not found');
+        }
+
+        final senderBalance =
+            (senderSnap.data()?['balance'] as num?)?.toInt() ?? 0;
+
+        if (senderBalance < amount) {
+          throw Exception(
+            'Insufficient balance for transfer. Available: $senderBalance, Required: $amount',
+          );
+        }
+
+        final destSnap = await transaction.get(destWalletRef);
+
+        AppLogger.info(
+          'Transfer validation passed. Sender balance: $senderBalance, Transferring: $amount',
+        );
+
+        transaction.update(senderWalletRef, {
+          'balance': FieldValue.increment(-amount),
+          'lastUpdate': FieldValue.serverTimestamp(),
+        });
+
+        if (destSnap.exists) {
+          transaction.update(destWalletRef, {
+            'balance': FieldValue.increment(amount),
+            'lastUpdate': FieldValue.serverTimestamp(),
+          });
+        } else {
+          transaction.set(destWalletRef, {
+            'userId': destinationUser,
+            'balance': amount,
+            'lastUpdate': FieldValue.serverTimestamp(),
+          });
+        }
+
+        // 6. Create transaction record for sender (transfer out)
+        transaction.set(senderTxRef, {
+          'id': senderTxRef.id,
+          'formattedId': TransactionIdGenerator.generate(
+            TransactionIdGenerator.getPrefixFromType('transfer'),
+          ),
+          'userId': user.uid,
+          'destinationUserId': destinationUser,
+          'title': 'Transfer Out',
+          'type': 'transfer_out',
+          'amount': amount,
+          'price': amount,
+          'totalPrice': amount,
+          'gram': 0,
+          'method': 'wallet',
+          'status': 'success',
+          'currency': currency,
+          'timestamp': FieldValue.serverTimestamp(),
+          'description': 'Transfer to user $destinationUser',
+        });
+
+        // 7. Create transaction record for destination (transfer in)
+        transaction.set(destTxRef, {
+          'id': destTxRef.id,
+          'formattedId': TransactionIdGenerator.generate(
+            TransactionIdGenerator.getPrefixFromType('transfer'),
+          ),
+          'userId': destinationUser,
+          'sourceUserId': user.uid,
+          'title': 'Transfer In',
+          'type': 'transfer_in',
+          'amount': amount,
+          'price': amount,
+          'totalPrice': amount,
+          'gram': 0,
+          'method': 'wallet',
+          'status': 'success',
+          'currency': currency,
+          'timestamp': FieldValue.serverTimestamp(),
+          'description': 'Transfer from user ${user.uid}',
+        });
+      });
+
+      AppLogger.info('Transfer successful: $amount to $destinationUser');
+      return senderTxRef.id;
+    } catch (e, stack) {
+      AppLogger.error('Transfer failed', e, stack);
+      rethrow;
+    }
+  }
+
+  @override
+  Future<Map<String, dynamic>> verifyBalanceAgainstTransactions(
+    String userId,
+  ) async {
+    final walletSnap = await _firestore.collection('wallets').doc(userId).get();
+    final currentBalance =
+        (walletSnap.data()?['balance'] as num?)?.toInt() ?? 0;
+
+    final txSnap = await _firestore
+        .collection('transactions')
+        .where('userId', isEqualTo: userId)
+        .where('status', isEqualTo: 'success')
+        .get();
+
+    int calculatedBalance = 0;
+    for (var doc in txSnap.docs) {
+      final data = doc.data();
+      final type = data['type'] as String? ?? '';
+      final totalPrice = (data['totalPrice'] as num?)?.toInt() ?? 0;
+
+      switch (type) {
+        case 'topup':
+        case 'transfer_in':
+        case 'sell_gold':
+          calculatedBalance += totalPrice;
+          break;
+        case 'withdrawal':
+        case 'transfer_out':
+        case 'payment':
+          calculatedBalance -= totalPrice;
+          break;
+        case 'buy_gold':
+          // Only subtract if funds came from the wallet
+          if (data['method'] == 'wallet') {
+            calculatedBalance -= totalPrice;
+          }
+          break;
+      }
+    }
+
+    return {
+      'currentBalance': currentBalance,
+      'calculatedBalance': calculatedBalance,
+      'isMatch': currentBalance == calculatedBalance,
+      'discrepancy': currentBalance - calculatedBalance,
+      'transactionCount': txSnap.docs.length,
+    };
+  }
+
+  @override
+  Future<void> cancelTransaction(String transactionId) async {
+    try {
+      final txRef = _firestore.collection('transactions').doc(transactionId);
+
+      await _firestore.runTransaction((transaction) async {
+        final txSnap = await transaction.get(txRef);
+        if (!txSnap.exists) throw Exception('Transaction not found');
+
+        final data = txSnap.data()!;
+        final status = data['status'] as String? ?? '';
+        if (status != 'pending') {
+          throw Exception('Only pending transactions can be cancelled');
+        }
+
+        final type = data['type'] as String? ?? '';
+        final userId = data['userId'] as String? ?? '';
+        final amount = (data['totalPrice'] as num?)?.toInt() ?? 0;
+
+        // Update status to cancelled
+        transaction.update(txRef, {
+          'status': 'cancelled',
+          'lastUpdate': FieldValue.serverTimestamp(),
+        });
+
+        // Restore balance if it was a withdrawal (since funds were locked)
+        if (type == 'withdrawal' && userId.isNotEmpty && amount > 0) {
+          final balanceRef = _firestore.collection('wallets').doc(userId);
+          transaction.update(balanceRef, {
+            'balance': FieldValue.increment(amount),
+            'lastUpdate': FieldValue.serverTimestamp(),
+          });
+        }
+      });
+
+      AppLogger.info('Transaction cancelled: $transactionId');
+    } catch (e, stack) {
+      AppLogger.error('Failed to cancel transaction', e, stack);
       rethrow;
     }
   }

@@ -70,6 +70,12 @@ WatchNotificationsUseCase watchNotificationsUseCase(Ref ref) {
 }
 
 @riverpod
+GetNotificationsPaginatedUseCase getNotificationsPaginatedUseCase(Ref ref) {
+  final repository = ref.watch(notificationRepositoryProvider);
+  return GetNotificationsPaginatedUseCase(repository);
+}
+
+@riverpod
 MarkAsReadUseCase markAsReadUseCase(Ref ref) {
   final repository = ref.watch(notificationRepositoryProvider);
   return MarkAsReadUseCase(repository);

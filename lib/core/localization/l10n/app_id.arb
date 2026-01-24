@@ -444,5 +444,11 @@
   "notifGoalReachedTitle": "Target Tercapai! 🎉",
   "notifGoalReachedBody": "Selamat! Target \\\"{title}\\\" Anda telah mencapai {target} gr.",
   "notifGoalHalfwayTitle": "50% Target Tercapai! 💪",
+  "errorDailyLimitReached": "Batas transaksi harian tercapai (maksimal 20 transaksi per hari)",
+  "cancelTransaction": "Batal Transaksi",
+  "cancelTransactionConfirm": "Apakah Anda yakin ingin membatalkan transaksi ini?",
+  "transactionCancelled": "Transaksi berhasil dibatalkan",
+  "transactionCancelFailed": "Gagal membatalkan transaksi",
+  "back": "Kembali",
   "notifGoalHalfwayBody": "Bagus! Anda sudah setengah jalan mencapai target \\\"{title}\\\"."
 }

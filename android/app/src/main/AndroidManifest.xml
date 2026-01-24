@@ -41,7 +41,7 @@
             android:name="flutterEmbedding"
             android:value="2" />
         <provider
-            android:name="com.menduo.open_filex.FileProvider"
+            android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileProvider.com.menduo.open_filex"
             android:exported="false"
             android:grantUriPermissions="true">

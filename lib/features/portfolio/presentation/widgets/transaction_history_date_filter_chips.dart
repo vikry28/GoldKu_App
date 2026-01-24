@@ -10,9 +10,11 @@ class TransactionHistoryDateFilterChips extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final historyState = ref.watch(transactionHistoryViewModelProvider);
+    final historyAsync = ref.watch(transactionHistoryViewModelProvider);
+    final startDate = historyAsync.value?.startDate;
+    final endDate = historyAsync.value?.endDate;
 
-    if (historyState.startDate == null) return const SizedBox.shrink();
+    if (startDate == null || endDate == null) return const SizedBox.shrink();
 
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
@@ -36,7 +38,7 @@ class TransactionHistoryDateFilterChips extends ConsumerWidget {
             ),
             SizedBox(width: 8.w),
             Text(
-              '${DateFormat('dd MMM').format(historyState.startDate!)} - ${DateFormat('dd MMM').format(historyState.endDate!)}',
+              '${DateFormat('dd MMM').format(startDate)} - ${DateFormat('dd MMM').format(endDate)}',
               style: AppTextStyles.bodySmall.copyWith(
                 color: const Color(0xFFC5A352),
                 fontWeight: FontWeight.bold,

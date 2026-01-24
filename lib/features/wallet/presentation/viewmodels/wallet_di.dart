@@ -1,4 +1,5 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+export '../../data/repositories/wallet_repository_impl.dart';
 import '../../data/repositories/wallet_repository_impl.dart';
 import '../../domain/usecases/wallet_usecases.dart';
 

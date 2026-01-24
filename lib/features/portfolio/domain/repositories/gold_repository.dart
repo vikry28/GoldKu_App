@@ -1,3 +1,5 @@
+import '../../../../core/utils/pagination_result.dart';
+
 abstract class GoldRepository {
   Future<void> buyGold({
     required String userId,
@@ -12,6 +14,12 @@ abstract class GoldRepository {
     required String currency,
   });
   Stream<List<TransactionEntity>> getTransactions(String userId);
+
+  Future<PaginationResult<TransactionEntity>> getTransactionsPaginated(
+    String userId, {
+    int limit = 20,
+    Object? lastDocument,
+  });
   Stream<PortfolioEntity?> getPortfolio(String userId);
 
   // Goal Management
@@ -29,6 +37,7 @@ class TransactionEntity {
   final int price;
   final DateTime timestamp;
   final String currency;
+  final String status;
 
   TransactionEntity({
     required this.id,
@@ -39,6 +48,7 @@ class TransactionEntity {
     required this.price,
     required this.timestamp,
     this.currency = 'IDR',
+    this.status = 'success',
   });
 }
 

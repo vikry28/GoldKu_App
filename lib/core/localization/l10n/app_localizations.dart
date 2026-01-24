@@ -2744,6 +2744,42 @@ abstract class AppLocalizations {
   /// **'50% Target Reached! 💪'**
   String get notifGoalHalfwayTitle;
 
+  /// No description provided for @errorDailyLimitReached.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily transaction limit reached (max 20 transactions per day)'**
+  String get errorDailyLimitReached;
+
+  /// No description provided for @cancelTransaction.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancelTransaction;
+
+  /// No description provided for @cancelTransactionConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to cancel this transaction?'**
+  String get cancelTransactionConfirm;
+
+  /// No description provided for @transactionCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Transaction successfully cancelled'**
+  String get transactionCancelled;
+
+  /// No description provided for @transactionCancelFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to cancel transaction'**
+  String get transactionCancelFailed;
+
+  /// No description provided for @back.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get back;
+
   /// No description provided for @notifGoalHalfwayBody.
   ///
   /// In en, this message translates to:

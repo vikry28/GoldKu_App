@@ -87,6 +87,7 @@ void main() {
           currentPrice: any(named: 'currentPrice'),
           avgBuyPrice: any(named: 'avgBuyPrice'),
           totalGrams: any(named: 'totalGrams'),
+          language: any(named: 'language'),
           history: any(named: 'history'),
         ),
       ).thenAnswer((_) async => testInsight);
@@ -126,6 +127,7 @@ void main() {
           currentPrice: 1100000,
           avgBuyPrice: 1000000,
           totalGrams: 10.0,
+          language: any(named: 'language'),
           history: any(named: 'history'),
         ),
       ).called(greaterThanOrEqualTo(1));

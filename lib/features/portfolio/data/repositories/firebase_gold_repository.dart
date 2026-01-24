@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import '../../../../core/utils/pagination_result.dart';
 import '../../../../core/utils/transaction_id_generator.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../../../core/utils/currency_formatter.dart';
@@ -22,72 +23,54 @@ class FirebaseGoldRepository implements GoldRepository {
     required int price,
     required String currency,
   }) async {
-    final batch = _firestore.batch();
-
-    // 1. Add Transaction
-    final transactionRef = _firestore.collection('transactions').doc();
-    batch.set(transactionRef, {
-      'id': transactionRef.id,
-      'formattedId': TransactionIdGenerator.generate(
-        TransactionIdGenerator.getPrefixFromType('buy_gold'),
-      ),
-      'userId': userId,
-      'type': 'buy_gold',
-      'amount': amount,
-      'price': price,
-      'currency': currency,
-      'status': 'success',
-      'timestamp': FieldValue.serverTimestamp(),
-    });
-
-    // 2. Update Portfolio
     final portfolioRef = _firestore.collection('portfolios').doc(userId);
-    final portfolioDoc = await portfolioRef.get();
+    final transactionRef = _firestore.collection('transactions').doc();
 
-    if (portfolioDoc.exists) {
-      final data = portfolioDoc.data()!;
-      final currentGold = (data['totalGold'] as num).toDouble();
-      final currentAvg = (data['avgPurchasePrice'] as num).toDouble();
-      final currentCurrency = data['currency'] as String? ?? 'IDR';
+    await _firestore.runTransaction((transaction) async {
+      // 1. Read Current Portfolio (INSIDE transaction)
+      final portfolioDoc = await transaction.get(portfolioRef);
 
-      // If currency changed, we should ideally handle it, but for now we assume consistent tracking
-      // or we convert the previous values to the new currency.
-      // Simplified: we update the avg price. If currencies don't match, we might need conversion logic here.
-      // But usually, currentAvg and price should be in the same currency for a proper weighted average.
-
-      final newTotalGold = currentGold + amount;
-      final double effectiveCurrentAvg;
-
-      if (currentCurrency != currency) {
-        // Simple fallback conversion (should use real rate if possible, but Repository is low level)
-        // We'll trust the caller to have handled some level of consistency or we just overwrite if needed.
-        // For now, let's keep it simple and store the latest currency.
-        effectiveCurrentAvg = currentAvg; // In reality, this needs conversion.
-      } else {
-        effectiveCurrentAvg = currentAvg;
-      }
-
-      final newAvgPrice =
-          ((currentGold * effectiveCurrentAvg) + price) / newTotalGold;
-
-      batch.update(portfolioRef, {
-        'totalGold': newTotalGold,
-        'avgPurchasePrice': newAvgPrice,
-        'currency': currency,
-        'lastUpdate': FieldValue.serverTimestamp(),
-      });
-    } else {
-      batch.set(portfolioRef, {
+      // 2. Add Transaction Record
+      transaction.set(transactionRef, {
+        'id': transactionRef.id,
+        'formattedId': TransactionIdGenerator.generate(
+          TransactionIdGenerator.getPrefixFromType('buy_gold'),
+        ),
         'userId': userId,
-        'totalGold': amount,
-        'avgPurchasePrice': price / amount,
+        'type': 'buy_gold',
+        'amount': amount,
+        'price': price,
         'currency': currency,
-        'lastProfit': 0.0,
-        'lastUpdate': FieldValue.serverTimestamp(),
+        'status': 'success',
+        'timestamp': FieldValue.serverTimestamp(),
       });
-    }
 
-    await batch.commit();
+      // 3. Update or Create Portfolio
+      if (portfolioDoc.exists) {
+        final data = portfolioDoc.data()!;
+        final currentGold = (data['totalGold'] as num).toDouble();
+        final currentAvg = (data['avgPurchasePrice'] as num).toDouble();
+
+        final newTotalGold = currentGold + amount;
+        final newAvgPrice = ((currentGold * currentAvg) + price) / newTotalGold;
+
+        transaction.update(portfolioRef, {
+          'totalGold': newTotalGold,
+          'avgPurchasePrice': newAvgPrice,
+          'currency': currency,
+          'lastUpdate': FieldValue.serverTimestamp(),
+        });
+      } else {
+        transaction.set(portfolioRef, {
+          'userId': userId,
+          'totalGold': amount,
+          'avgPurchasePrice': price / amount,
+          'currency': currency,
+          'lastProfit': 0.0,
+          'lastUpdate': FieldValue.serverTimestamp(),
+        });
+      }
+    });
   }
 
   @override
@@ -97,41 +80,45 @@ class FirebaseGoldRepository implements GoldRepository {
     required int price,
     required String currency,
   }) async {
-    final batch = _firestore.batch();
-
-    // 1. Add Transaction
-    final transactionRef = _firestore.collection('transactions').doc();
-    batch.set(transactionRef, {
-      'id': transactionRef.id,
-      'formattedId': TransactionIdGenerator.generate(
-        TransactionIdGenerator.getPrefixFromType('sell_gold'),
-      ),
-      'userId': userId,
-      'type': 'sell_gold',
-      'amount': amount,
-      'price': price,
-      'currency': currency,
-      'status': 'success',
-      'timestamp': FieldValue.serverTimestamp(),
-    });
-
-    // 2. Update Portfolio
     final portfolioRef = _firestore.collection('portfolios').doc(userId);
-    final portfolioDoc = await portfolioRef.get();
+    final transactionRef = _firestore.collection('transactions').doc();
 
-    if (portfolioDoc.exists) {
+    await _firestore.runTransaction((transaction) async {
+      // 1. Read Current Portfolio (INSIDE transaction)
+      final portfolioDoc = await transaction.get(portfolioRef);
+
+      if (!portfolioDoc.exists) {
+        throw Exception('Portfolio not found');
+      }
+
       final data = portfolioDoc.data()!;
       final currentGold = (data['totalGold'] as num).toDouble();
 
-      if (currentGold < amount) throw Exception('Insufficient gold balance');
+      if (currentGold < amount) {
+        throw Exception('Insufficient gold balance');
+      }
 
-      batch.update(portfolioRef, {
+      // 2. Add Transaction Record
+      transaction.set(transactionRef, {
+        'id': transactionRef.id,
+        'formattedId': TransactionIdGenerator.generate(
+          TransactionIdGenerator.getPrefixFromType('sell_gold'),
+        ),
+        'userId': userId,
+        'type': 'sell_gold',
+        'amount': amount,
+        'price': price,
+        'currency': currency,
+        'status': 'success',
+        'timestamp': FieldValue.serverTimestamp(),
+      });
+
+      // 3. Update Portfolio
+      transaction.update(portfolioRef, {
         'totalGold': currentGold - amount,
         'lastUpdate': FieldValue.serverTimestamp(),
       });
-    }
-
-    await batch.commit();
+    });
   }
 
   @override
@@ -140,62 +127,85 @@ class FirebaseGoldRepository implements GoldRepository {
         .collection('transactions')
         .where('userId', isEqualTo: userId)
         .orderBy('timestamp', descending: true)
+        .limit(20) // Keep stream lightweight
         .snapshots()
         .map(
-          (snapshot) => snapshot.docs.map((doc) {
-            final data = doc.data();
-            final rawAmount = data['amount'];
-            final double amount = (rawAmount is num)
-                ? rawAmount.toDouble()
-                : 0.0;
-            final rawPrice = data['price'];
-            final double priceDouble = (rawPrice is num)
-                ? rawPrice.toDouble()
-                : 0.0;
-            String currency = data['currency'] as String? ?? 'IDR';
-
-            int finalPrice;
-            if (currency != 'IDR') {
-              // Fix potential wrong storage where IDR amount was saved as USD
-              if (currency == 'USD' && priceDouble >= 1000) {
-                // If price >= 1000 USD, it's almost certainly actually IDR
-                finalPrice = priceDouble.round();
-                currency = 'IDR';
-              } else {
-                // Convert non-IDR prices (like legit USD) to IDR integer for normalization
-                finalPrice = CurrencyFormatter.convert(
-                  priceDouble,
-                  currency,
-                  'IDR',
-                ).round();
-                currency = 'IDR';
-              }
-            } else {
-              finalPrice = priceDouble.round();
-            }
-
-            final rawTs = data['timestamp'];
-            DateTime timestamp;
-            if (rawTs is Timestamp) {
-              timestamp = rawTs.toDate();
-            } else if (rawTs is String) {
-              timestamp = DateTime.tryParse(rawTs) ?? DateTime.now();
-            } else {
-              timestamp = DateTime.now();
-            }
-
-            return TransactionEntity(
-              id: doc.id,
-              formattedId: data['formattedId'] as String?,
-              userId: data['userId'] ?? '',
-              type: data['type'] ?? '',
-              amount: amount,
-              price: finalPrice,
-              timestamp: timestamp,
-              currency: currency,
-            );
-          }).toList(),
+          (snapshot) => snapshot.docs.map(_mapDocumentToTransaction).toList(),
         );
+  }
+
+  @override
+  Future<PaginationResult<TransactionEntity>> getTransactionsPaginated(
+    String userId, {
+    int limit = 20,
+    Object? lastDocument,
+  }) async {
+    Query query = _firestore
+        .collection('transactions')
+        .where('userId', isEqualTo: userId)
+        .orderBy('timestamp', descending: true)
+        .limit(limit);
+
+    if (lastDocument != null && lastDocument is DocumentSnapshot) {
+      query = query.startAfterDocument(lastDocument);
+    }
+
+    final snapshot = await query.get();
+    final items = snapshot.docs.map(_mapDocumentToTransaction).toList();
+
+    return PaginationResult(
+      items: items,
+      lastDocument: snapshot.docs.isNotEmpty ? snapshot.docs.last : null,
+      hasMore: items.length == limit,
+    );
+  }
+
+  TransactionEntity _mapDocumentToTransaction(DocumentSnapshot doc) {
+    final data = doc.data() as Map<String, dynamic>;
+    final rawAmount = data['amount'];
+    final double amount = (rawAmount is num) ? rawAmount.toDouble() : 0.0;
+    final rawPrice = data['price'];
+    final double priceDouble = (rawPrice is num) ? rawPrice.toDouble() : 0.0;
+    String currency = data['currency'] as String? ?? 'IDR';
+
+    int finalPrice;
+    if (currency != 'IDR') {
+      if (currency == 'USD' && priceDouble >= 1000) {
+        finalPrice = priceDouble.round();
+        currency = 'IDR';
+      } else {
+        finalPrice = CurrencyFormatter.convert(
+          priceDouble,
+          currency,
+          'IDR',
+        ).round();
+        currency = 'IDR';
+      }
+    } else {
+      finalPrice = priceDouble.round();
+    }
+
+    final rawTs = data['timestamp'];
+    DateTime timestamp;
+    if (rawTs is Timestamp) {
+      timestamp = rawTs.toDate();
+    } else if (rawTs is String) {
+      timestamp = DateTime.tryParse(rawTs) ?? DateTime.now();
+    } else {
+      timestamp = DateTime.now();
+    }
+
+    return TransactionEntity(
+      id: doc.id,
+      formattedId: data['formattedId'] as String?,
+      userId: data['userId'] ?? '',
+      type: data['type'] ?? '',
+      amount: amount,
+      price: finalPrice,
+      timestamp: timestamp,
+      currency: currency,
+      status: data['status'] as String? ?? 'success',
+    );
   }
 
   @override

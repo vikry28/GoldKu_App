@@ -25,4 +25,11 @@ abstract class WalletRepository {
     String destinationUser, {
     String currency = 'IDR',
   });
+
+  /// Verifies the current balance against the transaction history
+  /// Returns a report of any discrepancies
+  Future<Map<String, dynamic>> verifyBalanceAgainstTransactions(String userId);
+
+  /// Cancels a pending transaction
+  Future<void> cancelTransaction(String transactionId);
 }

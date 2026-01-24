@@ -15,7 +15,7 @@ final transactionHistoryViewModelProvider =
 
 final class TransactionHistoryViewModelProvider
     extends
-        $NotifierProvider<
+        $AsyncNotifierProvider<
           TransactionHistoryViewModel,
           TransactionHistoryState
         > {
@@ -36,32 +36,31 @@ final class TransactionHistoryViewModelProvider
   @$internal
   @override
   TransactionHistoryViewModel create() => TransactionHistoryViewModel();
-
-  /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(TransactionHistoryState value) {
-    return $ProviderOverride(
-      origin: this,
-      providerOverride: $SyncValueProvider<TransactionHistoryState>(value),
-    );
-  }
 }
 
 String _$transactionHistoryViewModelHash() =>
-    r'0bbb5dc26369a6cda99e494aee98b6bd73c3e999';
+    r'f6cb9aacfaaf1add850c3a1c5dba8cf9e1e891b8';
 
 abstract class _$TransactionHistoryViewModel
-    extends $Notifier<TransactionHistoryState> {
-  TransactionHistoryState build();
+    extends $AsyncNotifier<TransactionHistoryState> {
+  FutureOr<TransactionHistoryState> build();
   @$mustCallSuper
   @override
   void runBuild() {
     final ref =
-        this.ref as $Ref<TransactionHistoryState, TransactionHistoryState>;
+        this.ref
+            as $Ref<
+              AsyncValue<TransactionHistoryState>,
+              TransactionHistoryState
+            >;
     final element =
         ref.element
             as $ClassProviderElement<
-              AnyNotifier<TransactionHistoryState, TransactionHistoryState>,
-              TransactionHistoryState,
+              AnyNotifier<
+                AsyncValue<TransactionHistoryState>,
+                TransactionHistoryState
+              >,
+              AsyncValue<TransactionHistoryState>,
               Object?,
               Object?
             >;
@@ -120,7 +119,7 @@ final class FilteredTransactionsProvider
 }
 
 String _$filteredTransactionsHash() =>
-    r'4b077472e354465e86d1c8f77e187a2ad95bc29e';
+    r'd44bf0adecc1ed95c24b6520d84170261c918096';
 
 /// Selector for grouped activities to keep View clean
 

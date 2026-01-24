@@ -213,6 +213,8 @@ class DashboardRepositoryImpl implements DashboardRepository {
                 title = locale == 'id' ? 'Tarik Saldo' : 'Withdrawal';
                 break;
               case 'transfer':
+              case 'transfer_out':
+              case 'transfer_in':
                 type = GoldActivityType.transfer;
                 title = locale == 'id' ? 'Transfer' : 'Transfer';
                 break;
@@ -220,6 +222,22 @@ class DashboardRepositoryImpl implements DashboardRepository {
                 type = GoldActivityType.buy;
                 title = locale == 'id' ? 'Beli Emas' : 'Buy Gold';
             }
+
+            GoldActivityStatus status;
+            switch (t.status.toLowerCase()) {
+              case 'pending':
+                status = GoldActivityStatus.pending;
+                break;
+              case 'failed':
+                status = GoldActivityStatus.failed;
+                break;
+              case 'cancelled':
+                status = GoldActivityStatus.cancelled;
+                break;
+              default:
+                status = GoldActivityStatus.success;
+            }
+
             return GoldActivity(
               id: t.id,
               formattedId: t.formattedId,
@@ -236,7 +254,7 @@ class DashboardRepositoryImpl implements DashboardRepository {
               isBuy: t.type.contains('buy') || t.type.contains('top'),
               type: type,
               currency: targetCurrency,
-              status: GoldActivityStatus.success,
+              status: status,
             );
           }).toList(),
           growthHistory: growthHistory,

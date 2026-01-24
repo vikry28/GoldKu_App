@@ -41,7 +41,7 @@ final class WalletViewModelProvider
   }
 }
 
-String _$walletViewModelHash() => r'63c39a8929d2683ddd61b38f87b3934c788e392e';
+String _$walletViewModelHash() => r'12d2e97cc6f96d8e3dd65bede897d8d5dbab6910';
 
 abstract class _$WalletViewModel extends $Notifier<WalletState> {
   WalletState build();

@@ -12,8 +12,6 @@ class ExchangeRate extends _$ExchangeRate {
     final currency = account.currency;
 
     if (currency.toUpperCase() == 'IDR') {
-      // If API key is not available or CurrencyService cannot be used in current
-      // environment, fallback to currently stored rate in CurrencyFormatter.
       return CurrencyFormatter.exchangeRate;
     }
 

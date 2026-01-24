@@ -2,6 +2,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import '../../../../core/utils/error_handler.dart';
 import '../../../../core/storage/local_storage.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../auth/presentation/viewmodels/auth_viewmodel.dart';
@@ -89,7 +90,7 @@ class AccountViewModel extends _$AccountViewModel {
 
       state = state.copyWith(user: user, isLoading: false);
     } catch (e) {
-      state = state.copyWith(error: e.toString(), isLoading: false);
+      state = state.copyWith(error: UIErrorHandler.map(e), isLoading: false);
     }
   }
 

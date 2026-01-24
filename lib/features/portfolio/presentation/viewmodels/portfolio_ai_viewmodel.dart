@@ -25,10 +25,14 @@ class PortfolioAiViewModel extends _$PortfolioAiViewModel {
     final dashboardState = ref.watch(dashboardViewModelProvider).asData?.value;
     final history = dashboardState?.investment.historicalPrices;
 
+    final accountState = ref.watch(accountViewModelProvider);
+    final language = accountState.locale.languageCode;
+
     final insight = await service.analyzeMarket(
       currentPrice: currentPrice,
       avgBuyPrice: avgBuyPrice,
       totalGrams: totalGrams,
+      language: language,
       history: history,
     );
 

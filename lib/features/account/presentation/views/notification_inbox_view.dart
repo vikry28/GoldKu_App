@@ -10,14 +10,42 @@ import '../../../../core/localization/l10n/app_localizations.dart';
 import '../../domain/entities/notification_entity.dart';
 import '../viewmodels/notification_inbox_view_model.dart';
 
-class NotificationInboxView extends ConsumerWidget {
+class NotificationInboxView extends ConsumerStatefulWidget {
   const NotificationInboxView({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<NotificationInboxView> createState() =>
+      _NotificationInboxViewState();
+}
+
+class _NotificationInboxViewState extends ConsumerState<NotificationInboxView> {
+  final ScrollController _scrollController = ScrollController();
+
+  @override
+  void initState() {
+    super.initState();
+    _scrollController.addListener(_onScroll);
+  }
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  void _onScroll() {
+    if (_scrollController.position.pixels >=
+        _scrollController.position.maxScrollExtent - 200) {
+      ref.read(notificationInboxViewModelProvider.notifier).loadMore();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final notificationsAsync = ref.watch(notificationInboxViewModelProvider);
+    final viewModel = ref.read(notificationInboxViewModelProvider.notifier);
 
     return Scaffold(
       backgroundColor: isDark ? AppColors.backgroundDark : AppColors.background,
@@ -48,21 +76,34 @@ class NotificationInboxView extends ConsumerWidget {
             );
           }
 
-          return ListView.separated(
-            padding: EdgeInsets.symmetric(vertical: 16.h),
-            itemCount: notifications.length,
-            separatorBuilder: (context, index) => Divider(
-              height: 1,
-              indent: 72.w,
-              color: isDark ? Colors.white12 : Colors.black12,
+          return RefreshIndicator(
+            onRefresh: () =>
+                ref.read(notificationInboxViewModelProvider.notifier).refresh(),
+            child: ListView.separated(
+              controller: _scrollController,
+              padding: EdgeInsets.symmetric(vertical: 16.h),
+              itemCount: notifications.length + (viewModel.hasMore ? 1 : 0),
+              separatorBuilder: (context, index) => Divider(
+                height: 1,
+                indent: 72.w,
+                color: isDark ? Colors.white12 : Colors.black12,
+              ),
+              itemBuilder: (context, index) {
+                if (index == notifications.length) {
+                  return const Center(
+                    child: Padding(
+                      padding: EdgeInsets.symmetric(vertical: 24),
+                      child: CircularProgressIndicator(),
+                    ),
+                  );
+                }
+                final notification = notifications[index];
+                return _NotificationTile(
+                  notification: notification,
+                  isDark: isDark,
+                );
+              },
             ),
-            itemBuilder: (context, index) {
-              final notification = notifications[index];
-              return _NotificationTile(
-                notification: notification,
-                isDark: isDark,
-              );
-            },
           );
         },
         loading: () => const Center(child: CircularProgressIndicator()),
@@ -102,7 +143,6 @@ class _NotificationTile extends ConsumerWidget {
           ref
               .read(notificationInboxViewModelProvider.notifier)
               .markAsRead(notification.id);
-          // Optional: Navigate based on notification data
         },
         dense: false,
         contentPadding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 8.h),
