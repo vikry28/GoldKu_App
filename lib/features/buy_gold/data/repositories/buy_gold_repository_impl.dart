@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import '../../../../core/utils/exceptions.dart';
 import '../../../../core/utils/transaction_id_generator.dart';
 import '../../../../core/utils/currency_formatter.dart';
+import '../../../../core/utils/transaction_limits.dart';
 import '../../domain/entities/gold_purchase.dart';
 import '../../domain/entities/gold_sale.dart';
 import '../../domain/repositories/buy_gold_repository.dart';
@@ -35,7 +36,25 @@ class BuyGoldRepositoryImpl implements BuyGoldRepository {
 
   @override
   Future<String> executePurchase(GoldPurchase purchase) async {
+    TransactionLimits.validateGold(purchase.amountGrams, 'purchase');
     await _checkTransactionLimit(purchase.userId);
+
+    // IDEMPOTENCY
+    final timestamp = DateTime.now().millisecondsSinceEpoch ~/ 5000;
+    final idempotencyKey =
+        'buy_gold_${purchase.userId}_${purchase.totalPrice}_${purchase.amountGrams.toStringAsFixed(4)}_$timestamp';
+
+    final existingTx = await _firestore
+        .collection('transactions')
+        .where('userId', isEqualTo: purchase.userId)
+        .where('idempotencyKey', isEqualTo: idempotencyKey)
+        .limit(1)
+        .get();
+
+    if (existingTx.docs.isNotEmpty) {
+      return existingTx.docs.first.id;
+    }
+
     final model = GoldPurchaseModel.fromEntity(purchase);
     final portfolioDoc = _firestore
         .collection('portfolios')
@@ -66,6 +85,7 @@ class BuyGoldRepositoryImpl implements BuyGoldRepository {
       txData['formattedId'] = TransactionIdGenerator.generate(
         TransactionIdGenerator.getPrefixFromType('buy_gold'),
       );
+      txData['idempotencyKey'] = idempotencyKey;
       txData['timestamp'] = FieldValue.serverTimestamp();
       txData['status'] = isInstant ? 'success' : 'pending';
       transaction.set(transactionDoc, txData);
@@ -114,7 +134,25 @@ class BuyGoldRepositoryImpl implements BuyGoldRepository {
 
   @override
   Future<String> executeSale(GoldSale sale) async {
+    TransactionLimits.validateGold(sale.amountGrams, 'sale');
     await _checkTransactionLimit(sale.userId);
+
+    // IDEMPOTENCY
+    final timestamp = DateTime.now().millisecondsSinceEpoch ~/ 5000;
+    final idempotencyKey =
+        'sell_gold_${sale.userId}_${sale.totalPrice}_${sale.amountGrams.toStringAsFixed(4)}_$timestamp';
+
+    final existingTx = await _firestore
+        .collection('transactions')
+        .where('userId', isEqualTo: sale.userId)
+        .where('idempotencyKey', isEqualTo: idempotencyKey)
+        .limit(1)
+        .get();
+
+    if (existingTx.docs.isNotEmpty) {
+      return existingTx.docs.first.id;
+    }
+
     final model = GoldSaleModel.fromEntity(sale);
     final portfolioDoc = _firestore.collection('portfolios').doc(sale.userId);
     final walletDoc = _firestore.collection('wallets').doc(sale.userId);
@@ -143,6 +181,7 @@ class BuyGoldRepositoryImpl implements BuyGoldRepository {
       txData['formattedId'] = TransactionIdGenerator.generate(
         TransactionIdGenerator.getPrefixFromType('sell_gold'),
       );
+      txData['idempotencyKey'] = idempotencyKey;
       txData['timestamp'] = FieldValue.serverTimestamp();
       txData['status'] = isInstant ? 'success' : 'pending';
       transaction.set(transactionDoc, txData);

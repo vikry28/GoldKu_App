@@ -1,4 +1,5 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:intl/intl.dart';
 import 'package:goldku_app/core/services/permission_service.dart';
 import 'package:open_filex/open_filex.dart';
 import 'package:goldku_app/core/utils/currency_formatter.dart';
@@ -121,6 +122,8 @@ class TransactionHistoryViewModel extends _$TransactionHistoryViewModel {
       currency: tx.currency,
       status: status,
       type: activityType,
+      method: tx.method,
+      accountNumber: tx.accountNumber,
     );
   }
 
@@ -193,37 +196,94 @@ class TransactionHistoryViewModel extends _$TransactionHistoryViewModel {
       return sum;
     });
 
+    // Enhanced Summary
+    final totalBuy = activities
+        .where((a) => a.type == GoldActivityType.buy)
+        .fold<double>(0, (sum, item) => sum + item.amountGram);
+    final totalSell = activities
+        .where((a) => a.type == GoldActivityType.sell)
+        .fold<double>(0, (sum, item) => sum + item.amountGram);
+    final totalExpense = activities
+        .where(
+          (a) =>
+              a.type == GoldActivityType.buy ||
+              a.type == GoldActivityType.topUp,
+        )
+        .fold<double>(
+          0,
+          (sum, item) =>
+              sum +
+              CurrencyFormatter.convert(
+                item.totalPrice,
+                item.currency,
+                targetCurrency,
+              ),
+        );
+
     final Map<String, String> summary = {
-      'Total Transactions': totalTransactions.toString(),
-      'Current Gold Balance': '${totalGold.toStringAsFixed(3)} gr',
-      'Net Investment Value': CurrencyFormatter.format(
-        totalNetInvestment,
-        locale: locale,
-        currencyCode: targetCurrency,
-      ),
-      'Preferred Currency': targetCurrency,
+      if (locale == 'id') ...{
+        'Total Transaksi': totalTransactions.toString(),
+        'Saldo Emas Saat Ini': '${totalGold.toStringAsFixed(3)} gr',
+        'Total Pembelian': '${totalBuy.toStringAsFixed(3)} gr',
+        'Total Penjualan': '${totalSell.toStringAsFixed(3)} gr',
+        'Nilai Investasi Netto': CurrencyFormatter.format(
+          totalNetInvestment,
+          locale: locale,
+          currencyCode: targetCurrency,
+        ),
+        'Total Pengeluaran': CurrencyFormatter.format(
+          totalExpense,
+          locale: locale,
+          currencyCode: targetCurrency,
+        ),
+        'Mata Uang': targetCurrency,
+      } else ...{
+        'Total Transactions': totalTransactions.toString(),
+        'Current Gold Balance': '${totalGold.toStringAsFixed(3)} gr',
+        'Total Buy': '${totalBuy.toStringAsFixed(3)} gr',
+        'Total Sell': '${totalSell.toStringAsFixed(3)} gr',
+        'Net Investment Value': CurrencyFormatter.format(
+          totalNetInvestment,
+          locale: locale,
+          currencyCode: targetCurrency,
+        ),
+        'Total Expenditure': CurrencyFormatter.format(
+          totalExpense,
+          locale: locale,
+          currencyCode: targetCurrency,
+        ),
+        'Currency': targetCurrency,
+      },
     };
 
     final headers = [
       'Date',
+      'Transaction ID',
+      'Title',
       'Type',
       'Gold (gr)',
-      'Total Price',
+      'Total Amount',
+      'Method',
       'Status',
-      'Description',
     ];
     final rows = activities.map((activity) {
+      final isGoldTx =
+          activity.type == GoldActivityType.buy ||
+          activity.type == GoldActivityType.sell;
+
       return [
-        activity.date.toString().split(' ')[0],
+        DateFormat('dd-MM-yyyy').format(activity.date),
+        activity.formattedId,
+        activity.title,
         activity.type.name.toUpperCase(),
-        activity.amountGram.toStringAsFixed(3),
+        isGoldTx ? activity.amountGram.toStringAsFixed(3) : '-',
         CurrencyFormatter.format(
           activity.totalPrice,
           locale: locale,
           currencyCode: activity.currency,
         ),
+        activity.method ?? '-',
         activity.status.name.toUpperCase(),
-        activity.title,
       ];
     }).toList();
 
@@ -236,8 +296,10 @@ class TransactionHistoryViewModel extends _$TransactionHistoryViewModel {
       fileName: fileName,
       headers: headers,
       rows: rows,
-      title: 'Detailed Gold Investment Activity',
-      sheetName: 'Transaction_History',
+      title: locale == 'id'
+          ? 'Laporan Aktivitas Keuangan GoldKu'
+          : 'GoldKu Financial Activity Report',
+      sheetName: 'Transactions',
       summary: summary,
     );
 
