@@ -1,8 +1,13 @@
 import 'package:dio/dio.dart';
 import '../utils/logger.dart';
+import 'rate_limiter.dart';
 
 /// Centralized API Client configuration
 class ApiClient {
+  static final RateLimiter _rateLimiter = RateLimiter(
+    minInterval: const Duration(milliseconds: 500),
+  );
+
   static Dio createDio({
     required String baseUrl,
     Duration? connectTimeout,
@@ -42,6 +47,61 @@ class ApiClient {
       }
       return redacted;
     }
+
+    // Add interceptors for retrying failed requests
+    dio.interceptors.add(
+      InterceptorsWrapper(
+        onError: (DioException error, handler) async {
+          // Only retry on connection/timeout errors or 5xx server errors
+          final shouldRetry =
+              error.type == DioExceptionType.connectionTimeout ||
+              error.type == DioExceptionType.sendTimeout ||
+              error.type == DioExceptionType.receiveTimeout ||
+              error.type == DioExceptionType.connectionError ||
+              (error.response?.statusCode != null &&
+                  error.response!.statusCode! >= 500);
+
+          final options = error.requestOptions;
+          final retryCount = options.extra['retryCount'] as int? ?? 0;
+          const maxRetries = 3;
+
+          if (shouldRetry && retryCount < maxRetries) {
+            final nextRetryCount = retryCount + 1;
+            options.extra['retryCount'] = nextRetryCount;
+
+            // Exponential backoff delay: 1s, 2s, 4s...
+            final delay = Duration(seconds: 1 * (1 << (nextRetryCount - 1)));
+            AppLogger.info(
+              'Retrying request [${options.method}] ${options.path} ($nextRetryCount/$maxRetries) after ${delay.inSeconds}s...',
+            );
+
+            await Future.delayed(delay);
+            try {
+              final response = await dio.fetch(options);
+              return handler.resolve(response);
+            } catch (e) {
+              // If retry fails, let the error propagate
+              return handler.next(error);
+            }
+          }
+
+          return handler.next(error);
+        },
+      ),
+    );
+
+    // Add interceptors for rate limiting
+    dio.interceptors.add(
+      InterceptorsWrapper(
+        onRequest: (options, handler) async {
+          // Rate limit based on host to allow parallel requests to different domains
+          final host = options.uri.host;
+          await _rateLimiter.throttle(host, () async {});
+
+          return handler.next(options);
+        },
+      ),
+    );
 
     // Add interceptors for logging
     dio.interceptors.add(

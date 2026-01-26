@@ -39,7 +39,7 @@ final class LiveGoldPriceProvider
   LiveGoldPrice create() => LiveGoldPrice();
 }
 
-String _$liveGoldPriceHash() => r'80e00517d665cc094e369a4bcc9f64c90f7eb51f';
+String _$liveGoldPriceHash() => r'c21ac3ff6fdc557e1025d965aa84825a1ddd8437';
 
 /// Provider for real-time gold price (XAU/USD)
 /// Automatically updates every 1 minute
