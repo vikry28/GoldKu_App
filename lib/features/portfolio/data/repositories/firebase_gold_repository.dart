@@ -3,6 +3,8 @@ import '../../../../core/utils/pagination_result.dart';
 import '../../../../core/utils/transaction_id_generator.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../../../core/utils/currency_formatter.dart';
+import '../../../../core/utils/transaction_limits.dart';
+import '../../../../core/utils/exceptions.dart';
 import '../../../dashboard/domain/entities/gold_investment.dart';
 import '../../domain/repositories/gold_repository.dart';
 
@@ -23,6 +25,23 @@ class FirebaseGoldRepository implements GoldRepository {
     required int price,
     required String currency,
   }) async {
+    TransactionLimits.validateGold(amount, 'purchase');
+    // IDEMPOTENCY
+    final timestamp = DateTime.now().millisecondsSinceEpoch ~/ 5000;
+    final idempotencyKey =
+        'buy_gold_v2_${userId}_${price}_${amount.toStringAsFixed(4)}_$timestamp';
+
+    final existingTx = await _firestore
+        .collection('transactions')
+        .where('userId', isEqualTo: userId)
+        .where('idempotencyKey', isEqualTo: idempotencyKey)
+        .limit(1)
+        .get();
+
+    if (existingTx.docs.isNotEmpty) {
+      return;
+    }
+
     final portfolioRef = _firestore.collection('portfolios').doc(userId);
     final transactionRef = _firestore.collection('transactions').doc();
 
@@ -37,6 +56,7 @@ class FirebaseGoldRepository implements GoldRepository {
           TransactionIdGenerator.getPrefixFromType('buy_gold'),
         ),
         'userId': userId,
+        'idempotencyKey': idempotencyKey,
         'type': 'buy_gold',
         'amount': amount,
         'price': price,
@@ -80,6 +100,23 @@ class FirebaseGoldRepository implements GoldRepository {
     required int price,
     required String currency,
   }) async {
+    TransactionLimits.validateGold(amount, 'sale');
+    // IDEMPOTENCY
+    final timestamp = DateTime.now().millisecondsSinceEpoch ~/ 5000;
+    final idempotencyKey =
+        'sell_gold_v2_${userId}_${price}_${amount.toStringAsFixed(4)}_$timestamp';
+
+    final existingTx = await _firestore
+        .collection('transactions')
+        .where('userId', isEqualTo: userId)
+        .where('idempotencyKey', isEqualTo: idempotencyKey)
+        .limit(1)
+        .get();
+
+    if (existingTx.docs.isNotEmpty) {
+      return;
+    }
+
     final portfolioRef = _firestore.collection('portfolios').doc(userId);
     final transactionRef = _firestore.collection('transactions').doc();
 
@@ -105,6 +142,7 @@ class FirebaseGoldRepository implements GoldRepository {
           TransactionIdGenerator.getPrefixFromType('sell_gold'),
         ),
         'userId': userId,
+        'idempotencyKey': idempotencyKey,
         'type': 'sell_gold',
         'amount': amount,
         'price': price,
@@ -140,6 +178,10 @@ class FirebaseGoldRepository implements GoldRepository {
     int limit = 20,
     Object? lastDocument,
   }) async {
+    if (limit < 1 || limit > 100) {
+      throw ValidationException('Limit must be between 1 and 100');
+    }
+
     Query query = _firestore
         .collection('transactions')
         .where('userId', isEqualTo: userId)
@@ -205,6 +247,8 @@ class FirebaseGoldRepository implements GoldRepository {
       timestamp: timestamp,
       currency: currency,
       status: data['status'] as String? ?? 'success',
+      method: data['method'] as String?,
+      accountNumber: data['accountNumber'] as String?,
     );
   }
 

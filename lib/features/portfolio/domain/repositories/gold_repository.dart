@@ -38,6 +38,8 @@ class TransactionEntity {
   final DateTime timestamp;
   final String currency;
   final String status;
+  final String? method;
+  final String? accountNumber;
 
   TransactionEntity({
     required this.id,
@@ -49,6 +51,8 @@ class TransactionEntity {
     required this.timestamp,
     this.currency = 'IDR',
     this.status = 'success',
+    this.method,
+    this.accountNumber,
   });
 }
 

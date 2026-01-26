@@ -252,18 +252,31 @@ class _DashboardInteractiveChartState
                       LineChartBarData(
                         spots: spots,
                         isCurved: true,
-                        color: const Color(0xFFFBBC05),
-                        barWidth: 3,
+                        curveSmoothness: 0.35,
+                        preventCurveOverShooting: true,
+                        gradient: const LinearGradient(
+                          colors: [Color(0xFFE5C158), Color(0xFFC5A352)],
+                        ),
+                        barWidth: 4,
                         isStrokeCapRound: true,
-                        dotData: const FlDotData(show: false),
+                        dotData: FlDotData(
+                          show: true,
+                          getDotPainter: (spot, percent, barData, index) =>
+                              FlDotCirclePainter(
+                                radius: 0, // Hidden by default
+                                color: const Color(0xFFC5A352),
+                                strokeWidth: 2,
+                                strokeColor: Colors.white,
+                              ),
+                        ),
                         belowBarData: BarAreaData(
                           show: true,
                           gradient: LinearGradient(
                             begin: Alignment.topCenter,
                             end: Alignment.bottomCenter,
                             colors: [
-                              const Color(0xFFFBBC05).withValues(alpha: 0.2),
-                              const Color(0xFFFBBC05).withValues(alpha: 0.0),
+                              const Color(0xFFC5A352).withValues(alpha: 0.15),
+                              const Color(0xFFC5A352).withValues(alpha: 0.0),
                             ],
                           ),
                         ),
