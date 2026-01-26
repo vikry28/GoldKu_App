@@ -7,6 +7,7 @@ import '../../domain/repositories/wallet_repository.dart';
 import '../../domain/entities/bank_account.dart';
 import '../models/bank_account_model.dart';
 import '../../../../core/utils/logger.dart';
+import '../../../../core/utils/transaction_limits.dart';
 
 part 'wallet_repository_impl.g.dart';
 
@@ -18,9 +19,11 @@ WalletRepository walletRepository(Ref ref) {
 /// Implementation of WalletRepository with Firebase and mock payment gateway
 class WalletRepositoryImpl implements WalletRepository {
   final FirebaseFirestore _firestore;
+  final FirebaseAuth _auth;
 
-  WalletRepositoryImpl({FirebaseFirestore? firestore})
-    : _firestore = firestore ?? FirebaseFirestore.instance;
+  WalletRepositoryImpl({FirebaseFirestore? firestore, FirebaseAuth? auth})
+    : _firestore = firestore ?? FirebaseFirestore.instance,
+      _auth = auth ?? FirebaseAuth.instance;
 
   @override
   Future<List<PaymentMethod>> getPaymentMethods() async {
@@ -162,11 +165,33 @@ class WalletRepositoryImpl implements WalletRepository {
     String paymentMethodId, {
     String currency = 'IDR',
   }) async {
-    final user = FirebaseAuth.instance.currentUser;
+    final user = _auth.currentUser;
     if (user == null) throw Exception('User not logged in');
 
     try {
+      TransactionLimits.validateAmount(amount, currency, 'topup');
       AppLogger.info('Processing top-up: $amount via $paymentMethodId');
+
+      // IDEMPOTENCY: Derived from user, amount, method, and a short time window (e.g., 5 seconds)
+      // to prevent rapid double-clicks while still allowing separate top-ups.
+      final timestamp = DateTime.now().millisecondsSinceEpoch ~/ 5000;
+      final idempotencyKey =
+          'topup_${user.uid}_${amount}_${paymentMethodId}_$timestamp';
+
+      // Check if transaction already exists
+      final existingTx = await _firestore
+          .collection('transactions')
+          .where('userId', isEqualTo: user.uid)
+          .where('idempotencyKey', isEqualTo: idempotencyKey)
+          .limit(1)
+          .get();
+
+      if (existingTx.docs.isNotEmpty) {
+        AppLogger.info(
+          'Returning existing transaction for idempotent key: $idempotencyKey',
+        );
+        return existingTx.docs.first.id;
+      }
 
       await Future.delayed(const Duration(seconds: 1));
 
@@ -190,6 +215,7 @@ class WalletRepositoryImpl implements WalletRepository {
             TransactionIdGenerator.getPrefixFromType('topup'),
           ),
           'userId': user.uid,
+          'idempotencyKey': idempotencyKey,
           'title': 'Top Up',
           'type': 'topup',
           'amount': amount,
@@ -214,10 +240,26 @@ class WalletRepositoryImpl implements WalletRepository {
 
   @override
   Future<void> payWithBalance(int amount) async {
-    final user = FirebaseAuth.instance.currentUser;
+    final user = _auth.currentUser;
     if (user == null) throw Exception('User not logged in');
 
     try {
+      // IDEMPOTENCY
+      final timestamp = DateTime.now().millisecondsSinceEpoch ~/ 5000;
+      final idempotencyKey = 'pay_${user.uid}_${amount}_$timestamp';
+
+      final existingTx = await _firestore
+          .collection('transactions')
+          .where('userId', isEqualTo: user.uid)
+          .where('idempotencyKey', isEqualTo: idempotencyKey)
+          .limit(1)
+          .get();
+
+      if (existingTx.docs.isNotEmpty) {
+        AppLogger.info('Payment already processed for key: $idempotencyKey');
+        return;
+      }
+
       final balanceRef = _firestore.collection('wallets').doc(user.uid);
       final txRef = _firestore.collection('transactions').doc();
 
@@ -239,6 +281,7 @@ class WalletRepositoryImpl implements WalletRepository {
           'id': txRef.id,
           'formattedId': TransactionIdGenerator.generate('PAY'),
           'userId': user.uid,
+          'idempotencyKey': idempotencyKey,
           'title': 'Payment',
           'type': 'payment',
           'amount': amount,
@@ -259,7 +302,7 @@ class WalletRepositoryImpl implements WalletRepository {
 
   @override
   Future<int> getBalance() async {
-    final user = FirebaseAuth.instance.currentUser;
+    final user = _auth.currentUser;
     if (user == null) return 0;
 
     try {
@@ -289,7 +332,7 @@ class WalletRepositoryImpl implements WalletRepository {
 
   @override
   Future<List<BankAccount>> getBankAccounts() async {
-    final user = FirebaseAuth.instance.currentUser;
+    final user = _auth.currentUser;
     if (user == null) return [];
 
     try {
@@ -333,7 +376,7 @@ class WalletRepositoryImpl implements WalletRepository {
 
   @override
   Future<String> addBankAccount(BankAccount account) async {
-    final user = FirebaseAuth.instance.currentUser;
+    final user = _auth.currentUser;
     if (user == null) throw Exception('User not logged in');
 
     try {
@@ -366,7 +409,7 @@ class WalletRepositoryImpl implements WalletRepository {
 
   @override
   Future<void> verifyBankAccount(String accountId) async {
-    final user = FirebaseAuth.instance.currentUser;
+    final user = _auth.currentUser;
     if (user == null) throw Exception('User not logged in');
 
     try {
@@ -402,11 +445,29 @@ class WalletRepositoryImpl implements WalletRepository {
     String accountNumber, {
     String currency = 'IDR',
   }) async {
-    final user = FirebaseAuth.instance.currentUser;
+    final user = _auth.currentUser;
     if (user == null) throw Exception('User not logged in');
 
     try {
+      TransactionLimits.validateAmount(amount, currency, 'withdrawal');
       AppLogger.info('Processing withdrawal: $amount');
+
+      // IDEMPOTENCY
+      final timestamp = DateTime.now().millisecondsSinceEpoch ~/ 5000;
+      final idempotencyKey =
+          'withdraw_${user.uid}_${amount}_${accountNumber}_$timestamp';
+
+      final existingTx = await _firestore
+          .collection('transactions')
+          .where('userId', isEqualTo: user.uid)
+          .where('idempotencyKey', isEqualTo: idempotencyKey)
+          .limit(1)
+          .get();
+
+      if (existingTx.docs.isNotEmpty) {
+        AppLogger.info('Withdrawal already processed for key: $idempotencyKey');
+        return existingTx.docs.first.id;
+      }
 
       final balanceRef = _firestore.collection('wallets').doc(user.uid);
       final txRef = _firestore.collection('transactions').doc();
@@ -443,6 +504,7 @@ class WalletRepositoryImpl implements WalletRepository {
             TransactionIdGenerator.getPrefixFromType('withdrawal'),
           ),
           'userId': user.uid,
+          'idempotencyKey': idempotencyKey,
           'title': 'Withdrawal',
           'type': 'withdrawal',
           'amount': amount,
@@ -474,11 +536,43 @@ class WalletRepositoryImpl implements WalletRepository {
     String destinationUser, {
     String currency = 'IDR',
   }) async {
-    final user = FirebaseAuth.instance.currentUser;
+    final user = _auth.currentUser;
     if (user == null) throw Exception('User not logged in');
 
+    if (user.uid == destinationUser) {
+      throw Exception('Cannot transfer to yourself');
+    }
+
     try {
+      TransactionLimits.validateAmount(amount, currency, 'transfer');
       AppLogger.info('Processing transfer: $amount to $destinationUser');
+
+      // 1. VALIDATE: Ensure destination user exists before starting transaction
+      // This is outside transaction for initial check, but inside for final validity
+      final destUserDoc = await _firestore
+          .collection('users')
+          .doc(destinationUser)
+          .get();
+      if (!destUserDoc.exists) {
+        throw Exception('Destination user not found');
+      }
+
+      // IDEMPOTENCY
+      final timestamp = DateTime.now().millisecondsSinceEpoch ~/ 5000;
+      final idempotencyKey =
+          'transfer_${user.uid}_${destinationUser}_${amount}_$timestamp';
+
+      final existingTx = await _firestore
+          .collection('transactions')
+          .where('userId', isEqualTo: user.uid)
+          .where('idempotencyKey', isEqualTo: idempotencyKey)
+          .limit(1)
+          .get();
+
+      if (existingTx.docs.isNotEmpty) {
+        AppLogger.info('Transfer already processed for key: $idempotencyKey');
+        return existingTx.docs.first.id;
+      }
 
       final senderWalletRef = _firestore.collection('wallets').doc(user.uid);
       final destWalletRef = _firestore
@@ -487,8 +581,20 @@ class WalletRepositoryImpl implements WalletRepository {
       final senderTxRef = _firestore.collection('transactions').doc();
       final destTxRef = _firestore.collection('transactions').doc();
 
-      await _firestore.runTransaction((transaction) async {
-        // 1. Read sender wallet
+      await _firestore.runTransaction<void>((transaction) async {
+        // 2. Double check destination existence within transaction
+        final destWalletSnap = await transaction.get(destWalletRef);
+        // If wallet doesn't exist, we can create it (auto-provision),
+        // but we MUST ensure the user document exists in 'users' collection
+        // to prevent accidentally transferring to a non-existent UID.
+        final destUserSnap = await transaction.get(
+          _firestore.collection('users').doc(destinationUser),
+        );
+        if (!destUserSnap.exists) {
+          throw Exception('Destination user does not exist in the system');
+        }
+
+        // 3. Read sender wallet
         final senderSnap = await transaction.get(senderWalletRef);
 
         if (!senderSnap.exists) {
@@ -504,8 +610,6 @@ class WalletRepositoryImpl implements WalletRepository {
           );
         }
 
-        final destSnap = await transaction.get(destWalletRef);
-
         AppLogger.info(
           'Transfer validation passed. Sender balance: $senderBalance, Transferring: $amount',
         );
@@ -515,7 +619,7 @@ class WalletRepositoryImpl implements WalletRepository {
           'lastUpdate': FieldValue.serverTimestamp(),
         });
 
-        if (destSnap.exists) {
+        if (destWalletSnap.exists) {
           transaction.update(destWalletRef, {
             'balance': FieldValue.increment(amount),
             'lastUpdate': FieldValue.serverTimestamp(),
@@ -535,6 +639,7 @@ class WalletRepositoryImpl implements WalletRepository {
             TransactionIdGenerator.getPrefixFromType('transfer'),
           ),
           'userId': user.uid,
+          'idempotencyKey': idempotencyKey,
           'destinationUserId': destinationUser,
           'title': 'Transfer Out',
           'type': 'transfer_out',
@@ -556,6 +661,8 @@ class WalletRepositoryImpl implements WalletRepository {
             TransactionIdGenerator.getPrefixFromType('transfer'),
           ),
           'userId': destinationUser,
+          // We don't put the same idempotency key here to avoid duplicate detection if the recipient somehow triggers a check,
+          // though usually idempotency is per initiating user.
           'sourceUserId': user.uid,
           'title': 'Transfer In',
           'type': 'transfer_in',

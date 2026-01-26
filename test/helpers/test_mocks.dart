@@ -1,4 +1,7 @@
+// ignore_for_file: subtype_of_sealed_class
 import 'package:mocktail/mocktail.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:goldku_app/features/auth/domain/repositories/auth_repository.dart';
 import 'package:goldku_app/features/auth/domain/entities/user_entity.dart';
 import 'package:goldku_app/features/account/domain/repositories/account_repository.dart';
@@ -56,7 +59,6 @@ class MockGetPaymentMethodsUseCase extends Mock
 class MockWatchWalletBalanceUseCase extends Mock
     implements WatchWalletBalanceUseCase {}
 
-// Education Use Cases
 class MockWatchArticlesUseCase extends Mock implements WatchArticlesUseCase {}
 
 class MockWatchIsLikedUseCase extends Mock implements WatchIsLikedUseCase {}
@@ -67,10 +69,8 @@ class MockToggleLikeUseCase extends Mock implements ToggleLikeUseCase {}
 
 class MockToggleSaveUseCase extends Mock implements ToggleSaveUseCase {}
 
-// Portfolio Use Cases
 class MockExportReportUseCase extends Mock implements ExportReportUseCase {}
 
-// Wallet Use Cases Extension
 class MockTopUpWalletUseCase extends Mock implements TopUpWalletUseCase {}
 
 class MockAddBankAccountUseCase extends Mock implements AddBankAccountUseCase {}
@@ -88,3 +88,41 @@ class MockGoldAiService extends Mock implements GoldAiService {}
 class MockFirebaseMessaging extends Mock implements FirebaseMessaging {}
 
 class MockUserEntity extends Mock implements UserEntity {}
+
+// Firebase
+class MockFirebaseFirestore extends Mock implements FirebaseFirestore {}
+
+class MockFirebaseAuth extends Mock implements FirebaseAuth {}
+
+class MockUser extends Mock implements User {}
+
+class MockCollectionReference extends Mock
+    implements CollectionReference<Map<String, dynamic>> {}
+
+class MockDocumentReference extends Mock
+    implements DocumentReference<Map<String, dynamic>> {}
+
+class MockDocumentSnapshot extends Mock
+    implements DocumentSnapshot<Map<String, dynamic>> {}
+
+class MockQuerySnapshot extends Mock
+    implements QuerySnapshot<Map<String, dynamic>> {}
+
+class MockQueryDocumentSnapshot extends Mock
+    implements QueryDocumentSnapshot<Map<String, dynamic>> {}
+
+class FakeQuerySnapshot extends Fake
+    implements QuerySnapshot<Map<String, dynamic>> {
+  @override
+  List<QueryDocumentSnapshot<Map<String, dynamic>>> get docs => [];
+}
+
+class MockTransaction extends Mock implements Transaction {}
+
+class FakeTransaction extends Fake implements Transaction {}
+
+class MockQuery extends Mock implements Query<Map<String, dynamic>> {}
+
+class FakeFieldValue extends Fake implements FieldValue {}
+
+class FakeSetOptions extends Fake implements SetOptions {}
