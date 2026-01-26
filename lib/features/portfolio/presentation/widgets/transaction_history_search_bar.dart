@@ -21,6 +21,10 @@ class TransactionHistorySearchBar extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
+    final historyState = ref.watch(transactionHistoryViewModelProvider);
+    final hasDateFilter =
+        historyState.value?.startDate != null ||
+        historyState.value?.endDate != null;
 
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 15.h),
@@ -72,11 +76,25 @@ class TransactionHistorySearchBar extends ConsumerWidget {
                     .setSearchQuery('');
               },
               child: Padding(
-                padding: EdgeInsets.only(right: 12.w),
+                padding: EdgeInsets.only(right: 8.w),
                 child: Icon(
                   Icons.close_rounded,
                   size: 18.sp,
                   color: Colors.grey[400],
+                ),
+              ),
+            ),
+          if (hasDateFilter)
+            GestureDetector(
+              onTap: () => ref
+                  .read(transactionHistoryViewModelProvider.notifier)
+                  .setDateRange(null, null),
+              child: Padding(
+                padding: EdgeInsets.only(right: 8.w),
+                child: Icon(
+                  Icons.calendar_today_outlined,
+                  size: 16.sp,
+                  color: const Color(0xFFC5A352),
                 ),
               ),
             ),
@@ -90,7 +108,9 @@ class TransactionHistorySearchBar extends ConsumerWidget {
             onTap: onFilterTap,
             child: HugeIcon(
               icon: HugeIcons.strokeRoundedFilter,
-              color: isDark ? Colors.grey[400]! : Colors.grey[400]!,
+              color: hasDateFilter
+                  ? const Color(0xFFC5A352)
+                  : (isDark ? Colors.grey[400]! : Colors.grey[400]!),
               size: 20.sp,
             ),
           ),
