@@ -191,6 +191,8 @@ class GoldActivity {
   final GoldActivityType type;
   final GoldActivityStatus status;
   final String currency;
+  final String? method;
+  final String? accountNumber;
 
   GoldActivity({
     this.id = '',
@@ -203,6 +205,8 @@ class GoldActivity {
     this.type = GoldActivityType.buy,
     this.status = GoldActivityStatus.success,
     this.currency = 'IDR',
+    this.method,
+    this.accountNumber,
   }) : _formattedId = formattedId;
 
   String get formattedId {
@@ -223,5 +227,22 @@ class GoldActivity {
         : suffix.toUpperCase();
 
     return '#GK-$prefix-$fallbackSuffix';
+  }
+
+  String getLocalizedTitle(dynamic l10n) {
+    if (l10n == null) return title;
+
+    return switch (type) {
+      GoldActivityType.buy => l10n.historyBuyGold,
+      GoldActivityType.sell => l10n.historySellGold,
+      GoldActivityType.topUp => l10n.historyTopUp,
+      GoldActivityType.withdrawal => l10n.historyWithdrawal,
+      GoldActivityType.transfer =>
+        title.contains('Masuk') ||
+                title.contains('In') ||
+                isBuy // Using isBuy as a hint if title doesn't contain clue
+            ? l10n.historyTransferIn
+            : l10n.historyTransferOut,
+    };
   }
 }

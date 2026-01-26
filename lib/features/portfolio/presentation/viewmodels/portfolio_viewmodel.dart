@@ -52,34 +52,63 @@ class PortfolioViewModel extends _$PortfolioViewModel {
     final locale = accountState.locale.languageCode;
 
     final summary = {
-      'Net Worth': CurrencyFormatter.format(
-        investment.currentInvestmentValue,
-        locale: locale,
-        currencyCode: targetCurrency,
-      ),
-      'Total Gold': '${investment.totalGoldGram.toStringAsFixed(3)} gr',
-      'Total Profit': CurrencyFormatter.format(
-        investment.totalProfitLoss,
-        locale: locale,
-        currencyCode: targetCurrency,
-      ),
-      'Growth': '${investment.profitPercentage.toStringAsFixed(2)}%',
+      if (locale == 'id') ...{
+        'Total Aset': CurrencyFormatter.format(
+          investment.currentInvestmentValue,
+          locale: locale,
+          currencyCode: targetCurrency,
+        ),
+        'Total Emas': '${investment.totalGoldGram.toStringAsFixed(3)} gr',
+        'Total Keuntungan': CurrencyFormatter.format(
+          investment.totalProfitLoss,
+          locale: locale,
+          currencyCode: targetCurrency,
+        ),
+        'Pertumbuhan': '${investment.profitPercentage.toStringAsFixed(2)}%',
+        'Break-Even Point (BEP)': CurrencyFormatter.format(
+          investment.breakEvenPrice,
+          locale: locale,
+          currencyCode: targetCurrency,
+        ),
+      } else ...{
+        'Net Worth': CurrencyFormatter.format(
+          investment.currentInvestmentValue,
+          locale: locale,
+          currencyCode: targetCurrency,
+        ),
+        'Total Gold': '${investment.totalGoldGram.toStringAsFixed(3)} gr',
+        'Total Profit': CurrencyFormatter.format(
+          investment.totalProfitLoss,
+          locale: locale,
+          currencyCode: targetCurrency,
+        ),
+        'Growth': '${investment.profitPercentage.toStringAsFixed(2)}%',
+        'Break-Even Point (BEP)': CurrencyFormatter.format(
+          investment.breakEvenPrice,
+          locale: locale,
+          currencyCode: targetCurrency,
+        ),
+      },
     };
 
-    final headers = ['Description', 'Value', 'Unit'];
+    final headers = locale == 'id'
+        ? ['Keterangan', 'Nilai', 'Satuan']
+        : ['Description', 'Value', 'Unit'];
     final rows = [
       [
-        'Digital Gold Assets',
+        locale == 'id' ? 'Emas Digital' : 'Digital Gold Assets',
         investment.digitalGoldGram.toStringAsFixed(3),
         'gr',
       ],
       [
-        'Physical Gold Assets',
+        locale == 'id' ? 'Emas Fisik' : 'Physical Gold Assets',
         investment.physicalGoldGram.toStringAsFixed(3),
         'gr',
       ],
       [
-        'Average Acquisition Price',
+        locale == 'id'
+            ? 'Harga Akuisisi Rata-rata'
+            : 'Average Acquisition Price',
         CurrencyFormatter.format(
           investment.averageBuyPrice,
           locale: locale,
@@ -88,7 +117,7 @@ class PortfolioViewModel extends _$PortfolioViewModel {
         '/gr',
       ],
       [
-        'Realized Profit',
+        locale == 'id' ? 'Laba Terealisasi' : 'Realized Profit (L/R)',
         CurrencyFormatter.format(
           investment.realizedProfitLoss,
           locale: locale,
@@ -97,7 +126,7 @@ class PortfolioViewModel extends _$PortfolioViewModel {
         targetCurrency,
       ],
       [
-        'Unrealized Profit',
+        locale == 'id' ? 'Laba Belum Terealisasi' : 'Unrealized Profit (L/R)',
         CurrencyFormatter.format(
           investment.totalProfitLoss,
           locale: locale,
@@ -106,7 +135,16 @@ class PortfolioViewModel extends _$PortfolioViewModel {
         targetCurrency,
       ],
       [
-        'Cash Balance',
+        locale == 'id' ? 'Keuntungan Hari Ini' : 'Today\'s Profit',
+        CurrencyFormatter.format(
+          investment.todayProfit,
+          locale: locale,
+          currencyCode: targetCurrency,
+        ),
+        targetCurrency,
+      ],
+      [
+        locale == 'id' ? 'Saldo Tunai' : 'Cash Balance',
         CurrencyFormatter.format(
           investment.cashBalance,
           locale: locale,
@@ -125,8 +163,10 @@ class PortfolioViewModel extends _$PortfolioViewModel {
       fileName: fileName,
       headers: headers,
       rows: rows,
-      title: 'Monthly Portfolio Performance Statement',
-      sheetName: 'Portfolio_Status',
+      title: locale == 'id'
+          ? 'Laporan Posisi Portofolio Investasi Emas'
+          : 'Gold Investment Portfolio Monthly Statement',
+      sheetName: 'Portfolio',
       summary: summary,
     );
 
