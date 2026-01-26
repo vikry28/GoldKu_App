@@ -128,7 +128,7 @@ class TransactionHistoryCard extends ConsumerWidget {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Text(
-                        activity.title,
+                        activity.getLocalizedTitle(l10n),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
