@@ -11,6 +11,8 @@ part 'price_provider.g.dart';
 class LiveGoldPrice extends _$LiveGoldPrice {
   Timer? _timer;
   static const Duration _updateInterval = Duration(minutes: 5);
+  DateTime? _lastFetchTime;
+  static const Duration _minRefreshInterval = Duration(seconds: 30);
 
   @override
   FutureOr<double> build() async {
@@ -33,11 +35,20 @@ class LiveGoldPrice extends _$LiveGoldPrice {
     return price;
   }
 
-  Future<double> _fetchPrice() async {
+  Future<double> _fetchPrice({bool force = false}) async {
     try {
+      if (!force &&
+          _lastFetchTime != null &&
+          DateTime.now().difference(_lastFetchTime!) < _minRefreshInterval &&
+          state.hasValue) {
+        AppLogger.info('LiveGoldPrice: Using cached price (fetched recently)');
+        return state.value!;
+      }
+
       final remoteDataSource = ref.read(goldPriceRemoteDataSourceProvider);
       final price = await remoteDataSource.getGoldPriceUSD();
 
+      _lastFetchTime = DateTime.now();
       AppLogger.info('LiveGoldPrice: Fetched price \$$price');
       state = AsyncData(price);
       return price;
@@ -58,7 +69,7 @@ class LiveGoldPrice extends _$LiveGoldPrice {
 
   /// Manually refresh the price
   Future<void> refresh() async {
-    await _fetchPrice();
+    await _fetchPrice(force: true);
   }
 }
 
