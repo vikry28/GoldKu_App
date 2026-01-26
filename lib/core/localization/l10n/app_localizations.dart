@@ -1286,11 +1286,47 @@ abstract class AppLocalizations {
   /// **'Buy'**
   String get buy;
 
+  /// No description provided for @historyBuyGold.
+  ///
+  /// In en, this message translates to:
+  /// **'Buy Gold'**
+  String get historyBuyGold;
+
   /// No description provided for @sell.
   ///
   /// In en, this message translates to:
   /// **'Sell'**
   String get sell;
+
+  /// No description provided for @historySellGold.
+  ///
+  /// In en, this message translates to:
+  /// **'Sell Gold'**
+  String get historySellGold;
+
+  /// No description provided for @historyTopUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Top Up Balance'**
+  String get historyTopUp;
+
+  /// No description provided for @historyWithdrawal.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdrawal'**
+  String get historyWithdrawal;
+
+  /// No description provided for @historyTransferIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer In'**
+  String get historyTransferIn;
+
+  /// No description provided for @historyTransferOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer Out'**
+  String get historyTransferOut;
 
   /// No description provided for @selectDateRange.
   ///

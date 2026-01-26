@@ -629,7 +629,25 @@ class AppLocalizationsId extends AppLocalizations {
   String get buy => 'Beli';
 
   @override
+  String get historyBuyGold => 'Beli Emas';
+
+  @override
   String get sell => 'Jual';
+
+  @override
+  String get historySellGold => 'Jual Emas';
+
+  @override
+  String get historyTopUp => 'Isi Saldo';
+
+  @override
+  String get historyWithdrawal => 'Tarik Saldo';
+
+  @override
+  String get historyTransferIn => 'Transfer Masuk';
+
+  @override
+  String get historyTransferOut => 'Transfer Keluar';
 
   @override
   String get selectDateRange => 'Pilih Rentang Tanggal';

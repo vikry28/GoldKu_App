@@ -628,7 +628,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get buy => 'Buy';
 
   @override
+  String get historyBuyGold => 'Buy Gold';
+
+  @override
   String get sell => 'Sell';
+
+  @override
+  String get historySellGold => 'Sell Gold';
+
+  @override
+  String get historyTopUp => 'Top Up Balance';
+
+  @override
+  String get historyWithdrawal => 'Withdrawal';
+
+  @override
+  String get historyTransferIn => 'Transfer In';
+
+  @override
+  String get historyTransferOut => 'Transfer Out';
 
   @override
   String get selectDateRange => 'Select Date Range';
