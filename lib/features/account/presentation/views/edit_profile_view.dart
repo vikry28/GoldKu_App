@@ -14,7 +14,6 @@ import '../../../../core/components/app_confirm_dialog.dart';
 import '../../../../core/components/app_toast.dart';
 import '../viewmodels/account_view_model.dart';
 import '../viewmodels/edit_profile_view_model.dart';
-import '../../data/models/user_model.dart';
 import '../widgets/edit_profile_photo_profile.dart';
 import '../widgets/edit_profile_photo_options_sheet.dart';
 import '../widgets/edit_profile_photo_preview.dart';
@@ -61,15 +60,12 @@ class _EditProfileViewState extends ConsumerState<EditProfileView> {
     final currentUser = ref.read(accountViewModelProvider).user;
     if (currentUser == null) return;
 
-    final updatedUser = UserModel(
-      id: currentUser.id,
+    final updatedUser = currentUser.copyWith(
       name: _nameController.text,
       email: _emailController.text,
       phoneNumber: _phoneController.text,
-      photoUrl: currentUser.photoUrl,
       bio: _bioController.text,
       address: _addressController.text,
-      createdAt: currentUser.createdAt,
     );
 
     await ref

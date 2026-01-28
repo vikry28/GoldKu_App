@@ -1474,6 +1474,108 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String notifGoalHalfwayBody(Object title) {
-    return 'Bagus! Anda sudah setengah jalan mencapai target \\\"$title\\\".';
+    return 'Bagus! Anda sudah setengah jalan mencapai target \"$title\".';
   }
+
+  @override
+  String get outlet => 'Outlet';
+
+  @override
+  String get selectOutlet => 'Pilih Outlet Terdekat';
+
+  @override
+  String get pleaseSelectOutlet => 'Silakan pilih outlet terlebih dahulu';
+
+  @override
+  String get outletJakartaCentral => 'GoldKu Pusat (Jakarta)';
+
+  @override
+  String get outletJakartaSouth => 'GoldKu Selatan (Jakarta)';
+
+  @override
+  String get outletJakartaWest => 'GoldKu Barat (Jakarta)';
+
+  @override
+  String get outletJakartaNorth => 'GoldKu Utara (Jakarta)';
+
+  @override
+  String get outletJakartaEast => 'GoldKu Timur (Jakarta)';
+
+  @override
+  String get outletBandung => 'GoldKu Bandung';
+
+  @override
+  String get outletSurabaya => 'GoldKu Surabaya';
+
+  @override
+  String get outletMedan => 'GoldKu Medan';
+
+  @override
+  String get outletMakassar => 'GoldKu Makassar';
+
+  @override
+  String get cardSettings => 'Pengaturan Kartu';
+
+  @override
+  String get cardSettingsSubtitle => 'Kelola detail & masa berlaku kartu';
+
+  @override
+  String get cardInfo => 'Informasi Kartu';
+
+  @override
+  String get cifNumber => 'Nomor CIF';
+
+  @override
+  String get goldAccountNumberLabel => 'No. Rekening Emas';
+
+  @override
+  String get cardValidity => 'Masa Berlaku';
+
+  @override
+  String get cardStatus => 'Status Kartu';
+
+  @override
+  String get cardManagement => 'Manajemen Kartu';
+
+  @override
+  String get extendValidity => 'Perpanjang Masa Berlaku';
+
+  @override
+  String get extendValiditySubtitle =>
+      'Perpanjang masa aktif kartu e-wallet Anda';
+
+  @override
+  String get changeCardDesign => 'Ganti Desain Kartu';
+
+  @override
+  String get temporaryBlock => 'Blokir Sementara';
+
+  @override
+  String get extendConfirmTitle => 'Perpanjang Masa Berlaku';
+
+  @override
+  String get extendConfirmMessage =>
+      'Apakah Anda yakin ingin memperpanjang masa berlaku kartu GoldKu Pay Anda untuk 5 tahun ke depan?';
+
+  @override
+  String extendSuccessMessage(Object date) {
+    return 'Masa berlaku kartu berhasil diperpanjang hingga $date!';
+  }
+
+  @override
+  String get featureComingSoon => 'Fitur ini akan segera tersedia';
+
+  @override
+  String get cardNumber => 'Nomor Kartu';
+
+  @override
+  String get cardIssuedBy =>
+      'Kartu Virtual diterbitkan oleh GoldKu Financial Services.';
+
+  @override
+  String get cardSecureDesc =>
+      'Transaksi dilindungi oleh enkripsi ujung-ke-ujung.';
+
+  @override
+  String get secureLabel => 'AMAN';
 }

@@ -37,6 +37,13 @@ void main() {
     when(
       () => mockAuthRepository.getUserProfile(any()),
     ).thenAnswer((_) async => null);
+    when(
+      () => mockAuthRepository.saveUserData(
+        any(),
+        name: any(named: 'name'),
+        outlet: any(named: 'outlet'),
+      ),
+    ).thenAnswer((_) async => {});
   });
 
   tearDown(() {
@@ -153,10 +160,16 @@ void main() {
         ).thenAnswer((_) async => user);
 
         final notifier = container.read(authViewModelProvider.notifier);
-        await notifier.signUpWithEmail('new@test.com', 'password', 'New User');
+        await notifier.signUpWithEmail(
+          'test@example.com',
+          'password123',
+          'Test User',
+          'GoldKu Central (Jakarta)',
+        );
 
         await Future.delayed(const Duration(milliseconds: 100));
-        expect(container.read(authViewModelProvider).value, user);
+        final finalState = container.read(authViewModelProvider).value;
+        expect(finalState, user);
         container.dispose();
       });
 

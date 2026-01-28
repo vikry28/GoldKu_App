@@ -114,6 +114,9 @@ void main() {
       () =>
           mockTransactionsRef.where(any(), isEqualTo: any(named: 'isEqualTo')),
     ).thenReturn(mockQuery);
+    when(
+      () => mockQuery.where(any(), isEqualTo: any(named: 'isEqualTo')),
+    ).thenReturn(mockQuery);
     when(() => mockQuery.limit(any())).thenReturn(mockQuery);
     when(() => mockQuery.get()).thenAnswer((_) async => FakeQuerySnapshot());
   });

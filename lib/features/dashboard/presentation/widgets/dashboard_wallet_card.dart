@@ -22,9 +22,9 @@ class DashboardWalletCard extends ConsumerStatefulWidget {
 class _DashboardWalletCardState extends ConsumerState<DashboardWalletCard> {
   bool _isFlipped = false;
 
-  final List<CardThemeData> _themes = [
+  List<CardThemeData> _getThemes(AppLocalizations l10n) => [
     CardThemeData(
-      name: 'Dark Premium',
+      name: l10n.themeDark,
       gradient: const LinearGradient(
         colors: [Color(0xFF1A1A1A), Color(0xFF333333)],
         begin: Alignment.topLeft,
@@ -33,7 +33,7 @@ class _DashboardWalletCardState extends ConsumerState<DashboardWalletCard> {
       accentColor: const Color(0xFFC5A352),
     ),
     CardThemeData(
-      name: 'Gold Glow',
+      name: l10n.themeGold,
       gradient: const LinearGradient(
         colors: [Color(0xFFB8860B), Color(0xFFDAA520)],
         begin: Alignment.topLeft,
@@ -42,7 +42,7 @@ class _DashboardWalletCardState extends ConsumerState<DashboardWalletCard> {
       accentColor: Colors.white,
     ),
     CardThemeData(
-      name: 'Deep Blue',
+      name: l10n.themeBlue,
       gradient: const LinearGradient(
         colors: [Color(0xFF0D47A1), Color(0xFF1976D2)],
         begin: Alignment.topLeft,
@@ -51,7 +51,7 @@ class _DashboardWalletCardState extends ConsumerState<DashboardWalletCard> {
       accentColor: Colors.white,
     ),
     CardThemeData(
-      name: 'Midnight',
+      name: l10n.themeMidnight,
       image: AppAssets.cardBackground,
       accentColor: const Color(0xFFC5A352),
     ),
@@ -71,7 +71,8 @@ class _DashboardWalletCardState extends ConsumerState<DashboardWalletCard> {
     final currencyCode = accountState.currency;
     final locale = Localizations.localeOf(context).languageCode;
     final l10n = AppLocalizations.of(context)!;
-    final currentTheme = _themes[accountState.cardThemeIndex % _themes.length];
+    final themes = _getThemes(l10n);
+    final currentTheme = themes[accountState.cardThemeIndex % themes.length];
 
     return GestureDetector(
       onTap: _toggleFlip,
@@ -100,6 +101,7 @@ class _DashboardWalletCardState extends ConsumerState<DashboardWalletCard> {
                     currencyCode,
                     locale,
                     currentTheme,
+                    accountState.user?.goldkuPayCardNumber,
                   ),
           );
         },
@@ -114,6 +116,7 @@ class _DashboardWalletCardState extends ConsumerState<DashboardWalletCard> {
     String currencyCode,
     String locale,
     CardThemeData theme,
+    String? cardNumber,
   ) {
     return Container(
       width: double.infinity,
@@ -225,7 +228,7 @@ class _DashboardWalletCardState extends ConsumerState<DashboardWalletCard> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    '••••  ••••  ••••  2026',
+                    cardNumber ?? '••••  ••••  ••••  2026',
                     style: TextStyle(
                       color: Colors.white70,
                       fontSize: 15.sp,
@@ -312,7 +315,7 @@ class _DashboardWalletCardState extends ConsumerState<DashboardWalletCard> {
                 ),
                 SizedBox(height: 15.h),
                 Text(
-                  'Virtual Card issued by GoldKu Financial Services.\nTransactions are protected by end-to-end encryption.',
+                  '${l10n.cardIssuedBy}\n${l10n.cardSecureDesc}',
                   style: TextStyle(color: Colors.white30, fontSize: 9.sp),
                 ),
                 SizedBox(height: 5.h),
@@ -328,7 +331,7 @@ class _DashboardWalletCardState extends ConsumerState<DashboardWalletCard> {
                       ),
                       SizedBox(width: 4.w),
                       Text(
-                        'SECURE',
+                        l10n.secureLabel,
                         style: TextStyle(
                           color: theme.accentColor.withValues(alpha: 0.5),
                           fontSize: 10.sp,

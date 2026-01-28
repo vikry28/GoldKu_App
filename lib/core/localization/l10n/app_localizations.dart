@@ -2819,8 +2819,200 @@ abstract class AppLocalizations {
   /// No description provided for @notifGoalHalfwayBody.
   ///
   /// In en, this message translates to:
-  /// **'Great job! You are halfway to achieving your goal \\\"{title}\\\".'**
+  /// **'Great job! You are halfway to achieving your goal \"{title}\".'**
   String notifGoalHalfwayBody(Object title);
+
+  /// No description provided for @outlet.
+  ///
+  /// In en, this message translates to:
+  /// **'Outlet'**
+  String get outlet;
+
+  /// No description provided for @selectOutlet.
+  ///
+  /// In en, this message translates to:
+  /// **'Select Nearest Outlet'**
+  String get selectOutlet;
+
+  /// No description provided for @pleaseSelectOutlet.
+  ///
+  /// In en, this message translates to:
+  /// **'Please select an outlet first'**
+  String get pleaseSelectOutlet;
+
+  /// No description provided for @outletJakartaCentral.
+  ///
+  /// In en, this message translates to:
+  /// **'GoldKu Central (Jakarta)'**
+  String get outletJakartaCentral;
+
+  /// No description provided for @outletJakartaSouth.
+  ///
+  /// In en, this message translates to:
+  /// **'GoldKu South (Jakarta)'**
+  String get outletJakartaSouth;
+
+  /// No description provided for @outletJakartaWest.
+  ///
+  /// In en, this message translates to:
+  /// **'GoldKu West (Jakarta)'**
+  String get outletJakartaWest;
+
+  /// No description provided for @outletJakartaNorth.
+  ///
+  /// In en, this message translates to:
+  /// **'GoldKu North (Jakarta)'**
+  String get outletJakartaNorth;
+
+  /// No description provided for @outletJakartaEast.
+  ///
+  /// In en, this message translates to:
+  /// **'GoldKu East (Jakarta)'**
+  String get outletJakartaEast;
+
+  /// No description provided for @outletBandung.
+  ///
+  /// In en, this message translates to:
+  /// **'GoldKu Bandung'**
+  String get outletBandung;
+
+  /// No description provided for @outletSurabaya.
+  ///
+  /// In en, this message translates to:
+  /// **'GoldKu Surabaya'**
+  String get outletSurabaya;
+
+  /// No description provided for @outletMedan.
+  ///
+  /// In en, this message translates to:
+  /// **'GoldKu Medan'**
+  String get outletMedan;
+
+  /// No description provided for @outletMakassar.
+  ///
+  /// In en, this message translates to:
+  /// **'GoldKu Makassar'**
+  String get outletMakassar;
+
+  /// No description provided for @cardSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Card Settings'**
+  String get cardSettings;
+
+  /// No description provided for @cardSettingsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage card details & validity'**
+  String get cardSettingsSubtitle;
+
+  /// No description provided for @cardInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Card Information'**
+  String get cardInfo;
+
+  /// No description provided for @cifNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'CIF Number'**
+  String get cifNumber;
+
+  /// No description provided for @goldAccountNumberLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Gold Account No.'**
+  String get goldAccountNumberLabel;
+
+  /// No description provided for @cardValidity.
+  ///
+  /// In en, this message translates to:
+  /// **'Validity Period'**
+  String get cardValidity;
+
+  /// No description provided for @cardStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Card Status'**
+  String get cardStatus;
+
+  /// No description provided for @cardManagement.
+  ///
+  /// In en, this message translates to:
+  /// **'Card Management'**
+  String get cardManagement;
+
+  /// No description provided for @extendValidity.
+  ///
+  /// In en, this message translates to:
+  /// **'Extend Validity Period'**
+  String get extendValidity;
+
+  /// No description provided for @extendValiditySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Extend your e-wallet card validity'**
+  String get extendValiditySubtitle;
+
+  /// No description provided for @changeCardDesign.
+  ///
+  /// In en, this message translates to:
+  /// **'Change Card Design'**
+  String get changeCardDesign;
+
+  /// No description provided for @temporaryBlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Temporary Block'**
+  String get temporaryBlock;
+
+  /// No description provided for @extendConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Extend Validity'**
+  String get extendConfirmTitle;
+
+  /// No description provided for @extendConfirmMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to extend your GoldKu Pay card validity for the next 5 years?'**
+  String get extendConfirmMessage;
+
+  /// No description provided for @extendSuccessMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Card validity successfully extended until {date}!'**
+  String extendSuccessMessage(Object date);
+
+  /// No description provided for @featureComingSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'This feature will be available soon'**
+  String get featureComingSoon;
+
+  /// No description provided for @cardNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Card Number'**
+  String get cardNumber;
+
+  /// No description provided for @cardIssuedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Virtual Card issued by GoldKu Financial Services.'**
+  String get cardIssuedBy;
+
+  /// No description provided for @cardSecureDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Transactions are protected by end-to-end encryption.'**
+  String get cardSecureDesc;
+
+  /// No description provided for @secureLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'SECURE'**
+  String get secureLabel;
 }
 
 class _AppLocalizationsDelegate

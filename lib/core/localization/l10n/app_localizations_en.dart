@@ -1469,6 +1469,107 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String notifGoalHalfwayBody(Object title) {
-    return 'Great job! You are halfway to achieving your goal \\\"$title\\\".';
+    return 'Great job! You are halfway to achieving your goal \"$title\".';
   }
+
+  @override
+  String get outlet => 'Outlet';
+
+  @override
+  String get selectOutlet => 'Select Nearest Outlet';
+
+  @override
+  String get pleaseSelectOutlet => 'Please select an outlet first';
+
+  @override
+  String get outletJakartaCentral => 'GoldKu Central (Jakarta)';
+
+  @override
+  String get outletJakartaSouth => 'GoldKu South (Jakarta)';
+
+  @override
+  String get outletJakartaWest => 'GoldKu West (Jakarta)';
+
+  @override
+  String get outletJakartaNorth => 'GoldKu North (Jakarta)';
+
+  @override
+  String get outletJakartaEast => 'GoldKu East (Jakarta)';
+
+  @override
+  String get outletBandung => 'GoldKu Bandung';
+
+  @override
+  String get outletSurabaya => 'GoldKu Surabaya';
+
+  @override
+  String get outletMedan => 'GoldKu Medan';
+
+  @override
+  String get outletMakassar => 'GoldKu Makassar';
+
+  @override
+  String get cardSettings => 'Card Settings';
+
+  @override
+  String get cardSettingsSubtitle => 'Manage card details & validity';
+
+  @override
+  String get cardInfo => 'Card Information';
+
+  @override
+  String get cifNumber => 'CIF Number';
+
+  @override
+  String get goldAccountNumberLabel => 'Gold Account No.';
+
+  @override
+  String get cardValidity => 'Validity Period';
+
+  @override
+  String get cardStatus => 'Card Status';
+
+  @override
+  String get cardManagement => 'Card Management';
+
+  @override
+  String get extendValidity => 'Extend Validity Period';
+
+  @override
+  String get extendValiditySubtitle => 'Extend your e-wallet card validity';
+
+  @override
+  String get changeCardDesign => 'Change Card Design';
+
+  @override
+  String get temporaryBlock => 'Temporary Block';
+
+  @override
+  String get extendConfirmTitle => 'Extend Validity';
+
+  @override
+  String get extendConfirmMessage =>
+      'Are you sure you want to extend your GoldKu Pay card validity for the next 5 years?';
+
+  @override
+  String extendSuccessMessage(Object date) {
+    return 'Card validity successfully extended until $date!';
+  }
+
+  @override
+  String get featureComingSoon => 'This feature will be available soon';
+
+  @override
+  String get cardNumber => 'Card Number';
+
+  @override
+  String get cardIssuedBy =>
+      'Virtual Card issued by GoldKu Financial Services.';
+
+  @override
+  String get cardSecureDesc =>
+      'Transactions are protected by end-to-end encryption.';
+
+  @override
+  String get secureLabel => 'SECURE';
 }
