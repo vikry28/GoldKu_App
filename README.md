@@ -54,7 +54,7 @@
   - **Penarikan**: Tarik saldo kembali ke rekening bank terdaftar dengan cepat.
 - **📜 Riwayat Transaksi**: Sistem pencatatan lengkap dengan **Infinite Pagination**, filter, pencarian, dan fitur ekspor ke Excel/PDF.
 - **🎯 Manajemen Target (Goals)**: Buat rencana tabungan emas untuk Pendidikan, Umroh, atau Pernikahan.
-- **🔒 Keamanan Kelas Dunia**: Menggunakan Firebase Atomic Transactions dan Security Rules yang sangat ketat.
+- **🔒 Keamanan Kelas**: Menggunakan Firebase Atomic Transactions dan Security Rules yang sangat ketat.
 - **🌐 Multibahasa & Tema**: Mendukung Bahasa Indonesia & English, serta Dark/Light Mode.
 
 ---

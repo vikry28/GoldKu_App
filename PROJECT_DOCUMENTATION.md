@@ -1,120 +1,156 @@
-# 📕 Dokumentasi Proyek GoldKu App
-
-## 1. Ikhtisar Proyek
-**GoldKu App** adalah aplikasi investasi emas digital yang memungkinkan pengguna untuk membeli, menjual, dan mentransfer emas secara real-time. Aplikasi ini dibangun dengan fokus pada keamanan transaksi, kemudahan penggunaan, dan arsitektur yang skalabel.
-
----
-
-## 2. Tumpukan Teknologi (Tech Stack)
-- **Framework**: [Flutter](https://flutter.dev/) (Build sekali untuk Android & iOS)
-- **State Management**: [Flutter Riverpod](https://riverpod.dev/) (Modern, type-safe, dan testable)
-- **Backend / Database**: 
-  - **Firebase Auth**: Otentikasi pengguna (Email, Google, Phone).
-  - **Cloud Firestore**: Database NoSQL real-time.
-  - **Firebase Storage**: Penyimpanan foto profil.
-  - **Firebase Cloud Messaging (FCM)**: Push notifications.
-- **Routing**: [GoRouter](https://pub.dev/packages/go_router)
-- **Lainnya**: 
-  - `mocktail` untuk unit testing.
-  - `rxdart` untuk pemrosesan data stream yang kompleks.
-  - `local_storage` untuk preferensi aplikasi (tema, bahasa).
+# 🏦 GoldKu App Technical Documentation
+**Version:** 1.1.0  
+**Project:** Digital Gold Investment Platform
 
 ---
 
-## 3. Arsitektur Perangkat Lunak
-Aplikasi ini menggunakan **Clean Architecture** yang dikombinasikan dengan **Feature-First Folder Structure**.
+## 1. Executive Summary
+GoldKu App adalah platform investasi emas digital yang mengutamakan **Integritas Data**, **Transparansi Transaksi**, dan **Skalabilitas Arsitektur**. Dirancang menggunakan paradigma *Reactive Programming* dengan Flutter, aplikasi ini mengintegrasikan ekosistem Firebase secara mendalam dengan protokol keamanan tingkat tinggi meskipun beroperasi pada lingkungan *Client-Side Heavy* (Spark Plan).
 
-### Struktur Folder Utama:
-```text
-lib/
-├── core/               # Shared logic, components, utils, constants
-│   ├── localization/   # i18n (Indonesia & English)
-│   ├── router/         # Konfigurasi GoRouter
-│   └── components/     # UI components global (AppButton, AppTextField, etc)
-├── features/           # Modul fitur mandiri
-│   ├── auth/           # Login, Register, OTP
-│   ├── wallet/         # Saldo, Top-up, Tarik Tunai, Transfer
-│   ├── buy_gold/       # Alur pembelian & penjualan emas
-│   ├── portfolio/      # Riwayat transaksi & analisis profit
-│   └── account/        # Profil, Pengaturan Kartu, Pengaturan App
+---
+
+## 2. Arsitektur Sistem (High-Level Architecture)
+
+Aplikasi ini mengadopsi **Clean Architecture** dengan pendekatan **Feature-First**. Pemisahan tanggung jawab (Separation of Concerns) dilakukan secara ketat untuk menjamin *Testability* dan *Maintainability*.
+
+### 🧩 Diagram Komponen Arsitektur
+```mermaid
+graph TD
+    subgraph Presentation_Layer
+        UI[Widgets/Views] --> VM[ViewModels/Notifiers]
+    end
+
+    subgraph Domain_Layer
+        VM --> UC[Use Cases]
+        UC --> E[Entities]
+        UC --> RI[Repository Interfaces]
+    end
+
+    subgraph Data_Layer
+        RI --> R[Repository Implementation]
+        R --> DS[Data Sources]
+        R --> M[Models/DTOs]
+    end
+
+    subgraph External_Services
+        DS --> FB[Firebase Firestore]
+        DS --> FA[Firebase Auth]
+        DS --> LS[Local Storage]
+    end
 ```
 
-### Layer dalam fitur:
-1. **Domain Layer**: Berisi `Entities` (model data murni), `Repositories (Interface)`, dan `Use Cases` (logika bisnis). Layer ini tidak bergantung pada library pihak ketiga (pure Dart).
-2. **Data Layer**: Berisi `Models` (DTO), `Data Sources`, dan implementasi `Repository`. Bertugas berkomunikasi dengan Firebase atau API.
-3. **Presentation Layer**: Berisi `ViewModels` (Riverpod Notifiers) dan `Views` (UI Widgets).
+### 📋 Tabel Tanggung Jawab Layer
+| Layer | Tanggung Jawab Utama | Teknologi Utama |
+|-------|----------------------|-----------------|
+| **Presentation** | Rendering UI, Manajemen State UI, Validasi Input | Riverpod (AsyncNotifier), HugeIcons |
+| **Domain** | Logika Bisnis (Usecases), Perjanjian Data (Entities) | Pure Dart |
+| **Data** | Serialisasi (JSON), Networking, Persistence | Cloud Firestore, Model Mixins |
 
 ---
 
-## 4. Model Data & ERD (Entity Relationship Diagram)
-Meskipun menggunakan Firestore (NoSQL), hubungan data dapat divisualisasikan sebagai berikut:
+## 3. Desain Model Data (ERD)
 
-### Tabel/Koleksi Utama:
+Meskipun menggunakan NoSQL, relasi antar dokumen dijaga secara logis untuk konsumsi yang efisien.
 
-#### **A. users (Document)**
-Menyimpan informasi dasar pengguna.
-- `id`: String (Firebase UID)
-- `name`: String
-- `email`: String
-- `phoneNumber`: String
-- `photoUrl`: String
-- `cif`: String (Generated ID Nasabah)
-- `goldAccountNumber`: String (Nomor Rekening Emas)
-- `goldkuPayCardNumber`: String (Nomor Kartu Virtual)
-- `outlet`: String (Lokasi pendaftaran)
-- `isFaceVerified`: Boolean
-- `isEmailVerified`: Boolean
-- `fcmToken`: String
+```mermaid
+erDiagram
+    Users ||--|| Wallets : "has balance"
+    Users ||--|| Portfolios : "has gold assets"
+    Users ||--o{ Transactions : "initiates"
+    Users ||--o{ BankAccounts : "registers"
+    Users ||--o{ Goals : "sets"
+    Users ||--o{ Notifications : "receives"
 
-#### **B. wallets (Document per User)**
-- `userId`: String (Foreign Key ke Users)
-- `balance`: Number (IDR)
-- `lastUpdate`: Timestamp
+    Users {
+        string id PK
+        string email
+        string name
+        string cif "Nasabah ID"
+        string goldAccountNumber
+        string goldkuPayCardNumber
+        string outlet
+        bool isFaceVerified
+        bool isEmailVerified
+        string fcmToken
+    }
 
-#### **C. portfolios (Document per User)**
-- `userId`: String
-- `totalGold`: Number (Gram)
-- `avgPurchasePrice`: Number
-- `currency`: String
+    Wallets {
+        string userId FK
+        long balance "IDR amount"
+        timestamp lastUpdate
+    }
 
-#### **D. transactions (Collection)**
-- `id`: String
-- `userId`: String
-- `type`: Enum (buy, sell, topup, withdrawal, transfer)
-- `amount`: Number (Gram/IDR)
-- `status`: Enum (pending, success, failed, cancelled)
-- `timestamp`: Timestamp
-- `description`: String
+    Portfolios {
+        string userId FK
+        double totalGold "Gram"
+        double avgPrice "Purchase price"
+        string currency
+    }
 
-#### **E. bank_accounts (Sub-collection of Users)**
-- `bankName`: String
-- `accountNumber`: String
-- `ownerName`: String
-- `isVerified`: Boolean
-
----
-
-## 5. Keamanan & Aturan Transaksi
-Keamanan adalah prioritas utama, terutama karena aplikasi beroperasi pada **Firebase Spark Plan** (tanpa Cloud Functions).
-
-1. **Firestore Security Rules**: Mencegah akses data ilegal antar pengguna. Hanya pemilik UID yang bisa membaca/menulis datanya sendiri.
-2. **Atomic Transactions**: Operasi finansial kritis (seperti beli emas) menggunakan `.runTransaction()`. Jika penulisan riwayat transaksi gagal, saldo tidak akan terpotong (Rollback otomatis).
-3. **Idempotency Key**: Digunakan pada transaksi finansial untuk mencegah transaksi ganda (double-spend) jika pengguna menekan tombol berkali-kali secara cepat.
+    Transactions {
+        string id PK
+        string userId FK
+        string type "buy|sell|trf|wd"
+        double amount
+        long totalPrice
+        string status "success|pending|cancelled"
+        string idempotencyKey "deduplication"
+        timestamp timestamp
+    }
+```
 
 ---
 
-## 6. Fitur Unggulan
-- **Multi-Currency & Multi-Language**: Dukungan otomatis untuk mata uang IDR/USD dan bahasa Indonesia/English.
-- **Virtual Goldku Pay Card**: Kartu virtual yang dapat diganti temanya secara dinamis.
-- **AI Investment Insight**: Analisis rekomendasi beli/jual berdasarkan tren harga emas.
-- **Extended Validity**: Pengguna dapat memperpanjang masa berlaku kartu e-wallet secara mandiri.
+## 4. Strategi Manajemen State & Siklus Data
+
+Aplikasi menggunakan **Riverpod 3** dengan Generator untuk manajemen state yang *reactive* dan *predictable*.
+
+### ⚙️ Siklus Manajemen Data (Data Flow)
+1.  **Trigger**: User menekan tombol (misal: Beli Emas).
+2.  **ViewModel**: Menjalankan aksi, mengubah state menjadi `AsyncLoading`.
+3.  **UseCase**: Memproses logika (validasi harga/stok).
+4.  **Repository**: Melakukan operasi atomik ke Firestore.
+5.  **State Update**: ViewModel menerima hasil dan memancarkan `AsyncData` (Success) atau `AsyncError`.
+6.  **UI Response**: Widget melakukan render ulang secara otomatis berdasarkan perubahan state.
 
 ---
 
-## 7. Petunjuk Pengembangan (CI/CD)
-- **Unit Testing**: Menjalankan `flutter test` untuk memverifikasi logika bisnis di ViewModel dan Repository.
-- **Linting**: Menggunakan `flutter analyze` untuk menjaga kualitas kode.
-- **GitHub Actions**: Pipeline otomatis untuk verifikasi kode dan build APK/AAB setiap kali ada perubahan pada cabang utama.
+## 5. Protokol Keamanan & Integritas Transaksi
+
+Tanpa Cloud Functions, integritas saldo dikontrol melalui:
+
+-   **Atomic Transaction (runTransaction)**: Menghindari *Race Conditions*. Saldo dibaca dan ditulis dalam satu operasi atomik tunggal. Jika ada interupsi, operasi dibatalkan total (*Rollback*).
+-   **Security Rules Validation**:
+    -   `UserId Immutability`: Field kepemilikan tidak bisa diubah setelah dokumen dibuat.
+    -   `Incremental Integrity`: Saldo hanya bisa berubah melalui operator increment, bukan penimpaan nilai sewenang-wenang.
+-   **Idempotency Protocol**: Setiap permintaan transaksi membawa kunci unik (kombinasi `userId` + `timestamp` + `amount`) untuk mencegah pemrosesan ganda pada koneksi yang tidak stabil.
 
 ---
-*Dibuat oleh Tim Pengembangan GoldKu.*
+
+## 6. Pipeline CI/CD & Infrastruktur
+
+Aplikasi terintegrasi dengan otomatisasi penuh untuk menjamin kualitas rilis.
+
+### 🚀 Alur Rilis (Deployment Pipeline)
+```mermaid
+graph LR
+    Push(Push to Main) --> Analyze[Analisis Statis]
+    Analyze --> UnitTests[Unit Testing]
+    UnitTests --> Build[Build AAB Release]
+    Build --> Firebase[Firebase App Distribution]
+    Firebase --> Testers[Internal Testers Notification]
+```
+
+### 🛠️ Infrastruktur Spec
+-   **Compiler**: Flutter 3.x (Stable)
+-   **Obfuscation**: Aktif (Code protection)
+-   **Tree-shaking**: Aktif (Icon optimization)
+-   **ABI Splitting**: Diaktifkan untuk optimalisasi ukuran binary Android.
+
+---
+
+## 7. Roadmap Teknis (Future Scalability)
+1.  **Micro-frontends**: Modularisasi fitur menjadi packages terpisah untuk mempercepat waktu kompilasi.
+2.  **Offline-first Sync**: Implementasi caching layer menggunakan `Isar` atau `SQLite` untuk mendukung penggunaan tanpa internet.
+3.  **Enhanced AI Insight**: Integrasi Gemini API untuk analisis tren harga emas yang lebih personal bagi pengguna.
+
