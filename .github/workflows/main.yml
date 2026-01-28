@@ -109,3 +109,24 @@ jobs:
         with:
           name: ${{ github.ref == 'refs/heads/main' && 'release-aab' || 'dev-aab' }}
           path: build/app/outputs/bundle/release/*.aab
+
+  deploy_firebase:
+    name: Deploy to Firebase App Distribution
+    needs: build_android
+    runs-on: ubuntu-latest
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download AAB Artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: release-aab
+          path: build/app/outputs/bundle/release/
+
+      - name: upload artifact to Firebase App Distribution
+        uses: w9jds/firebase-action@master
+        with:
+          args: appdistribution:distribute build/app/outputs/bundle/release/*.aab --app ${{ secrets.FIREBASE_APP_ID_ANDROID }} --groups "testers"
+        env:
+          GCP_SA_KEY: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_KEY }}
