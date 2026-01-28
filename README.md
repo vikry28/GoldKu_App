@@ -1,4 +1,4 @@
-# <img src="assets/ss/splash.png" width="40" /> GoldKu App
+# <img src="assets/icons/app_logo.png" width="40" /> GoldKu App
 
 <p align="center">
   <img src="https://img.shields.io/badge/Flutter-3.x-blue.svg?style=for-the-badge&logo=flutter" />

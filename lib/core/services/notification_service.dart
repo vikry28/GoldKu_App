@@ -83,7 +83,7 @@ class NotificationService {
         );
 
     await _localNotificationsControl.initialize(
-      initializationSettings,
+      settings: initializationSettings,
       onDidReceiveNotificationResponse: (NotificationResponse response) {
         if (response.payload != null) {
           final Map<String, dynamic> data = json.decode(response.payload!);
@@ -179,10 +179,10 @@ class NotificationService {
     );
 
     await _localNotificationsControl.show(
-      DateTime.now().millisecond,
-      title,
-      body,
-      details,
+      id: int.fromEnvironment('notification_id'),
+      title: title,
+      body: body,
+      notificationDetails: details,
       payload: data != null ? json.encode(data) : null,
     );
   }
@@ -195,10 +195,10 @@ class NotificationService {
       String channelId = message.data['channel_id'] ?? channelTransactions;
 
       await _localNotificationsControl.show(
-        notification.hashCode,
-        notification.title,
-        notification.body,
-        NotificationDetails(
+        id: int.fromEnvironment('notification_id'),
+        title: notification.title,
+        body: notification.body,
+        notificationDetails: NotificationDetails(
           android: AndroidNotificationDetails(
             channelId,
             channelId.replaceAll('_', ' ').toUpperCase(),
