@@ -26,7 +26,7 @@ abstract class AuthRepository {
     required String smsCode,
   });
   Future<void> signOut();
-  Future<void> saveUserData(UserEntity user, {String? name});
+  Future<void> saveUserData(UserEntity user, {String? name, String? outlet});
   Future<bool> checkUserExists(String uid);
   Future<UserEntity?> getUserProfile(String uid);
   Future<bool> verifyFace(String imagePath);

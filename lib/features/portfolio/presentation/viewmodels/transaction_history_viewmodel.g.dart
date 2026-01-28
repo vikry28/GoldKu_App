@@ -39,7 +39,7 @@ final class TransactionHistoryViewModelProvider
 }
 
 String _$transactionHistoryViewModelHash() =>
-    r'f6cb9aacfaaf1add850c3a1c5dba8cf9e1e891b8';
+    r'1749fc0cc1e99688bf070fd407c63b2e679bfd4b';
 
 abstract class _$TransactionHistoryViewModel
     extends $AsyncNotifier<TransactionHistoryState> {

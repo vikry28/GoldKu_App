@@ -131,6 +131,7 @@ class AuthViewModel extends _$AuthViewModel {
     String verificationId,
     String smsCode, {
     String? name,
+    String? outlet,
   }) async {
     state = const AsyncValue.loading();
     try {
@@ -154,7 +155,7 @@ class AuthViewModel extends _$AuthViewModel {
         await repository.saveUserData(user);
       } else {
         // Register Flow: Create user
-        await repository.saveUserData(user, name: name);
+        await repository.saveUserData(user, name: name, outlet: outlet);
       }
 
       state = AsyncValue.data(user);
@@ -190,6 +191,7 @@ class AuthViewModel extends _$AuthViewModel {
     String email,
     String password,
     String name,
+    String outlet,
   ) async {
     state = const AsyncValue.loading();
     try {
@@ -198,6 +200,11 @@ class AuthViewModel extends _$AuthViewModel {
         password: password,
         name: name,
       );
+
+      // Save additional data including outlet
+      final repository = ref.read(authRepositoryProvider);
+      await repository.saveUserData(user, name: name, outlet: outlet);
+
       state = AsyncValue.data(user);
     } catch (e, stack) {
       state = AsyncValue.error(e, stack);

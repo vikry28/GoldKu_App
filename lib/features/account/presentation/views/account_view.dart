@@ -13,7 +13,6 @@ import '../widgets/account_profile_card.dart';
 import '../widgets/account_settings_group.dart';
 import '../widgets/account_logout_button.dart';
 import '../widgets/account_language_picker.dart';
-import '../widgets/account_card_theme_picker.dart';
 import '../widgets/account_section_header.dart';
 import '../../../../core/components/app_custom_bar.dart';
 import '../../../../core/components/app_confirm_dialog.dart';
@@ -129,36 +128,15 @@ class AccountView extends ConsumerWidget {
                           ),
                           AccountSettingsItem(
                             icon: HugeIcons.strokeRoundedCreditCard,
-                            title: l10n.cardTheme,
-                            trailing: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Text(
-                                  _getThemeName(
-                                    accountState.cardThemeIndex,
-                                    l10n,
-                                  ),
-                                  style: AppTextStyles.bodyMedium.copyWith(
-                                    color: AppColors.primary,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                                SizedBox(width: 4.w),
-                                Icon(
-                                  Icons.chevron_right,
-                                  size: 18.sp,
-                                  color: isDark
-                                      ? Colors.white54
-                                      : Colors.black54,
-                                ),
-                              ],
+                            title: l10n.cardSettings,
+                            subtitle: Text(
+                              l10n.cardSettingsSubtitle,
+                              style: TextStyle(
+                                fontSize: 11.sp,
+                                color: isDark ? Colors.white54 : Colors.black54,
+                              ),
                             ),
-                            onTap: () => _showCardThemePicker(
-                              context,
-                              ref,
-                              accountState,
-                              l10n,
-                            ),
+                            onTap: () => context.push('/card-settings'),
                           ),
                           AccountSettingsItem(
                             icon: HugeIcons.strokeRoundedNotification03,
@@ -247,43 +225,6 @@ class AccountView extends ConsumerWidget {
           await ref.read(accountViewModelProvider.notifier).setLocale(locale);
           if (context.mounted) {
             AppToast.show(context, l10n.languageChanged, isSuccess: true);
-            Navigator.pop(context);
-          }
-        },
-      ),
-    );
-  }
-
-  String _getThemeName(int index, AppLocalizations l10n) {
-    switch (index % 4) {
-      case 0:
-        return l10n.themeDark;
-      case 1:
-        return l10n.themeGold;
-      case 2:
-        return l10n.themeBlue;
-      case 3:
-        return l10n.themeMidnight;
-      default:
-        return l10n.themeDark;
-    }
-  }
-
-  void _showCardThemePicker(
-    BuildContext context,
-    WidgetRef ref,
-    AccountState settings,
-    AppLocalizations l10n,
-  ) {
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: Colors.transparent,
-      builder: (context) => AccountCardThemePicker(
-        currentThemeIndex: settings.cardThemeIndex,
-        onThemeSelected: (index) async {
-          await ref.read(accountViewModelProvider.notifier).setCardTheme(index);
-          if (context.mounted) {
-            AppToast.show(context, l10n.cardThemeChanged, isSuccess: true);
             Navigator.pop(context);
           }
         },

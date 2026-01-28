@@ -84,6 +84,10 @@ class AccountViewModel extends _$AccountViewModel {
             name: authUser.name,
             photoUrl: authUser.photoUrl,
             phoneNumber: authUser.phoneNumber,
+            cif: authUser.cif,
+            goldAccountNumber: authUser.goldAccountNumber,
+            goldkuPayCardNumber: authUser.goldkuPayCardNumber,
+            outlet: authUser.outlet,
           );
         }
       }

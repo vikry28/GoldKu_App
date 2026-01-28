@@ -17,6 +17,10 @@ class UserModel extends UserEntity {
     super.isFaceVerified = false,
     super.isEmailVerified = false,
     super.fcmToken,
+    super.cif,
+    super.goldAccountNumber,
+    super.goldkuPayCardNumber,
+    super.outlet,
   });
 
   @override
@@ -58,6 +62,10 @@ class UserModel extends UserEntity {
       isFaceVerified: json['isFaceVerified'] as bool? ?? false,
       isEmailVerified: json['isEmailVerified'] as bool? ?? false,
       fcmToken: json['fcmToken'] as String?,
+      cif: json['cif'] as String?,
+      goldAccountNumber: json['goldAccountNumber'] as String?,
+      goldkuPayCardNumber: json['goldkuPayCardNumber'] as String?,
+      outlet: json['outlet'] as String?,
     );
   }
 
@@ -74,9 +82,14 @@ class UserModel extends UserEntity {
       'isFaceVerified': isFaceVerified,
       'isEmailVerified': isEmailVerified,
       'fcmToken': fcmToken,
+      'cif': cif,
+      'goldAccountNumber': goldAccountNumber,
+      'goldkuPayCardNumber': goldkuPayCardNumber,
+      'outlet': outlet,
     };
   }
 
+  @override
   UserModel copyWith({
     String? id,
     String? email,
@@ -88,6 +101,11 @@ class UserModel extends UserEntity {
     DateTime? createdAt,
     bool? isFaceVerified,
     bool? isEmailVerified,
+    String? fcmToken,
+    String? cif,
+    String? goldAccountNumber,
+    String? goldkuPayCardNumber,
+    String? outlet,
   }) {
     return UserModel(
       id: id ?? this.id,
@@ -100,7 +118,11 @@ class UserModel extends UserEntity {
       createdAt: createdAt ?? this.createdAt,
       isFaceVerified: isFaceVerified ?? this.isFaceVerified,
       isEmailVerified: isEmailVerified ?? this.isEmailVerified,
-      fcmToken: fcmToken ?? fcmToken,
+      fcmToken: fcmToken ?? this.fcmToken,
+      cif: cif ?? this.cif,
+      goldAccountNumber: goldAccountNumber ?? this.goldAccountNumber,
+      goldkuPayCardNumber: goldkuPayCardNumber ?? this.goldkuPayCardNumber,
+      outlet: outlet ?? this.outlet,
     );
   }
 }

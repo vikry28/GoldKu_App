@@ -31,6 +31,7 @@ import '../../features/account/presentation/views/notifications_view.dart';
 import '../../features/account/presentation/views/notification_inbox_view.dart';
 import '../../features/account/presentation/views/help_center_view.dart';
 import '../../features/account/presentation/views/about_us_view.dart';
+import '../../features/account/presentation/views/card_settings_view.dart';
 
 import '../../features/education/presentation/views/education_detail_view.dart';
 import '../../features/education/domain/entities/education_article.dart';
@@ -229,6 +230,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: '/about-us',
         name: 'about-us',
         builder: (context, state) => const AboutUsView(),
+      ),
+      GoRoute(
+        path: '/card-settings',
+        name: 'card-settings',
+        builder: (context, state) => const CardSettingsView(),
       ),
       GoRoute(
         path: '/wallet/top-up',

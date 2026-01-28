@@ -180,7 +180,11 @@ class FirebaseAuthRepository implements AuthRepository {
   }
 
   @override
-  Future<void> saveUserData(UserEntity user, {String? name}) async {
+  Future<void> saveUserData(
+    UserEntity user, {
+    String? name,
+    String? outlet,
+  }) async {
     final firestore = FirebaseFirestore.instance;
     final userRef = firestore.collection('users').doc(user.id);
     final walletRef = firestore.collection('wallets').doc(user.id);
@@ -194,16 +198,36 @@ class FirebaseAuthRepository implements AuthRepository {
       if (name != null && name.isNotEmpty) {
         data['name'] = name;
       }
+      if (outlet != null && outlet.isNotEmpty) {
+        data['outlet'] = outlet;
+      }
       await userRef.update(data);
     } else {
       // Create new user, wallet, and portfolio in a batch
       final batch = firestore.batch();
+
+      // Auto-generate numbers
+      final now = DateTime.now();
+      final year = now.year.toString();
+      final timestamp = now.millisecondsSinceEpoch.toString();
+      final cif = 'CIF-$year-${timestamp.substring(timestamp.length - 6)}';
+      final goldAccount = '88-${timestamp.substring(timestamp.length - 8)}';
+
+      // Generate Card Number (Mastercard format 53xx/45xx)
+      final rand = (1000 + (now.microsecondsSinceEpoch % 9000)).toString();
+      final rand2 = (1000 + (now.hashCode % 9000)).toString();
+      final rand3 = (1000 + (now.millisecond * 7 % 9000)).toString();
+      final cardNumber = '4532 $rand $rand2 $rand3';
 
       batch.set(userRef, {
         'id': user.id,
         'email': user.email,
         'phoneNumber': user.phoneNumber,
         'name': name ?? '',
+        'outlet': outlet ?? '',
+        'cif': cif,
+        'goldAccountNumber': goldAccount,
+        'goldkuPayCardNumber': cardNumber,
         'createdAt': FieldValue.serverTimestamp(),
         'lastLogin': FieldValue.serverTimestamp(),
         'role': 'user',

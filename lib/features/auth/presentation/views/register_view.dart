@@ -14,6 +14,7 @@ import '../../../../core/localization/l10n/app_localizations.dart';
 import '../../../../core/components/app_text_field.dart';
 import '../../../../core/components/app_button.dart';
 import '../../../../core/components/app_toast.dart';
+import '../../../../core/components/app_dropdown_field.dart';
 import '../viewmodels/auth_viewmodel.dart';
 
 class RegisterView extends ConsumerStatefulWidget {
@@ -30,6 +31,19 @@ class _RegisterViewState extends ConsumerState<RegisterView> {
   final _passwordController = TextEditingController();
   final _formKey = GlobalKey<FormState>();
   bool _isEmailRegister = false;
+  String? _selectedOutlet;
+
+  final List<String> _outletKeys = [
+    'outletJakartaCentral',
+    'outletJakartaSouth',
+    'outletJakartaWest',
+    'outletJakartaNorth',
+    'outletJakartaEast',
+    'outletBandung',
+    'outletSurabaya',
+    'outletMedan',
+    'outletMakassar',
+  ];
 
   @override
   void dispose() {
@@ -41,7 +55,13 @@ class _RegisterViewState extends ConsumerState<RegisterView> {
   }
 
   void _onRegister() {
+    final l10n = AppLocalizations.of(context)!;
     if (_formKey.currentState?.validate() ?? false) {
+      if (_selectedOutlet == null) {
+        AppToast.show(context, l10n.pleaseSelectOutlet, isError: true);
+        return;
+      }
+
       final name = _nameController.text.trim();
 
       if (_isEmailRegister) {
@@ -49,7 +69,7 @@ class _RegisterViewState extends ConsumerState<RegisterView> {
         final password = _passwordController.text;
         ref
             .read(authViewModelProvider.notifier)
-            .signUpWithEmail(email, password, name);
+            .signUpWithEmail(email, password, name, _selectedOutlet!);
       } else {
         var phone = _phoneController.text.trim();
         if (phone.startsWith('0')) {
@@ -70,6 +90,7 @@ class _RegisterViewState extends ConsumerState<RegisterView> {
               'phoneNumber': phone,
               'verificationId': verificationId,
               'resendToken': resendToken,
+              'outlet': _selectedOutlet,
             },
           );
         });
@@ -257,6 +278,33 @@ class _RegisterViewState extends ConsumerState<RegisterView> {
               ),
               SizedBox(height: 20.h),
               FadeInUp(
+                delay: const Duration(milliseconds: 50),
+                child: AppDropdownField<String>(
+                  title: l10n.outlet,
+                  isRequired: true,
+                  isDark: isDark,
+                  hintText: l10n.selectOutlet,
+                  value: _selectedOutlet,
+                  items: _outletKeys.map((key) {
+                    return DropdownMenuItem(
+                      value: key,
+                      child: Text(_getOutletName(key, l10n)),
+                    );
+                  }).toList(),
+                  onChanged: (value) {
+                    setState(() {
+                      _selectedOutlet = value;
+                    });
+                  },
+                  icon: HugeIcon(
+                    icon: HugeIcons.strokeRoundedStore01,
+                    color: AppColors.primary,
+                    size: 24.sp,
+                  ),
+                ),
+              ),
+              SizedBox(height: 20.h),
+              FadeInUp(
                 delay: const Duration(milliseconds: 100),
                 child: _isEmailRegister
                     ? Column(
@@ -374,5 +422,30 @@ class _RegisterViewState extends ConsumerState<RegisterView> {
         ),
       ),
     );
+  }
+
+  String _getOutletName(String key, AppLocalizations l10n) {
+    switch (key) {
+      case 'outletJakartaCentral':
+        return l10n.outletJakartaCentral;
+      case 'outletJakartaSouth':
+        return l10n.outletJakartaSouth;
+      case 'outletJakartaWest':
+        return l10n.outletJakartaWest;
+      case 'outletJakartaNorth':
+        return l10n.outletJakartaNorth;
+      case 'outletJakartaEast':
+        return l10n.outletJakartaEast;
+      case 'outletBandung':
+        return l10n.outletBandung;
+      case 'outletSurabaya':
+        return l10n.outletSurabaya;
+      case 'outletMedan':
+        return l10n.outletMedan;
+      case 'outletMakassar':
+        return l10n.outletMakassar;
+      default:
+        return key;
+    }
   }
 }

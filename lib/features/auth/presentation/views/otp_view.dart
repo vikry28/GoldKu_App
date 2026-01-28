@@ -32,6 +32,7 @@ class _OtpViewState extends ConsumerState<OtpView> {
   int? _resendToken;
   late String _phoneNumber;
   String? _name;
+  String? _outlet;
 
   Timer? _timer;
   int _start = 60;
@@ -44,6 +45,7 @@ class _OtpViewState extends ConsumerState<OtpView> {
     _resendToken = widget.extra?['resendToken'];
     _phoneNumber = widget.extra?['phoneNumber'] ?? '';
     _name = widget.extra?['name'];
+    _outlet = widget.extra?['outlet'];
     _startTimer();
   }
 
@@ -95,7 +97,7 @@ class _OtpViewState extends ConsumerState<OtpView> {
     final otp = _controllers.map((c) => c.text).join();
     ref
         .read(authViewModelProvider.notifier)
-        .verifyOtp(_verificationId, otp, name: _name);
+        .verifyOtp(_verificationId, otp, name: _name, outlet: _outlet);
   }
 
   void _resendCode() {

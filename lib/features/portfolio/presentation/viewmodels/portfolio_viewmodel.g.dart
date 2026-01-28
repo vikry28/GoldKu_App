@@ -42,7 +42,7 @@ final class PortfolioViewModelProvider
 }
 
 String _$portfolioViewModelHash() =>
-    r'43d146c4af3597aae3dbe4540da5dcd369394a3a';
+    r'c7fb44aca006bee3f5860d0bb268344dd007b996';
 
 abstract class _$PortfolioViewModel extends $Notifier<PortfolioState> {
   PortfolioState build();
