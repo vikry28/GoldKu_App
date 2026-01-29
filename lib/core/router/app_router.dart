@@ -262,7 +262,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/wallet/transfer',
         name: 'wallet-transfer',
-        builder: (context, state) => const TransferView(),
+        builder: (context, state) {
+          final destinationId = state.extra as String?;
+          return TransferView(destinationId: destinationId);
+        },
       ),
       GoRoute(
         path: '/education/detail',

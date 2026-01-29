@@ -11,6 +11,7 @@ import '../../../../core/localization/l10n/app_localizations.dart';
 import '../../../../core/components/app_toast.dart';
 import '../viewmodels/auth_viewmodel.dart';
 import '../../../../core/services/permission_service.dart';
+import '../../../../core/utils/logger.dart';
 
 class FaceVerificationView extends ConsumerStatefulWidget {
   final Map<String, dynamic>? extra;
@@ -77,30 +78,48 @@ class _FaceVerificationViewState extends ConsumerState<FaceVerificationView> {
   }
 
   void _startVerification() async {
+    if (_controller == null || !_controller!.value.isInitialized) return;
+
     setState(() {
       _isVerifying = true;
     });
 
-    final success = await ref
-        .read(authViewModelProvider.notifier)
-        .verifyFace('dummy_path');
+    try {
+      final image = await _controller!.takePicture();
 
-    if (mounted) {
-      if (success) {
-        AppToast.show(
-          context,
-          AppLocalizations.of(context)!.verificationSuccessful,
-          isSuccess: true,
-        );
-        context.go('/');
-      } else {
+      final success = await ref
+          .read(authViewModelProvider.notifier)
+          .verifyFace(image.path);
+
+      if (mounted) {
+        if (success) {
+          AppToast.show(
+            context,
+            AppLocalizations.of(context)!.verificationSuccessful,
+            isSuccess: true,
+          );
+          context.go('/');
+        } else {
+          setState(() {
+            _isVerifying = false;
+          });
+          AppToast.show(
+            context,
+            AppLocalizations.of(context)!.errorTitle,
+            isSuccess: false,
+          );
+        }
+      }
+    } catch (e) {
+      AppLogger.error("Failed to take picture", e);
+      if (mounted) {
         setState(() {
           _isVerifying = false;
         });
         AppToast.show(
           context,
-          AppLocalizations.of(context)!.errorTitle,
-          isSuccess: false,
+          "Gagal mengambil foto. Silakan coba lagi.",
+          isError: true,
         );
       }
     }
@@ -133,7 +152,10 @@ class _FaceVerificationViewState extends ConsumerState<FaceVerificationView> {
                 icon: HugeIcons.strokeRoundedArrowLeft01,
                 color: Colors.white,
               ),
-              onPressed: () => context.pop(),
+              onPressed: () {
+                ref.read(authViewModelProvider.notifier).signOut();
+                context.go('/login');
+              },
             ),
           ),
 

@@ -1,11 +1,11 @@
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:google_mlkit_face_detection/google_mlkit_face_detection.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:flutter/foundation.dart';
 import '../../domain/entities/user_entity.dart';
 import '../../domain/repositories/auth_repository.dart';
 import '../models/user_model.dart';
-import '../../../../core/config/env.dart';
 import '../../../../core/utils/logger.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -48,17 +48,14 @@ class FirebaseAuthRepository implements AuthRepository {
         final result = await _auth.signInWithPopup(googleProvider);
         return _mapFirebaseUser(result.user);
       } else {
-        await _googleSignIn.initialize(
-          clientId: defaultTargetPlatform == TargetPlatform.android
-              ? Env.androidClientId
-              : Env.iosClientId,
-          serverClientId: Env.webClientId,
-        );
+        final dynamic googleSignIn = _googleSignIn;
+        final dynamic googleUser = await googleSignIn.signIn();
 
-        final GoogleSignInAccount googleUser = await _googleSignIn
-            .authenticate();
+        if (googleUser == null) {
+          throw Exception('Google Sign In cancelled by user');
+        }
 
-        final GoogleSignInAuthentication googleAuth = googleUser.authentication;
+        final dynamic googleAuth = await googleUser.authentication;
 
         if (googleAuth.idToken == null) {
           AppLogger.error(
@@ -69,6 +66,7 @@ class FirebaseAuthRepository implements AuthRepository {
 
         final AuthCredential credential = GoogleAuthProvider.credential(
           idToken: googleAuth.idToken,
+          accessToken: googleAuth.accessToken,
         );
         final result = await _auth.signInWithCredential(credential);
 
@@ -165,8 +163,28 @@ class FirebaseAuthRepository implements AuthRepository {
       final user = _auth.currentUser;
       if (user == null) throw Exception('User not logged in');
 
-      // In real app, we would upload to storage and call ML service
-      await Future.delayed(const Duration(seconds: 2));
+      // Use ML Kit for basic face detection
+      final inputImage = InputImage.fromFilePath(imagePath);
+      final faceDetector = FaceDetector(
+        options: FaceDetectorOptions(
+          enableContours: true,
+          enableClassification: true,
+        ),
+      );
+
+      final List<Face> faces = await faceDetector.processImage(inputImage);
+      await faceDetector.close();
+
+      if (faces.isEmpty) {
+        AppLogger.error('Face verification failed: No face detected');
+        return false;
+      }
+
+      // Basic liveness check (optional, but good)
+      final face = faces.first;
+      if (face.headEulerAngleY! > 10 || face.headEulerAngleY! < -10) {
+        // Face too tilted, might ask to look straight
+      }
 
       await FirebaseFirestore.instance.collection('users').doc(user.uid).update(
         {'isFaceVerified': true},

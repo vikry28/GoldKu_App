@@ -14,7 +14,8 @@ import '../../../dashboard/domain/entities/gold_investment.dart';
 import '../viewmodels/wallet_viewmodel.dart';
 
 class TransferView extends ConsumerStatefulWidget {
-  const TransferView({super.key});
+  final String? destinationId;
+  const TransferView({super.key, this.destinationId});
 
   @override
   ConsumerState<TransferView> createState() => _TransferViewState();
@@ -22,8 +23,14 @@ class TransferView extends ConsumerStatefulWidget {
 
 class _TransferViewState extends ConsumerState<TransferView> {
   num _amountValue = 0;
-  final TextEditingController _destController = TextEditingController();
+  late final TextEditingController _destController;
   final _formKey = GlobalKey<FormState>();
+
+  @override
+  void initState() {
+    super.initState();
+    _destController = TextEditingController(text: widget.destinationId);
+  }
 
   @override
   void dispose() {

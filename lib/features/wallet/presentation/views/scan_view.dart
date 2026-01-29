@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:go_router/go_router.dart';
 import '../../../../core/components/app_custom_bar.dart';
 import '../../../../core/localization/l10n/app_localizations.dart';
 
@@ -25,7 +26,39 @@ class ScanView extends StatelessWidget {
             color: Colors.grey[900],
             width: double.infinity,
             height: double.infinity,
-            child: Icon(Icons.camera_alt, color: Colors.white24, size: 100.sp),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(Icons.camera_alt, color: Colors.white24, size: 100.sp),
+                SizedBox(height: 40.h),
+                ElevatedButton(
+                  onPressed: () {
+                    // Simulate scanning a user ID
+                    context.pushReplacement(
+                      '/wallet/transfer',
+                      extra: 'GK-992341',
+                    );
+                  },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFFD4AF37),
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 24.w,
+                      vertical: 12.h,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12.r),
+                    ),
+                  ),
+                  child: Text(
+                    "Simulasi Scan (User: GK-992341)",
+                    style: TextStyle(
+                      color: Colors.black,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
 
           // Overlay
