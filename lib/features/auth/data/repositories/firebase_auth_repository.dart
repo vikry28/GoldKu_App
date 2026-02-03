@@ -43,19 +43,14 @@ class FirebaseAuthRepository implements AuthRepository {
   @override
   Future<UserEntity> signInWithGoogle() async {
     try {
+      await GoogleSignIn.instance.initialize();
       if (kIsWeb) {
         GoogleAuthProvider googleProvider = GoogleAuthProvider();
         final result = await _auth.signInWithPopup(googleProvider);
         return _mapFirebaseUser(result.user);
       } else {
-        final dynamic googleSignIn = _googleSignIn;
-        final dynamic googleUser = await googleSignIn.signIn();
-
-        if (googleUser == null) {
-          throw Exception('Google Sign In cancelled by user');
-        }
-
-        final dynamic googleAuth = await googleUser.authentication;
+        final googleUser = await _googleSignIn.authenticate();
+        final googleAuth = googleUser.authentication;
 
         if (googleAuth.idToken == null) {
           AppLogger.error(
@@ -66,7 +61,6 @@ class FirebaseAuthRepository implements AuthRepository {
 
         final AuthCredential credential = GoogleAuthProvider.credential(
           idToken: googleAuth.idToken,
-          accessToken: googleAuth.accessToken,
         );
         final result = await _auth.signInWithCredential(credential);
 
