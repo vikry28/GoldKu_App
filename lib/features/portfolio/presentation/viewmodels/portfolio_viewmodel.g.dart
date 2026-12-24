@@ -48,7 +48,7 @@ abstract class _$PortfolioViewModel extends $Notifier<PortfolioState> {
   PortfolioState build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<PortfolioState, PortfolioState>;
     final element =
         ref.element
@@ -58,6 +58,6 @@ abstract class _$PortfolioViewModel extends $Notifier<PortfolioState> {
               Object?,
               Object?
             >;
-    element.handleCreate(ref, build);
+    return element.handleCreate(ref, build);
   }
 }

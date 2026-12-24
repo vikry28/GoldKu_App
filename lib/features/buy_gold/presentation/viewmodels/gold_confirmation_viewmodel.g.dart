@@ -49,7 +49,7 @@ abstract class _$GoldConfirmationViewModel
   GoldConfirmationData build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<GoldConfirmationData, GoldConfirmationData>;
     final element =
         ref.element
@@ -59,6 +59,6 @@ abstract class _$GoldConfirmationViewModel
               Object?,
               Object?
             >;
-    element.handleCreate(ref, build);
+    return element.handleCreate(ref, build);
   }
 }

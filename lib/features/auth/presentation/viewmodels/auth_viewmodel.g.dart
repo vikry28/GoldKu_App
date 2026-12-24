@@ -39,7 +39,7 @@ abstract class _$AuthViewModel extends $StreamNotifier<UserEntity?> {
   Stream<UserEntity?> build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<AsyncValue<UserEntity?>, UserEntity?>;
     final element =
         ref.element
@@ -49,6 +49,6 @@ abstract class _$AuthViewModel extends $StreamNotifier<UserEntity?> {
               Object?,
               Object?
             >;
-    element.handleCreate(ref, build);
+    return element.handleCreate(ref, build);
   }
 }

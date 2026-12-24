@@ -56,7 +56,7 @@ abstract class _$BuyGoldViewModel extends $Notifier<BuyGoldState> {
   BuyGoldState build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<BuyGoldState, BuyGoldState>;
     final element =
         ref.element
@@ -66,6 +66,6 @@ abstract class _$BuyGoldViewModel extends $Notifier<BuyGoldState> {
               Object?,
               Object?
             >;
-    element.handleCreate(ref, build);
+    return element.handleCreate(ref, build);
   }
 }

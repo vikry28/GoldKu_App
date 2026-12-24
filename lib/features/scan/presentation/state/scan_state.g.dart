@@ -47,7 +47,7 @@ abstract class _$ScanNotifier extends $Notifier<ScanState> {
   ScanState build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<ScanState, ScanState>;
     final element =
         ref.element
@@ -57,6 +57,6 @@ abstract class _$ScanNotifier extends $Notifier<ScanState> {
               Object?,
               Object?
             >;
-    element.handleCreate(ref, build);
+    return element.handleCreate(ref, build);
   }
 }

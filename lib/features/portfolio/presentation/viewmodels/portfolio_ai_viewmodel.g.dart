@@ -104,7 +104,7 @@ abstract class _$PortfolioAiViewModel extends $AsyncNotifier<AiInsight> {
   });
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<AsyncValue<AiInsight>, AiInsight>;
     final element =
         ref.element
@@ -114,7 +114,7 @@ abstract class _$PortfolioAiViewModel extends $AsyncNotifier<AiInsight> {
               Object?,
               Object?
             >;
-    element.handleCreate(
+    return element.handleCreate(
       ref,
       () => build(
         currentPrice: _$args.currentPrice,

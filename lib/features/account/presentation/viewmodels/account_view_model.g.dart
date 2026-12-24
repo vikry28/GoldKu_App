@@ -47,7 +47,7 @@ abstract class _$AccountViewModel extends $Notifier<AccountState> {
   AccountState build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<AccountState, AccountState>;
     final element =
         ref.element
@@ -57,6 +57,6 @@ abstract class _$AccountViewModel extends $Notifier<AccountState> {
               Object?,
               Object?
             >;
-    element.handleCreate(ref, build);
+    return element.handleCreate(ref, build);
   }
 }
