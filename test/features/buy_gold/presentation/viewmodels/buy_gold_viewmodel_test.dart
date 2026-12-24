@@ -14,7 +14,7 @@ import 'package:goldku_app/features/auth/presentation/viewmodels/auth_viewmodel.
 import 'package:goldku_app/features/auth/domain/entities/user_entity.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../../../helpers/test_mocks.dart';
 
 // ViewModels for Overrides

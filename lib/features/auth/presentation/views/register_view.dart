@@ -3,7 +3,7 @@
 import 'package:animate_do/animate_do.dart';
 import '../../../../core/components/app_custom_bar.dart';
 import '../../../../core/utils/auth_error_mapper.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';

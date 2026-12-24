@@ -32,7 +32,7 @@ dependencies:
   smooth_page_indicator: ^2.0.1
   firebase_core: ^4.3.0
   firebase_auth: ^6.1.3
-  firebase_analytics: ^12.1.0
+  firebase_analytics: ^12.6.1
   google_sign_in: ^7.2.0
   camera: ^0.11.1
   google_mlkit_face_detection: ^0.13.1
@@ -59,6 +59,12 @@ dependencies:
   open_filex: ^4.7.0
   mobile_scanner: ^7.1.4
 
+  cupertino_ui: any
+  material_ui: any
+  firebase_performance: ^0.11.7
+  firebase_ai: ^4.0.0
+  firebase_app_check: ^0.4.9
+  firebase_crashlytics: ^5.4.1
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -71,6 +77,9 @@ dev_dependencies:
   flutter_launcher_icons: ^0.14.2
   mocktail: ^1.0.4
 
+  path_provider_platform_interface: any
+  plugin_platform_interface: any
+  riverpod: any
 flutter_launcher_icons:
   android: "launcher_icon"
   ios: true

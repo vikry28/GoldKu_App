@@ -161,13 +161,13 @@ graph LR
 Aplikasi ini dilengkapi dengan mesin AI khusus untuk memberikan wawasan investasi yang cerdas kepada pengguna.
 
 ### 🧠 Arsitektur Model AI
--   **Predictive Model**: Menggunakan algoritma **Linear Regression** (Scikit-learn) untuk memproyeksikan pergerakan harga emas berdasarkan tren historis.
--   **Generative Reasoner**: Mengintegrasikan **Google Gemini 1.5 Flash** untuk menghasilkan narasi rekomendasi (Buy/Sell/Hold) yang mudah dipahami dan kontekstual.
--   **Infrastructure**: Backend AI dibangun menggunakan **FastAPI** (Python) yang dideploy secara terpisah untuk memisahkan beban komputasi berat dari Client-side.
-
-### 📡 API Endpoints (Backend AI)
--   `POST /analyze`: Menganalisis portofolio pengguna. Mengambil data harga beli rata-rata, harga saat ini, dan jumlah gram untuk menghasilkan rekomendasi teknis.
--   `POST /train`: Endpoint untuk melatih ulang model prediksi harga dengan dataset harga emas terbaru.
+-   **Managed AI Service (`firebase_ai`)**: Menggunakan **Firebase AI Logic** (`FirebaseAI.googleAI()`) dengan model **Google Ge4.0 Hydrogen Flash** (`gemini-4-hydrogen`) langsung dari aplikasi Flutter.
+-   **Structured Output**: Menghasilkan rekomendasi investasi (`Buy`/`Hold`/`Sell`), `confidence_score`, `reasoning`, `trend_analysis`, dan `prediction_price` dalam format JSON terstruktur.
+-   **Observability & Security**:
+    -   **Firebase App Check**: Melindungi akses ke layanan Firebase/AI menggunakan `AndroidPlayIntegrityProvider` / `AppleDeviceCheckProvider` (release) dan debug provider saat development.
+    -   **Firebase Performance**: Melacak latensi analisis AI melalui custom trace `ai_market_analysis`.
+    -   **Firebase Crashlytics**: Mencatat error fatal Flutter/Platform dan error layanan AI secara otomatis pada mode non-debug.
+    -   **Firebase Analytics**: Mencatat event aplikasi seperti `logAppOpen`, login, transaksi finansial, dan navigasi layar.
 
 ---
 
@@ -178,7 +178,7 @@ Proyek ini dibagi menjadi beberapa modul utama yang mandiri (feature-first appro
 -   **Auth & Security**: Mendukung Google Sign-In, pemulihan password, dan proteksi rute aplikasi.
 -   **Dashboard**: Pusat informasi visual yang menampilkan grafik harga emas real-time (API integration) dan ringkasan portofolio pribadi.
 -   **Buy Gold**: Alur transaksi pembelian emas yang aman dengan validasi saldo instan.
--   **Portfolio AI**: Menampilkan detail kepemilikan emas dan memanggil API AI untuk memberikan saran investasi berbasis data.
+-   **Portfolio AI**: Menampilkan detail kepemilikan emas dan menggunakan `firebase_ai` untuk memberikan saran investasi berbasis data.
 -   **Wallet (GoldKuPay)**: Manajemen saldo tunai untuk transaksi cepat di dalam ekosistem aplikasi.
 -   **Education**: Koleksi artikel dan panduan bagi pengguna untuk belajar strategi investasi emas.
 -   **Scan**: Fitur pemindaian cerdas (simulator) untuk kebutuhan verifikasi kode fisik atau transfer aset.
@@ -194,13 +194,6 @@ Proyek ini dibagi menjadi beberapa modul utama yang mandiri (feature-first appro
 4.  Untuk generate code (Riverpod/Freezed): `dart run build_runner build --delete-conflicting-outputs`.
 5.  Run: `flutter run`.
 
-### 🐍 Python (AI Backend)
-1.  Masuk ke direktori `backend_ai/`.
-2.  Buat virtual environment (opsional): `python -m venv venv`.
-3.  Instal dependensi: `pip install -r requirements.txt`.
-4.  Set variabel `GEMINI_API_KEY` di file `.env` dalam folder `backend_ai/`.
-5.  Jalankan server: `python main.py` (Default port: 8000).
-
 ---
 
 ## 11. Environment Variables Configuration
@@ -211,7 +204,6 @@ Berkaitan dengan keamanan, pastikan kunci-kunci berikut terkonfigurasi dengan be
 |---------|-----|-----------|
 | **Flutter** | `FIREBASE_API_KEY` | Autentikasi ke layanan Firebase. |
 | **Flutter** | `API_KEY_GOLD` | API eksternal untuk data harga emas real-time. |
-| **Backend AI** | `GEMINI_API_KEY` | Integrasi dengan Google AI Studio. |
 
 ---
 

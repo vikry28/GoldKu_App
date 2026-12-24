@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../domain/entities/ai_insight.dart';
 import '../../data/services/gold_ai_service.dart';

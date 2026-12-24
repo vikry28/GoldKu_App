@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../../../core/utils/error_handler.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../../dashboard/domain/entities/gold_investment.dart';

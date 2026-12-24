@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class AppIcons {
   static const IconData investment = Icons.account_balance_wallet_outlined;

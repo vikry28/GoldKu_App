@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:goldku_app/features/wallet/domain/entities/bank_account.dart';
 import 'package:goldku_app/core/utils/currency_formatter.dart';
